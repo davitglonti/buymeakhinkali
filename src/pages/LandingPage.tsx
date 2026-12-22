@@ -8,6 +8,57 @@ import { SUPRA_DISHES } from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
 import { api, type ApiCreator } from '../lib/api';
 
+const PLATFORM_FEATURES = [
+  {
+    icon: '🥟',
+    tag: 'მხარდაჭერა',
+    title: 'ხინკალი და ქართული სუფრა',
+    desc: 'მხარდამჭერი რეგისტრაციის გარეშე, 15 წამში აგზავნის ხინკალს ან ირჩევს 13 ილუსტრირებული კერძიდან — მწვადი, ხაჭაპური, ლობიო, ჭაჭა და სხვა.',
+  },
+  {
+    icon: '🥂',
+    tag: 'Escrow · 12 სთ დაცვა',
+    title: 'პერსონალური სადღეგრძელო',
+    desc: 'ვიდეო-მილოცვის შეკვეთა დაბადების დღისთვის, ქორწილისთვის ან ხუმრობისთვის (⚡ 24 სთ სასწრაფო). იქმნება სასაჩუქრე გვერდი და თანხა ირიცხება მიღების დადასტურების შემდეგ.',
+  },
+  {
+    icon: '🎉',
+    tag: 'სტრიმერებისთვის',
+    title: 'ქეიფი — ვიდეო სტრიმზე',
+    desc: 'YouTube ვიდეოს, სიმღერის ან ვიდეო-რეკლამის გაშვება პირდაპირ სტრიმზე OBS-ით — ავტორის Play / Skip კონტროლითა და ფასის მიხედვით გაზრდილი დროით.',
+  },
+  {
+    icon: '📺',
+    tag: 'OBS / YouTube / Twitch',
+    title: 'Live ალერტები და მიზნის ზოლი',
+    desc: 'დონაციის წამში სტრიმზე ამოდის ხინკლის ან არჩეული კერძის ანიმაცია, შეტყობინების ხმით წაკითხვა (TTS) და რეალურ დროში შევსებადი კვირის მიზნის ზოლი.',
+  },
+  {
+    icon: '👑',
+    tag: 'ყოველთვიური შემოსავალი',
+    title: 'ხინკლის კლუბი (წევრობა)',
+    desc: 'სტაბილური თვიური მხარდაჭერა (5 ₾ / 15 ₾ / 30 ₾ თვეში) — მხარდამჭერები იღებენ „კლუბის წევრის“ ბეჯს და ავტორის ექსკლუზიურ ბონუსებს.',
+  },
+  {
+    icon: '🎁',
+    tag: 'ავტორებისთვის',
+    title: 'ციფრული ბონუსები და პასუხები',
+    desc: 'მიაბი ფაილი, პრესეტი ან დახურული Telegram ბმული, რომელიც დონაციის შემდეგ ავტომატურად იხსნება. უპასუხე მხარდამჭერებს საჯაროდ შენს გვერდზე.',
+  },
+  {
+    icon: '🖨️',
+    tag: 'ოფლაინ ავტორებისთვის',
+    title: 'დასაბეჭდი QR დახლის ბარათი',
+    desc: 'ერთი დაჭერით გადმოწერე 300 DPI დასაბეჭდი QR ბარათი — იდეალურია ქუჩის მუსიკოსებისთვის, კაფეებისთვის, ბარისტებისთვის, სტუდიებისა და გამოფენებისთვის.',
+  },
+  {
+    icon: '📲',
+    tag: 'ვირუსული ზრდა',
+    title: 'Instagram Story და Telegram ბოტი',
+    desc: 'გადახდის შემდეგ გენერირდება ლამაზი 1080×1920 Instagram Story ბარათი, ავტორს კი ყოველ ახალ დონაციაზე მომენტალურად მისდის შეტყობინება Telegram-ში.',
+  },
+];
+
 const FAQ_ITEMS = [
   {
     q: 'რა ღირს გვერდის შექმნა?',
@@ -15,7 +66,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'მხარდამჭერს რეგისტრაცია სჭირდება?',
-    a: 'არა. მხარდამჭერი უბრალოდ ხსნის შენს ბმულს, ირჩევს ხინკლების რაოდენობას, წერს შეტყობინებას და იხდის ბარათით ან Apple/Google Pay-ით 15 წამში.',
+    a: 'არა. მხარდამჭერი უბრალოდ ხსნის შენს ბმულს, ირჩევს ხინკალს, სუფრას, ქეიფს ან სადღეგრძელოს და იხდის ბარათით ან Apple/Google Pay-ით 15 წამში.',
+  },
+  {
+    q: 'როგორ მუშაობს სადღეგრძელოს უსაფრთხო გადახდა?',
+    a: 'თანხა იბლოკება Escrow-ში. ავტორის მიერ ვიდეოს ატვირთვის შემდეგ მიმღებს აქვს 12 საათი დასადასტურებლად — შემდეგ თანხა ავტომატურად ირიცხება ავტორის ბალანსზე.',
   },
   {
     q: 'როგორ გავიტანო თანხა?',
@@ -41,6 +96,12 @@ export function LandingPage() {
       <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between px-[20px] md:px-[48px] lg:px-[80px] py-[20px] lg:py-[24px]">
         <Logo size="lg" />
         <nav className="flex items-center gap-[16px] md:gap-[24px] lg:gap-[32px]">
+          <a
+            href="#features"
+            className="hidden lg:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
+          >
+            შესაძლებლობები
+          </a>
           <a
             href="#how-it-works"
             className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
@@ -92,8 +153,9 @@ export function LandingPage() {
             მხარი დაუჭირე ავტორს — ერთი ხინკლით
           </h1>
           <p className="m-0 font-normal text-[#7a675b] text-[17px] leading-[28px] lg:text-[20px] lg:leading-[32px]">
-            შექმენი პირადი გვერდი და მიიღე პატარა მხარდაჭერა მათგან, ვისაც შენი საქმე მოსწონს.
-            მხარდამჭერს რეგისტრაცია არ სჭირდება.
+            შექმენი პირადი გვერდი და მიიღე მხარდაჭერა ხინკლით, ქართული სუფრით, პერსონალური
+            ვიდეო-სადღეგრძელოებით, სტრიმ-ალერტებით და ყოველთვიური კლუბით — რეგისტრაციის გარეშე
+            მხარდამჭერისთვის.
           </p>
           <div className="flex flex-wrap items-start gap-[16px]">
             <LinkButton to="/auth">შექმენი გვერდი უფასოდ</LinkButton>
@@ -198,6 +260,50 @@ export function LandingPage() {
               მხარდამჭერი ირჩევს ხინკლებს, წერს შეტყობინებას და იხდის ბარათით.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Platform Capabilities */}
+      <section
+        id="features"
+        className="w-full max-w-[1440px] mx-auto flex flex-col gap-[28px] items-start px-[20px] md:px-[48px] lg:px-[80px] py-[36px] lg:py-[52px]"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-[12px] w-full">
+          <div className="flex flex-col gap-[6px]">
+            <h2 className="m-0 font-black text-[#2b1b14] text-[28px] lg:text-[40px] leading-normal">
+              ყველა შესაძლებლობა ერთ პლატფორმაზე
+            </h2>
+            <p className="m-0 text-[#7a675b] text-[16px] lg:text-[17px]">
+              სტრიმერებისთვის, მუსიკოსებისთვის, კონტენტ-კრეატორებისა და ოფლაინ ავტორებისთვის.
+            </p>
+          </div>
+          <LinkButton to="/auth" variant="secondary" className="shrink-0">
+            დაიწყე უფასოდ →
+          </LinkButton>
+        </div>
+
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[18px]">
+          {PLATFORM_FEATURES.map((feat) => (
+            <div
+              key={feat.title}
+              className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[12px] items-start hover:border-[#c8312b]/40 transition-colors"
+            >
+              <div className="w-full flex items-center justify-between gap-[8px]">
+                <div className="size-[46px] rounded-[14px] bg-[#fbe9cf] flex items-center justify-center text-[24px] shrink-0">
+                  {feat.icon}
+                </div>
+                <span className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[11px] font-bold text-[#c8312b]">
+                  {feat.tag}
+                </span>
+              </div>
+              <h3 className="m-0 font-extrabold text-[#2b1b14] text-[18px] leading-snug">
+                {feat.title}
+              </h3>
+              <p className="m-0 font-normal text-[#7a675b] text-[14px] leading-[22px]">
+                {feat.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -308,7 +414,7 @@ export function LandingPage() {
         <h2 className="m-0 font-black text-[#2b1b14] text-[28px] lg:text-[36px] leading-normal">
           ხშირად დასმული კითხვები
         </h2>
-        <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-[20px]">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-[20px]">
           {FAQ_ITEMS.map((item) => (
             <div
               key={item.q}
