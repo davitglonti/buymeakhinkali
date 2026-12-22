@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: buymeakhinkali-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: buymeakhinkali
+      POSTGRES_USER: khinkali
+      POSTGRES_PASSWORD: khinkali_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

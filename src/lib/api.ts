@@ -1,0 +1,635 @@
+export interface ApiUser {
+  id: string;
+  email: string;
+  role: 'creator' | 'admin';
+  creatorId: string | null;
+  slug: string | null;
+}
+
+export interface ApiMembershipTier {
+  id: string;
+  title: string;
+  monthlyGel: number;
+  perk: string;
+}
+
+export interface ApiPublicMember {
+  id: string;
+  name: string;
+  tierTitle: string;
+  monthlyGel: number;
+  createdAt: string;
+}
+
+export interface ApiDashboardMember {
+  id: string;
+  name: string;
+  email: string;
+  tierTitle: string;
+  monthlyGel: number;
+  status: 'active' | 'cancelled';
+  date: string;
+}
+
+export interface ApiCustomTier {
+  id: string;
+  emoji: string;
+  title: string;
+  khinkaliCount: number;
+}
+
+export interface ApiCreator {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  initial: string;
+  tagline: string;
+  shortTagline: string;
+  about: string;
+  avatarUrl: string | null;
+  khinkaliPrice: number;
+  weeklyGoal: number;
+  weeklyCurrent: number;
+  goalTitle: string;
+  verified: boolean;
+  customTiers: ApiCustomTier[];
+  rewardTitle: string;
+  rewardMinKhinkali: number;
+  hasReward: boolean;
+  mediaShareEnabled: boolean;
+  mediaMinGel: number;
+  mediaMaxSeconds: number;
+  mediaAutoApprove: boolean;
+  membershipEnabled: boolean;
+  membershipTiers: ApiMembershipTier[];
+  greetingEnabled: boolean;
+  greetingPriceGel: number;
+  greetingTurnaroundDays: number;
+  greetingRushEnabled: boolean;
+  accountHolder: string;
+  iban: string;
+  socialInstagram: string;
+  socialYoutube: string;
+  socialTiktok: string;
+  overlayKey?: string;
+  ttsEnabled?: boolean;
+  rewardUrl?: string;
+  telegramChatId?: string;
+}
+
+export interface ApiDirectoryCreator extends ApiCreator {
+  monthlyKhinkali: number;
+  totalReceivedGel: number;
+  createdAt: string;
+}
+
+export interface ApiGreetingSettings {
+  greetingEnabled: boolean;
+  greetingPriceGel: number;
+  greetingTurnaroundDays: number;
+  greetingRushEnabled: boolean;
+}
+
+export interface ApiGreetingItem {
+  id: string;
+  code: string;
+  occasion: string;
+  recipientName: string;
+  buyerName: string;
+  buyerContact: string;
+  instructions: string;
+  isRush: boolean;
+  amountGel: number;
+  status: 'pending' | 'delivered' | 'confirmed' | 'disputed' | 'rejected';
+  videoUrl: string;
+  creatorNote: string;
+  rejectReason: string;
+  disputeReason: string;
+  createdAt: string;
+  deliveredAt: string | null;
+  autoConfirmAt: string | null;
+  confirmedAt: string | null;
+}
+
+export interface ApiPublicGreetingResponse {
+  greeting: {
+    id: string;
+    code: string;
+    occasion: string;
+    recipientName: string;
+    buyerName: string;
+    instructions: string;
+    isRush: boolean;
+    amountGel: number;
+    status: 'pending' | 'delivered' | 'confirmed' | 'disputed' | 'rejected';
+    videoUrl: string;
+    creatorNote: string;
+    rejectReason: string;
+    disputeReason: string;
+    turnaroundDays: number;
+    createdAt: string;
+    deliveredAt: string | null;
+    autoConfirmAt: string | null;
+    confirmedAt: string | null;
+  };
+  creator: {
+    name: string;
+    shortName: string;
+    initial: string;
+    slug: string;
+    avatarUrl: string | null;
+    tagline: string;
+    verified: boolean;
+  };
+}
+
+export interface ApiSupporter {
+  id: string;
+  name: string;
+  count: number;
+  amountGel: number;
+  message: string;
+  tierLabel?: string;
+  isClubMember?: boolean;
+  creatorReply?: string;
+  status: 'გადახდილი';
+  createdAt?: string;
+}
+
+export interface ApiTopDonor {
+  name: string;
+  totalKhinkali: number;
+  totalGel: number;
+  donationsCount: number;
+}
+
+export interface ApiPayout {
+  id: string;
+  date: string;
+  amount: number;
+  account: string;
+  status: 'გადარიცხულია' | 'მოლოდინში' | 'უარყოფილია';
+}
+
+export interface ApiDashboardResponse {
+  creator: ApiCreator;
+  stats: {
+    monthlyKhinkali: number;
+    monthlyIncomeGel: number;
+    availableBalanceGel: number;
+    pendingPayoutGel: number;
+    totalReceivedGel: number;
+    weeklyCurrent: number;
+    activeMembersCount?: number;
+    monthlyRecurringGel?: number;
+  };
+  members?: ApiDashboardMember[];
+  supporters: ApiSupporter[];
+  topDonors: ApiTopDonor[];
+  payouts: ApiPayout[];
+}
+
+export interface ApiMediaSettings {
+  mediaShareEnabled: boolean;
+  mediaMinGel: number;
+  mediaMaxSeconds: number;
+  mediaAutoApprove: boolean;
+}
+
+export interface ApiMediaQueueItem {
+  id: string;
+  supporterName: string;
+  amountGel: number;
+  youtubeVideoId: string;
+  youtubeUrl: string;
+  startSeconds: number;
+  durationSeconds: number;
+  message: string;
+  status: 'pending' | 'playing' | 'played' | 'skipped';
+  createdAt: string;
+}
+
+export interface ApiPlatformSettings {
+  commissionPercent: number;
+  minPayoutGel: number;
+  defaultKhinkaliPrice: number;
+  supportEmail: string;
+}
+
+export interface ApiAdminOverview {
+  settings: ApiPlatformSettings;
+  stats: {
+    authorsCount: number;
+    monthlyTurnoverGel: number;
+    platformFeeGel: number;
+    paidSupportsCount: number;
+    pendingCount: number;
+    pendingGel: number;
+  };
+  requests: Array<{
+    id: string;
+    author: string;
+    amount: number;
+    account: string;
+    iban: string;
+    date: string;
+    status: 'pending' | 'approved' | 'paid' | 'rejected';
+    approved: boolean;
+  }>;
+  authors: Array<{
+    id: string;
+    userId: string;
+    email: string;
+    slug: string;
+    name: string;
+    tagline: string;
+    khinkaliPrice: number;
+    verified: boolean;
+    suspended: boolean;
+    iban: string;
+    monthlyKhinkali: number;
+    availableBalanceGel: number;
+    totalReceivedGel: number;
+    createdAt: string;
+  }>;
+  supports: Array<{
+    id: string;
+    creatorName: string;
+    creatorSlug: string;
+    supporterName: string;
+    count: number;
+    amountGel: number;
+    message: string;
+    paymentStatus: 'pending' | 'paid' | 'failed';
+    hidden: boolean;
+    date: string;
+  }>;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    credentials: 'include',
+    ...init,
+    headers: {
+      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(init?.headers || {}),
+    },
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(data?.error || 'შეცდომა სერვერთან დაკავშირებისას', res.status);
+  }
+  return data as T;
+}
+
+export const api = {
+  // Auth
+  getMe: () => request<{ user: ApiUser | null }>('/api/auth/me'),
+  signup: (payload: { email: string; password: string; slug: string; name?: string }) =>
+    request<{ user: ApiUser }>('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload: { email: string; password: string }) =>
+    request<{ user: ApiUser }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  loginWithGoogle: (asAdmin = false) =>
+    request<{ user: ApiUser }>('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ asAdmin }),
+    }),
+  logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+  forgotPassword: (email: string) =>
+    request<{ ok: boolean; message: string; devResetUrl?: string }>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (payload: { token: string; newPassword: string }) =>
+    request<{ ok: boolean }>('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Public creators
+  listCreators: () =>
+    request<{
+      creators: ApiDirectoryCreator[];
+      topCreators: ApiDirectoryCreator[];
+      newestCreators: ApiDirectoryCreator[];
+    }>('/api/creators'),
+  getCreatorBySlug: (slug: string) =>
+    request<{
+      creator: ApiCreator;
+      supporters: ApiSupporter[];
+      topDonors: ApiTopDonor[];
+      members?: ApiPublicMember[];
+    }>(`/api/creators/${encodeURIComponent(slug)}`),
+  subscribeMembership: (
+    slug: string,
+    payload: { tierId: string; memberName: string; memberEmail: string; message?: string }
+  ) =>
+    request<{
+      ok: boolean;
+      membershipId: string;
+      tierTitle: string;
+      tierLabel: string;
+      monthlyGel: number;
+      khinkaliEquivalent: number;
+      unlockedReward?: { title: string; url: string } | null;
+    }>(`/api/creators/${encodeURIComponent(slug)}/memberships/subscribe`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Checkout + signed webhook
+  createCheckout: (
+    slug: string,
+    payload: {
+      khinkaliCount: number;
+      supporterName: string;
+      message: string;
+      tierLabel?: string;
+      youtubeUrl?: string;
+      simulateOutcome?: 'paid' | 'failed';
+    }
+  ) =>
+    request<{
+      supportId: string;
+      providerTxId: string;
+      khinkaliCount: number;
+      amountGel: number;
+      supporterName: string;
+      tierLabel?: string;
+      creatorName: string;
+      creatorSlug: string;
+      sandboxWebhook: {
+        payload: { supportId: string; providerTxId: string; status: 'paid' | 'failed' };
+        signature: string;
+      };
+    }>(`/api/creators/${encodeURIComponent(slug)}/checkout`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deliverSandboxWebhook: (
+    payload: { supportId: string; providerTxId: string; status: 'paid' | 'failed' },
+    signature: string
+  ) =>
+    request<{
+      ok: boolean;
+      support: { id: string; name: string; count: number; total: number; status: string };
+      unlockedReward?: { title: string; url: string } | null;
+    }>('/api/webhooks/payment', {
+      method: 'POST',
+      headers: { 'x-webhook-signature': signature },
+      body: JSON.stringify(payload),
+    }),
+
+  // Creator dashboard, profile, settings
+  getDashboard: () => request<ApiDashboardResponse>('/api/me/dashboard'),
+  updateProfile: (payload: { name: string; tagline: string; about: string; khinkaliPrice: number }) =>
+    request<{ creator: ApiCreator }>('/api/me/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  updateSettings: (payload: {
+    slug: string;
+    weeklyGoal: number;
+    socialInstagram: string;
+    socialYoutube: string;
+    socialTiktok: string;
+  }) =>
+    request<{ creator: ApiCreator }>('/api/me/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload: { currentPassword: string; newPassword: string }) =>
+    request<{ ok: boolean }>('/api/me/password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  uploadAvatar: (file: File) => {
+    const fd = new FormData();
+    fd.append('avatar', file);
+    return request<{ avatarUrl: string }>('/api/me/avatar', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  updateBank: (payload: { accountHolder: string; iban: string }) =>
+    request<{ accountHolder: string; iban: string }>('/api/me/bank', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  requestPayout: () =>
+    request<{ payout: ApiPayout }>('/api/me/payouts', {
+      method: 'POST',
+    }),
+  updateExtras: (payload: {
+    goalTitle: string;
+    ttsEnabled: boolean;
+    customTiers: ApiCustomTier[];
+    rewardTitle: string;
+    rewardUrl: string;
+    rewardMinKhinkali: number;
+    telegramChatId: string;
+  }) =>
+    request<{ creator: ApiCreator }>('/api/me/extras', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  triggerTestAlert: () =>
+    request<{ ok: boolean }>('/api/me/overlay/test', {
+      method: 'POST',
+    }),
+  getMediaQueue: () =>
+    request<{ settings: ApiMediaSettings; items: ApiMediaQueueItem[] }>('/api/me/media-queue'),
+  updateMediaSettings: (payload: ApiMediaSettings) =>
+    request<{ ok: boolean; settings: ApiMediaSettings }>('/api/me/media-settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  playMediaItem: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/media-queue/${encodeURIComponent(id)}/play`, {
+      method: 'POST',
+    }),
+  skipMediaItem: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/media-queue/${encodeURIComponent(id)}/skip`, {
+      method: 'POST',
+    }),
+  skipCurrentMedia: () =>
+    request<{ ok: boolean }>('/api/me/media-queue/skip-current', {
+      method: 'POST',
+    }),
+  triggerTestMedia: () =>
+    request<{ ok: boolean }>('/api/me/media-queue/test', {
+      method: 'POST',
+    }),
+  updateMembershipSettings: (payload: {
+    membershipEnabled: boolean;
+    membershipTiers: ApiMembershipTier[];
+  }) =>
+    request<{ ok: boolean }>('/api/me/membership-settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  cancelMembership: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/memberships/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+    }),
+  replyToSupport: (id: string, reply: string) =>
+    request<{ ok: boolean; id: string; creatorReply: string }>(
+      `/api/me/supports/${encodeURIComponent(id)}/reply`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reply }),
+      }
+    ),
+
+  // Admin
+  getAdminOverview: () => request<ApiAdminOverview>('/api/admin/overview'),
+  toggleVerifyCreator: (id: string) =>
+    request<{ ok: boolean; id: string; verified: boolean }>(
+      `/api/admin/creators/${encodeURIComponent(id)}/verify`,
+      { method: 'POST' }
+    ),
+  toggleSuspendCreator: (id: string) =>
+    request<{ ok: boolean; id: string; suspended: boolean }>(
+      `/api/admin/creators/${encodeURIComponent(id)}/suspend`,
+      { method: 'POST' }
+    ),
+  deleteCreator: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/creators/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  changeAdminPassword: (payload: { currentPassword: string; newPassword: string }) =>
+    request<{ ok: boolean }>('/api/admin/password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updatePlatformSettings: (payload: ApiPlatformSettings) =>
+    request<{ ok: boolean; settings: ApiPlatformSettings }>('/api/admin/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  cleanupDemoData: () =>
+    request<{ ok: boolean; deletedCount: number }>('/api/admin/cleanup-demo', {
+      method: 'POST',
+    }),
+  approvePayout: (id: string) =>
+    request<{ ok: boolean; id: string; status: string }>(
+      `/api/admin/payouts/${encodeURIComponent(id)}/approve`,
+      { method: 'POST' }
+    ),
+  rejectPayout: (id: string) =>
+    request<{ ok: boolean; id: string; status: string }>(
+      `/api/admin/payouts/${encodeURIComponent(id)}/reject`,
+      { method: 'POST' }
+    ),
+  hideSupport: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/supports/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  restoreSupport: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/supports/${encodeURIComponent(id)}/restore`, {
+      method: 'POST',
+    }),
+
+  // Personalized video greetings ("სადღეგრძელო")
+  orderGreeting: (
+    slug: string,
+    payload: {
+      occasion: string;
+      recipientName: string;
+      buyerName: string;
+      buyerContact: string;
+      instructions: string;
+      isRush: boolean;
+    }
+  ) =>
+    request<{
+      id: string;
+      code: string;
+      giftPath: string;
+      amountGel: number;
+      isRush: boolean;
+      turnaroundDays: number;
+      occasion: string;
+      recipientName: string;
+      buyerName: string;
+      creatorName: string;
+      creatorShortName: string;
+      creatorSlug: string;
+    }>(`/api/creators/${encodeURIComponent(slug)}/greetings`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getPublicGreeting: (code: string) =>
+    request<ApiPublicGreetingResponse>(`/api/greetings/${encodeURIComponent(code)}`),
+  confirmGreeting: (code: string) =>
+    request<{ ok: boolean; status: string }>(`/api/greetings/${encodeURIComponent(code)}/confirm`, {
+      method: 'POST',
+    }),
+  disputeGreeting: (code: string, reason: string) =>
+    request<{ ok: boolean; status: string }>(`/api/greetings/${encodeURIComponent(code)}/dispute`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+  getMyGreetings: () =>
+    request<{
+      settings: ApiGreetingSettings;
+      summary: {
+        pendingCount: number;
+        awaitingConfirmCount: number;
+        pendingEscrowGel: number;
+        deliveredCount: number;
+        deliveredGel: number;
+      };
+      greetings: ApiGreetingItem[];
+    }>('/api/me/greetings'),
+  updateGreetingSettings: (payload: ApiGreetingSettings) =>
+    request<{ ok: boolean; settings: ApiGreetingSettings }>('/api/me/greetings/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deliverGreetingFile: (id: string, file: File, creatorNote: string) => {
+    const fd = new FormData();
+    fd.append('video', file);
+    if (creatorNote.trim()) fd.append('creatorNote', creatorNote.trim());
+    return request<{ ok: boolean; greeting: ApiGreetingItem; giftPath: string }>(
+      `/api/me/greetings/${encodeURIComponent(id)}/deliver`,
+      {
+        method: 'POST',
+        body: fd,
+      }
+    );
+  },
+  deliverGreetingUrl: (id: string, videoUrl: string, creatorNote: string) =>
+    request<{ ok: boolean; greeting: ApiGreetingItem; giftPath: string }>(
+      `/api/me/greetings/${encodeURIComponent(id)}/deliver`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ videoUrl, creatorNote }),
+      }
+    ),
+  rejectGreeting: (id: string, reason: string) =>
+    request<{ ok: boolean; greeting: ApiGreetingItem }>(
+      `/api/me/greetings/${encodeURIComponent(id)}/reject`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    ),
+};

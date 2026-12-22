@@ -1,0 +1,292 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Logo } from '../components/Logo';
+import { LinkButton } from '../components/Button';
+import { SkeletonBlock } from '../components/Skeleton';
+import { VerifiedBadge } from '../components/VerifiedBadge';
+import { useApp } from '../context/AppContext';
+import { api, type ApiDirectoryCreator } from '../lib/api';
+
+type AuthorTab = 'top' | 'newest';
+
+export function AuthorsPage() {
+  const { user, logout } = useApp();
+  const [topCreators, setTopCreators] = useState<ApiDirectoryCreator[]>([]);
+  const [newestCreators, setNewestCreators] = useState<ApiDirectoryCreator[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<AuthorTab>('top');
+
+  useEffect(() => {
+    document.title = 'ავტორები — BuyMeAKhinkali';
+    api
+      .listCreators()
+      .then((res) => {
+        setTopCreators(res.topCreators ?? res.creators ?? []);
+        setNewestCreators(res.newestCreators ?? res.creators ?? []);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const matches = (c: ApiDirectoryCreator) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.name.toLowerCase().includes(q) ||
+      c.tagline.toLowerCase().includes(q) ||
+      c.slug.toLowerCase().includes(q)
+    );
+  };
+
+  const activeList = (tab === 'top' ? topCreators : newestCreators).filter(matches);
+
+  const rankBadgeClass = (index: number) => {
+    if (index === 0) return 'bg-[#c8312b] text-white';
+    if (index === 1) return 'bg-[#f2a93b] text-white';
+    if (index === 2) return 'bg-[#3f7d4e] text-white';
+    return 'bg-[#fbe9cf] text-[#2b1b14]';
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
+      {/* Nav */}
+      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between px-[20px] md:px-[48px] lg:px-[80px] py-[20px] lg:py-[24px]">
+        <Logo size="lg" />
+        <nav className="flex items-center gap-[16px] md:gap-[24px] lg:gap-[32px]">
+          <Link
+            to="/#how-it-works"
+            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+          >
+            როგორ მუშაობს
+          </Link>
+          <Link
+            to="/authors"
+            className="hidden md:inline text-[16px] font-bold text-[#c8312b] whitespace-nowrap no-underline"
+          >
+            ავტორები
+          </Link>
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
+              >
+                გამოსვლა
+              </button>
+              <LinkButton
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="hidden sm:inline-flex"
+              >
+                დეშბორდი
+              </LinkButton>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/auth?mode=login"
+                className="text-[15px] md:text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+              >
+                შესვლა
+              </Link>
+              <LinkButton to="/auth" className="hidden sm:inline-flex">
+                შექმენი გვერდი
+              </LinkButton>
+            </>
+          )}
+        </nav>
+      </header>
+
+      {/* Main */}
+      <main className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-[32px] px-[20px] md:px-[48px] lg:px-[80px] py-[28px] lg:py-[44px]">
+        {/* Header + Controls */}
+        <div className="flex flex-col gap-[24px]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-[20px]">
+            <div className="flex flex-col gap-[8px]">
+              <h1 className="m-0 font-black text-[#2b1b14] text-[34px] lg:text-[46px] leading-tight">
+                ავტორები
+              </h1>
+              <p className="m-0 text-[#7a675b] text-[16px] lg:text-[18px]">
+                მხარი დაუჭირე საყვარელ ქართველ ავტორებს ერთი ხინკლით.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[12px]">
+              {/* Only 2 clean tabs: Top Authors & Newly Added */}
+              <div className="inline-flex bg-white border border-[#e6d3b8] rounded-[999px] p-[5px] gap-[4px] self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setTab('top')}
+                  className={`rounded-[999px] px-[20px] py-[10px] text-[15px] font-bold whitespace-nowrap transition-colors ${
+                    tab === 'top'
+                      ? 'bg-[#c8312b] text-white'
+                      : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                  }`}
+                >
+                  ტოპ ავტორები
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('newest')}
+                  className={`rounded-[999px] px-[20px] py-[10px] text-[15px] font-bold whitespace-nowrap transition-colors ${
+                    tab === 'newest'
+                      ? 'bg-[#c8312b] text-white'
+                      : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                  }`}
+                >
+                  ახალდამატებულები
+                </button>
+              </div>
+
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ძებნა სახელით..."
+                className="bg-white border border-[#e6d3b8] rounded-[999px] px-[20px] py-[13px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b] sm:w-[240px]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Cards Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
+            <SkeletonBlock className="h-[250px] rounded-[28px]" />
+            <SkeletonBlock className="h-[250px] rounded-[28px]" />
+            <SkeletonBlock className="h-[250px] rounded-[28px]" />
+          </div>
+        ) : activeList.length === 0 ? (
+          <div className="bg-white border border-[#e6d3b8] rounded-[28px] p-[48px] text-center flex flex-col items-center gap-[12px]">
+            <img
+              src="/assets/khinkali-hero-150.svg"
+              alt=""
+              className="size-[72px] opacity-80"
+            />
+            <p className="m-0 font-bold text-[#2b1b14] text-[18px]">ავტორი ვერ მოიძებნა</p>
+            <p className="m-0 text-[#7a675b] text-[15px]">სცადე სხვა საძიებო სიტყვა.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
+            {activeList.map((c, idx) => {
+              const progressPct =
+                c.weeklyCurrent > 0
+                  ? Math.min(100, Math.max(4, Math.round((c.weeklyCurrent / c.weeklyGoal) * 100)))
+                  : 0;
+
+              return (
+                <Link
+                  key={c.id}
+                  to={`/${c.slug}`}
+                  className="group bg-white border border-[#e6d3b8] rounded-[28px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:border-[#c8312b]/50 hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)]"
+                >
+                  {/* Top row: Rank / New pill + Khinkali counter */}
+                  <div className="flex items-center justify-between gap-[10px]">
+                    {tab === 'top' ? (
+                      <span
+                        className={`inline-flex items-center justify-center rounded-[999px] px-[12px] py-[4px] text-[13px] font-black ${rankBadgeClass(
+                          idx
+                        )}`}
+                      >
+                        #{idx + 1}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[12px] py-[4px] text-[13px] font-bold">
+                        ახალი
+                      </span>
+                    )}
+
+                    <span className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8]/80 px-[12px] py-[4px] text-[13px] font-bold text-[#2b1b14]">
+                      <img src="/assets/khinkali-mobile-24.svg" alt="" className="size-[16px]" />
+                      {c.monthlyKhinkali} ხინკალი
+                    </span>
+                  </div>
+
+                  {/* Creator identity (full width so name never truncates awkwardly) */}
+                  <div className="flex items-center gap-[14px]">
+                    {c.avatarUrl ? (
+                      <img
+                        src={c.avatarUrl}
+                        alt={c.name}
+                        className="size-[56px] rounded-full object-cover shrink-0 ring-2 ring-[#fbe9cf]"
+                      />
+                    ) : (
+                      <div className="size-[56px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0 ring-2 ring-[#fbe9cf]">
+                        <span className="font-bold text-white text-[23px] leading-none">
+                          {c.initial}
+                        </span>
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="m-0 font-extrabold text-[#2b1b14] text-[19px] leading-snug inline-flex items-center gap-[6px]">
+                        <span>{c.name}</span>
+                        {c.verified && <VerifiedBadge size="sm" />}
+                      </p>
+                      <p className="m-0 text-[#7a675b] text-[14px] leading-snug mt-[2px]">
+                        {c.shortTagline}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Bio */}
+                  <p className="m-0 text-[#7a675b] text-[15px] leading-[24px] line-clamp-2 min-h-[48px]">
+                    {c.about}
+                  </p>
+
+                  {/* Weekly goal progress */}
+                  <div className="flex flex-col gap-[8px] pt-[2px]">
+                    <div className="flex items-center justify-between text-[13px] font-bold">
+                      <span className="text-[#7a675b]">კვირის მიზანი</span>
+                      <span className="text-[#2b1b14]">
+                        {c.weeklyCurrent} / {c.weeklyGoal} ხინკალი
+                      </span>
+                    </div>
+                    <div className="bg-[#fbe9cf] h-[8px] rounded-[999px] w-full overflow-hidden">
+                      <div
+                        className="bg-[#c8312b] h-[8px] rounded-[999px] transition-all"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {c.greetingEnabled && (
+                    <div className="inline-flex items-center gap-[6px] self-start rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[12px] font-bold text-[#2b1b14]">
+                      <span>🥂</span>
+                      <span>იღებს სადღეგრძელოს · {c.greetingPriceGel} ₾</span>
+                    </div>
+                  )}
+
+                  {/* Footer row */}
+                  <div className="mt-auto pt-[14px] border-t border-[#e6d3b8]/70 flex items-center justify-between">
+                    <span className="text-[14px] font-bold text-[#7a675b]">
+                      1 ხინკალი · <strong className="text-[#2b1b14]">{c.khinkaliPrice} ₾</strong>
+                    </span>
+                    <span className="inline-flex items-center gap-[4px] rounded-[999px] bg-[#fbe9cf] group-hover:bg-[#c8312b] text-[#c8312b] group-hover:text-white px-[14px] py-[6px] text-[13px] font-bold transition-colors">
+                      მხარდაჭერა →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="w-full bg-[#fff6e9] border-t border-[#e6d3b8] mt-[40px]">
+        <div className="w-full max-w-[1440px] mx-auto px-[20px] md:px-[48px] lg:px-[80px] py-[28px] flex flex-col sm:flex-row items-center justify-between gap-[16px]">
+          <Logo size="sm" />
+          <div className="flex flex-wrap items-center gap-[20px] text-[14px] text-[#7a675b]">
+            <Link to="/" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
+              მთავარი
+            </Link>
+            <Link to="/dashboard" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
+              ავტორის პანელი
+            </Link>
+            <span>© 2026 BuyMeAKhinkali</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,404 @@
+import crypto from 'node:crypto';
+import { Hono } from 'hono';
+import { query } from '../db';
+import { signWebhookPayload, verifyWebhookSignature } from '../auth';
+import {
+  checkoutSchema,
+  membershipSubscribeSchema,
+  parseYouTubeUrl,
+  webhookSchema,
+} from '../validation';
+import { computeCreatorStats, parseMembershipTiers, type CreatorRow } from '../ledger';
+import { emitCreatorEvent, emitDonationAlert } from '../events';
+import { sendTelegramDonationNotice } from '../telegram';
+import type { AppEnv } from '../types';
+
+export const checkoutRoutes = new Hono<AppEnv>();
+
+checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  const body = await c.req.json().catch(() => null);
+  const parsed = checkoutSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'არასწორი მონაცემები' }, 400);
+  }
+
+  const creatorRes = await query<CreatorRow>('SELECT * FROM creators WHERE slug = $1', [slug]);
+  const creator = creatorRes.rows[0];
+  if (!creator) {
+    return c.json({ error: 'ავტორი ვერ მოიძებნა' }, 404);
+  }
+  if (creator.suspended) {
+    return c.json({ error: 'ეს გვერდი დროებით შეჩერებულია' }, 403);
+  }
+
+  const supportId = crypto.randomUUID();
+  const providerTxId = `bmak_${crypto.randomBytes(8).toString('hex')}`;
+  const supporterName = parsed.data.supporterName || 'ანონიმური';
+  const message = parsed.data.message || 'მხარდაჭერა ავტორს!';
+  const tierLabel = parsed.data.tierLabel || '';
+  const unitPrice = creator.khinkali_price;
+  const amountGel = parsed.data.khinkaliCount * unitPrice;
+
+  // Validate optional YouTube Media Share link
+  let ytVideoId = '';
+  let ytUrl = '';
+  let ytStartSeconds = 0;
+  if (parsed.data.youtubeUrl) {
+    if (creator.media_share_enabled === false) {
+      return c.json({ error: 'ამ ავტორს ვიდეოს გაშვება გამორთული აქვს' }, 400);
+    }
+    const minGel = creator.media_min_gel ?? 25;
+    if (amountGel < minGel) {
+      return c.json(
+        { error: `YouTube ვიდეოსთვის მინიმალური თანხაა ${minGel} ₾` },
+        400
+      );
+    }
+    const yt = parseYouTubeUrl(parsed.data.youtubeUrl);
+    if (!yt) {
+      return c.json({ error: 'მიუთითეთ სწორი YouTube ბმული (youtube.com ან youtu.be)' }, 400);
+    }
+    ytVideoId = yt.videoId;
+    ytUrl = yt.canonicalUrl;
+    ytStartSeconds = yt.startSeconds;
+  }
+
+  await query(
+    `INSERT INTO supports (
+       id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
+       message, tier_label, youtube_video_id, youtube_url, youtube_start_seconds,
+       payment_status, provider_tx_id
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12)`,
+    [
+      supportId,
+      creator.id,
+      supporterName,
+      parsed.data.khinkaliCount,
+      unitPrice,
+      amountGel,
+      message,
+      tierLabel,
+      ytVideoId,
+      ytUrl,
+      ytStartSeconds,
+      providerTxId,
+    ]
+  );
+
+  const webhookPayloadObj = {
+    supportId,
+    providerTxId,
+    status: parsed.data.simulateOutcome,
+  };
+  const rawPayload = JSON.stringify(webhookPayloadObj);
+  const webhookSignature = signWebhookPayload(rawPayload);
+
+  return c.json(
+    {
+      supportId,
+      providerTxId,
+      khinkaliCount: parsed.data.khinkaliCount,
+      amountGel,
+      supporterName,
+      tierLabel,
+      creatorName: creator.name,
+      creatorSlug: creator.slug,
+      sandboxWebhook: {
+        payload: webhookPayloadObj,
+        signature: webhookSignature,
+      },
+    },
+    201
+  );
+});
+
+checkoutRoutes.post('/webhooks/payment', async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header('x-webhook-signature');
+
+  if (!verifyWebhookSignature(rawBody, signature)) {
+    return c.json({ error: 'არასწორი webhook ხელმოწერა' }, 401);
+  }
+
+  let json: unknown;
+  try {
+    json = JSON.parse(rawBody);
+  } catch {
+    return c.json({ error: 'არასწორი JSON' }, 400);
+  }
+
+  const parsed = webhookSchema.safeParse(json);
+  if (!parsed.success) {
+    return c.json({ error: 'არასწორი webhook payload' }, 400);
+  }
+
+  const { supportId, providerTxId, status } = parsed.data;
+
+  const res = await query<{
+    id: string;
+    creator_id: string;
+    supporter_name: string;
+    khinkali_count: number;
+    amount_gel: number;
+    message: string;
+    tier_label: string;
+    youtube_video_id: string;
+    youtube_url: string;
+    youtube_start_seconds: number;
+    payment_status: string;
+  }>(
+    `UPDATE supports
+     SET payment_status = $1,
+         paid_at = CASE WHEN $1 = 'paid' THEN NOW() ELSE paid_at END
+     WHERE id = $2 AND provider_tx_id = $3 AND payment_status = 'pending'
+     RETURNING id, creator_id, supporter_name, khinkali_count, amount_gel, message, tier_label,
+               youtube_video_id, youtube_url, youtube_start_seconds, payment_status`,
+    [status, supportId, providerTxId]
+  );
+
+  if (res.rows.length === 0) {
+    const existing = await query<{
+      id: string;
+      supporter_name: string;
+      khinkali_count: number;
+      amount_gel: number;
+      payment_status: string;
+    }>(
+      'SELECT id, supporter_name, khinkali_count, amount_gel, payment_status FROM supports WHERE id = $1',
+      [supportId]
+    );
+    if (existing.rows.length === 0) {
+      return c.json({ error: 'მხარდაჭერა ვერ მოიძებნა' }, 404);
+    }
+    return c.json({ ok: true, idempotent: true, support: existing.rows[0] });
+  }
+
+  const row = res.rows[0];
+  let unlockedReward: { title: string; url: string } | null = null;
+
+  if (row.payment_status === 'paid') {
+    const creatorRes = await query<CreatorRow>('SELECT * FROM creators WHERE id = $1', [
+      row.creator_id,
+    ]);
+    const creator = creatorRes.rows[0];
+    if (creator) {
+      const stats = await computeCreatorStats(creator);
+
+      // 1. Live SSE Alert to OBS Overlay & Goal Bar
+      emitDonationAlert(creator.slug, {
+        type: 'donation',
+        id: row.id,
+        supporterName: row.supporter_name,
+        khinkaliCount: row.khinkali_count,
+        amountGel: row.amount_gel,
+        message: row.message,
+        tierLabel: row.tier_label || undefined,
+        weeklyCurrent: stats.weeklyCurrent,
+        weeklyGoal: creator.weekly_goal,
+        goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+        ttsEnabled: creator.tts_enabled !== false,
+        timestamp: new Date().toISOString(),
+      });
+
+      // 2. Instant Telegram notification (fire-and-forget)
+      if (creator.telegram_chat_id) {
+        void sendTelegramDonationNotice({
+          chatId: creator.telegram_chat_id,
+          creatorName: creator.name,
+          supporterName: row.supporter_name,
+          khinkaliCount: row.khinkali_count,
+          amountGel: row.amount_gel,
+          message: row.message,
+          tierLabel: row.tier_label || undefined,
+        });
+      }
+
+      // 3. Digital Reward unlock when threshold is met
+      const minCount = creator.reward_min_khinkali ?? 3;
+      if (creator.reward_title && creator.reward_url && row.khinkali_count >= minCount) {
+        unlockedReward = {
+          title: creator.reward_title,
+          url: creator.reward_url,
+        };
+      }
+
+      // 4. Media Share queue entry (and auto-play if enabled)
+      if (row.youtube_video_id) {
+        const mediaId = crypto.randomUUID();
+        const minGel = Math.max(1, creator.media_min_gel ?? 25);
+        const baseSeconds = creator.media_max_seconds ?? 30;
+        const durationMultiplier =
+          row.amount_gel >= minGel * 4 ? 4 : row.amount_gel >= minGel * 2 ? 2 : 1;
+        const durationSeconds = Math.min(300, baseSeconds * durationMultiplier);
+        const autoApprove = Boolean(creator.media_auto_approve);
+
+        if (autoApprove) {
+          await query(
+            `UPDATE media_queue SET status = 'played' WHERE creator_id = $1 AND status = 'playing'`,
+            [creator.id]
+          );
+        }
+
+        await query(
+          `INSERT INTO media_queue (
+             id, creator_id, support_id, supporter_name, amount_gel,
+             youtube_video_id, youtube_url, start_seconds, duration_seconds, message, status
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+          [
+            mediaId,
+            creator.id,
+            row.id,
+            row.supporter_name,
+            row.amount_gel,
+            row.youtube_video_id,
+            row.youtube_url,
+            row.youtube_start_seconds || 0,
+            durationSeconds,
+            row.message,
+            autoApprove ? 'playing' : 'pending',
+          ]
+        );
+
+        if (autoApprove) {
+          emitCreatorEvent(creator.slug, {
+            type: 'media_play',
+            id: mediaId,
+            supporterName: row.supporter_name,
+            amountGel: row.amount_gel,
+            youtubeVideoId: row.youtube_video_id,
+            startSeconds: row.youtube_start_seconds || 0,
+            durationSeconds,
+            message: row.message,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+    }
+  }
+
+  return c.json({
+    ok: true,
+    support: {
+      id: row.id,
+      name: row.supporter_name,
+      count: row.khinkali_count,
+      total: row.amount_gel,
+      status: row.payment_status,
+    },
+    unlockedReward,
+  });
+});
+
+// Monthly "Khinkali Club" Membership Subscription
+checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  const body = await c.req.json().catch(() => null);
+  const parsed = membershipSubscribeSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'არასწორი მონაცემები' }, 400);
+  }
+
+  const creatorRes = await query<CreatorRow>('SELECT * FROM creators WHERE slug = $1', [slug]);
+  const creator = creatorRes.rows[0];
+  if (!creator) {
+    return c.json({ error: 'ავტორი ვერ მოიძებნა' }, 404);
+  }
+  if (creator.suspended) {
+    return c.json({ error: 'ეს გვერდი დროებით შეჩერებულია' }, 403);
+  }
+  if (creator.membership_enabled === false) {
+    return c.json({ error: 'ამ ავტორს ხინკლის კლუბი გამორთული აქვს' }, 400);
+  }
+
+  const tiers = parseMembershipTiers(creator.membership_tiers);
+  const tier = tiers.find((t) => t.id === parsed.data.tierId);
+  if (!tier) {
+    return c.json({ error: 'არჩეული კლუბის პაკეტი ვერ მოიძებნა' }, 400);
+  }
+
+  const membershipId = crypto.randomUUID();
+  const supportId = crypto.randomUUID();
+  const providerTxId = `club_${crypto.randomBytes(8).toString('hex')}`;
+  const khinkaliEquivalent = Math.max(1, Math.round(tier.monthlyGel / creator.khinkali_price));
+  const tierLabel = `👑 ${tier.title} (${tier.monthlyGel} ₾/თვე)`;
+  const message = parsed.data.message || `შემოუერთდა ხინკლის კლუბს — ${tier.title}!`;
+
+  await query(
+    `INSERT INTO memberships (id, creator_id, member_name, member_email, tier_id, tier_title, monthly_gel, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'active')`,
+    [
+      membershipId,
+      creator.id,
+      parsed.data.memberName,
+      parsed.data.memberEmail.toLowerCase(),
+      tier.id,
+      tier.title,
+      tier.monthlyGel,
+    ]
+  );
+
+  await query(
+    `INSERT INTO supports (
+       id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
+       message, tier_label, is_club_member, payment_status, provider_tx_id, paid_at
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, 'paid', $9, NOW())`,
+    [
+      supportId,
+      creator.id,
+      parsed.data.memberName,
+      khinkaliEquivalent,
+      creator.khinkali_price,
+      tier.monthlyGel,
+      message,
+      tierLabel,
+      providerTxId,
+    ]
+  );
+
+  const stats = await computeCreatorStats(creator);
+  emitDonationAlert(creator.slug, {
+    type: 'donation',
+    id: supportId,
+    supporterName: parsed.data.memberName,
+    khinkaliCount: khinkaliEquivalent,
+    amountGel: tier.monthlyGel,
+    message,
+    tierLabel,
+    weeklyCurrent: stats.weeklyCurrent,
+    weeklyGoal: creator.weekly_goal,
+    goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    ttsEnabled: creator.tts_enabled !== false,
+    timestamp: new Date().toISOString(),
+  });
+
+  if (creator.telegram_chat_id) {
+    void sendTelegramDonationNotice({
+      chatId: creator.telegram_chat_id,
+      creatorName: creator.name,
+      supporterName: parsed.data.memberName,
+      khinkaliCount: khinkaliEquivalent,
+      amountGel: tier.monthlyGel,
+      message,
+      tierLabel,
+    });
+  }
+
+  let unlockedReward: { title: string; url: string } | null = null;
+  if (creator.reward_title && creator.reward_url) {
+    unlockedReward = { title: creator.reward_title, url: creator.reward_url };
+  }
+
+  return c.json(
+    {
+      ok: true,
+      membershipId,
+      tierTitle: tier.title,
+      tierLabel,
+      monthlyGel: tier.monthlyGel,
+      khinkaliEquivalent,
+      unlockedReward,
+    },
+    201
+  );
+});

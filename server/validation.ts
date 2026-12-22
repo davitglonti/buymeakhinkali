@@ -1,0 +1,253 @@
+import { z } from 'zod';
+
+export const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'auth',
+  'authors',
+  'login',
+  'signup',
+  'dashboard',
+  'creator',
+  'thank-you',
+  'payment-failed',
+  'forgot-password',
+  'reset-password',
+  'overlay',
+  'uploads',
+  'assets',
+]);
+
+const KA_TO_LATIN: Record<string, string> = {
+  ა: 'a', ბ: 'b', გ: 'g', დ: 'd', ე: 'e', ვ: 'v', ზ: 'z', თ: 't',
+  ი: 'i', კ: 'k', ლ: 'l', მ: 'm', ნ: 'n', ო: 'o', პ: 'p', ჟ: 'zh',
+  რ: 'r', ს: 's', ტ: 't', უ: 'u', ფ: 'p', ქ: 'k', ღ: 'gh', ყ: 'q',
+  შ: 'sh', ჩ: 'ch', ც: 'ts', ძ: 'dz', წ: 'ts', ჭ: 'ch', ხ: 'kh', ჯ: 'j', ჰ: 'h',
+};
+
+export function transliterateGeorgian(input: string): string {
+  return Array.from(input)
+    .map((ch) => KA_TO_LATIN[ch] ?? ch)
+    .join('');
+}
+
+export function normalizeSlug(raw: string): string {
+  const stripped = raw
+    .trim()
+    .replace(/^https?:\/\/(www\.)?buymeakhinkali\.ge\//i, '')
+    .replace(/^buymeakhinkali\.ge\//i, '')
+    .replace(/^\/+/, '');
+
+  return transliterateGeorgian(stripped)
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export const signupSchema = z.object({
+  email: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+  password: z.string().min(6, 'პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+  slug: z.string().trim().min(2, 'მიუთითეთ პირადი ბმული').max(60),
+  name: z.string().trim().min(2).max(80).optional(),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+  password: z.string().min(1, 'მიუთითეთ პაროლი'),
+});
+
+export const profileUpdateSchema = z.object({
+  name: z.string().trim().min(2, 'სახელი ძალიან მოკლეა').max(80),
+  tagline: z.string().trim().max(120),
+  about: z.string().trim().max(1000),
+  khinkaliPrice: z.coerce.number().int().min(1, 'ფასი უნდა იყოს მინიმუმ 1 ₾').max(500),
+});
+
+export const settingsUpdateSchema = z.object({
+  slug: z.string().trim().min(2, 'პირადი ბმული ძალიან მოკლეა').max(60),
+  weeklyGoal: z.coerce.number().int().min(1, 'მიზანი უნდა იყოს მინიმუმ 1').max(10000),
+  socialInstagram: z.string().trim().max(200).optional().default(''),
+  socialYoutube: z.string().trim().max(200).optional().default(''),
+  socialTiktok: z.string().trim().max(200).optional().default(''),
+});
+
+export const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, 'მიუთითეთ მიმდინარე პაროლი'),
+  newPassword: z.string().min(6, 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+});
+
+export const bankDetailsSchema = z.object({
+  accountHolder: z.string().trim().min(2, 'მიუთითეთ ანგარიშის მფლობელი').max(100),
+  iban: z
+    .string()
+    .trim()
+    .min(10, 'მიუთითეთ სწორი IBAN')
+    .max(40)
+    .regex(/^[A-Za-z]{2}[0-9A-Za-z\s]{8,34}$/, 'IBAN ფორმატი არასწორია'),
+});
+
+export function parseYouTubeUrl(
+  raw: string
+): { videoId: string; startSeconds: number; canonicalUrl: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let url: URL;
+  try {
+    url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.replace(/^www\./, '').toLowerCase();
+  let videoId = '';
+
+  if (host === 'youtu.be') {
+    videoId = url.pathname.replace(/^\/+/, '').split('/')[0] || '';
+  } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+    if (url.pathname === '/watch') {
+      videoId = url.searchParams.get('v') || '';
+    } else if (url.pathname.startsWith('/shorts/')) {
+      videoId = url.pathname.slice('/shorts/'.length).split('/')[0] || '';
+    } else if (url.pathname.startsWith('/embed/')) {
+      videoId = url.pathname.slice('/embed/'.length).split('/')[0] || '';
+    } else if (url.pathname.startsWith('/live/')) {
+      videoId = url.pathname.slice('/live/'.length).split('/')[0] || '';
+    }
+  }
+
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return null;
+  }
+
+  // Parse start time (?t=90 or ?t=1m30s or ?start=45)
+  const rawT = url.searchParams.get('t') || url.searchParams.get('start') || '';
+  let startSeconds = 0;
+  if (/^\d+$/.test(rawT)) {
+    startSeconds = parseInt(rawT, 10);
+  } else if (rawT) {
+    const m = rawT.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i);
+    if (m) {
+      startSeconds =
+        (parseInt(m[1] || '0', 10) * 3600) +
+        (parseInt(m[2] || '0', 10) * 60) +
+        parseInt(m[3] || '0', 10);
+    }
+  }
+  startSeconds = Math.max(0, Math.min(36000, startSeconds));
+
+  return {
+    videoId,
+    startSeconds,
+    canonicalUrl: `https://www.youtube.com/watch?v=${videoId}${startSeconds ? `&t=${startSeconds}s` : ''}`,
+  };
+}
+
+export const checkoutSchema = z.object({
+  khinkaliCount: z.coerce.number().int().min(1, 'მინიმუმ 1 ხინკალი').max(5000),
+  supporterName: z.string().trim().max(60).optional().default(''),
+  message: z.string().trim().max(300).optional().default(''),
+  tierLabel: z.string().trim().max(80).optional().default(''),
+  youtubeUrl: z.string().trim().max(300).optional().default(''),
+  simulateOutcome: z.enum(['paid', 'failed']).optional().default('paid'),
+});
+
+export const mediaSettingsSchema = z.object({
+  mediaShareEnabled: z.boolean(),
+  mediaMinGel: z.coerce.number().int().min(1, 'მინიმუმ 1 ₾').max(5000),
+  mediaMaxSeconds: z.coerce.number().int().min(5, 'მინიმუმ 5 წმ').max(300, 'მაქსიმუმ 300 წმ'),
+  mediaAutoApprove: z.boolean(),
+});
+
+export const extrasUpdateSchema = z.object({
+  goalTitle: z.string().trim().min(2).max(80),
+  ttsEnabled: z.boolean(),
+  customTiers: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        emoji: z.string().trim().min(1).max(8),
+        title: z.string().trim().min(2).max(50),
+        khinkaliCount: z.coerce.number().int().min(1).max(500),
+      })
+    )
+    .max(6),
+  rewardTitle: z.string().trim().max(120).optional().default(''),
+  rewardUrl: z.string().trim().max(300).optional().default(''),
+  rewardMinKhinkali: z.coerce.number().int().min(1).max(500).optional().default(3),
+  telegramChatId: z.string().trim().max(60).optional().default(''),
+});
+
+export const replySchema = z.object({
+  reply: z.string().trim().max(300),
+});
+
+export const platformSettingsSchema = z.object({
+  commissionPercent: z.coerce.number().min(0, 'მინიმუმ 0%').max(50, 'მაქსიმუმ 50%'),
+  minPayoutGel: z.coerce.number().int().min(1, 'მინიმუმ 1 ₾').max(10000),
+  defaultKhinkaliPrice: z.coerce.number().int().min(1, 'მინიმუმ 1 ₾').max(500),
+  supportEmail: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+});
+
+export const membershipSubscribeSchema = z.object({
+  tierId: z.string().min(1),
+  memberName: z.string().trim().min(2, 'მიუთითეთ სახელი').max(60),
+  memberEmail: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+  message: z.string().trim().max(300).optional().default(''),
+});
+
+export const membershipSettingsSchema = z.object({
+  membershipEnabled: z.boolean(),
+  membershipTiers: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        title: z.string().trim().min(2).max(50),
+        monthlyGel: z.coerce.number().int().min(1).max(1000),
+        perk: z.string().trim().max(180),
+      })
+    )
+    .min(1)
+    .max(4),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(16, 'არასწორი ბმული'),
+  newPassword: z.string().min(6, 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+});
+
+export const webhookSchema = z.object({
+  supportId: z.string().uuid(),
+  providerTxId: z.string().min(3),
+  status: z.enum(['paid', 'failed']),
+});
+
+export const greetingOrderSchema = z.object({
+  occasion: z.string().trim().min(2, 'აირჩიეთ მიზეზი').max(60),
+  recipientName: z.string().trim().min(2, 'მიუთითეთ ვისთვისაა სადღეგრძელო').max(80),
+  buyerName: z.string().trim().min(2, 'მიუთითეთ თქვენი სახელი').max(80),
+  buyerContact: z.string().trim().min(3, 'მიუთითეთ ელფოსტა ან ტელეფონი/Telegram').max(120),
+  instructions: z.string().trim().min(5, 'დაწერეთ მოკლე ტექსტი ან დეტალები (მინ. 5 სიმბოლო)').max(600),
+  isRush: z.boolean().optional().default(false),
+});
+
+export const greetingSettingsSchema = z.object({
+  greetingEnabled: z.boolean(),
+  greetingPriceGel: z.coerce.number().int().min(5, 'მინიმუმ 5 ₾').max(5000, 'მაქსიმუმ 5000 ₾'),
+  greetingTurnaroundDays: z.coerce.number().int().min(1, 'მინიმუმ 1 დღე').max(14, 'მაქსიმუმ 14 დღე'),
+  greetingRushEnabled: z.boolean(),
+});
+
+export const greetingDeliverUrlSchema = z.object({
+  videoUrl: z.string().trim().url('მიუთითეთ სწორი ვიდეოს ბმული').max(500),
+  creatorNote: z.string().trim().max(300).optional().default(''),
+});
+
+export const greetingRejectSchema = z.object({
+  reason: z.string().trim().max(300).optional().default(''),
+});

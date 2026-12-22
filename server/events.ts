@@ -1,0 +1,72 @@
+export interface DonationAlertEvent {
+  type: 'donation';
+  id: string;
+  supporterName: string;
+  khinkaliCount: number;
+  amountGel: number;
+  message: string;
+  tierLabel?: string;
+  weeklyCurrent: number;
+  weeklyGoal: number;
+  goalTitle: string;
+  ttsEnabled: boolean;
+  isTest?: boolean;
+  timestamp: string;
+}
+
+export interface MediaPlayEvent {
+  type: 'media_play';
+  id: string;
+  supporterName: string;
+  amountGel: number;
+  youtubeVideoId: string;
+  startSeconds: number;
+  durationSeconds: number;
+  message: string;
+  timestamp: string;
+}
+
+export interface MediaSkipEvent {
+  type: 'media_skip';
+  id?: string;
+  timestamp: string;
+}
+
+export type CreatorStreamEvent = DonationAlertEvent | MediaPlayEvent | MediaSkipEvent;
+
+type Listener = (event: CreatorStreamEvent) => void;
+
+const listenersBySlug = new Map<string, Set<Listener>>();
+
+export function subscribeToCreatorEvents(slug: string, listener: Listener): () => void {
+  const key = slug.toLowerCase();
+  let set = listenersBySlug.get(key);
+  if (!set) {
+    set = new Set();
+    listenersBySlug.set(key, set);
+  }
+  set.add(listener);
+  return () => {
+    set?.delete(listener);
+    if (set && set.size === 0) {
+      listenersBySlug.delete(key);
+    }
+  };
+}
+
+export function emitCreatorEvent(slug: string, event: CreatorStreamEvent): void {
+  const key = slug.toLowerCase();
+  const set = listenersBySlug.get(key);
+  if (!set) return;
+  for (const listener of set) {
+    try {
+      listener(event);
+    } catch {
+      // Ignore closed stream listener errors
+    }
+  }
+}
+
+export function emitDonationAlert(slug: string, event: DonationAlertEvent): void {
+  emitCreatorEvent(slug, event);
+}

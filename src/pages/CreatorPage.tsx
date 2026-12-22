@@ -1,0 +1,1281 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Logo } from '../components/Logo';
+import { Button, LinkButton } from '../components/Button';
+import { CheckoutModal } from '../components/CheckoutModal';
+import { TopDonorsCard } from '../components/TopDonorsCard';
+import { VerifiedBadge } from '../components/VerifiedBadge';
+import { SupraIllustration } from '../components/SupraIllustration';
+import { SUPRA_BY_ID, SUPRA_DISHES, type SupraDishId } from '../data/supraCatalog';
+import { extractYouTubeId, getYouTubeThumb } from '../utils/youtube';
+import { useApp } from '../context/AppContext';
+import {
+  api,
+  ApiError,
+  type ApiCreator,
+  type ApiPublicMember,
+  type ApiSupporter,
+  type ApiTopDonor,
+} from '../lib/api';
+
+const PRESET_AMOUNTS = [1, 3, 5] as const;
+
+const GREETING_OCCASIONS = [
+  '🎂 დაბადების დღე',
+  '💍 ქორწილი',
+  '🥂 სადღეგრძელო',
+  '🎓 წარმატება',
+  '😂 ხუმრობა',
+  '✨ სხვა',
+] as const;
+
+export function CreatorPage() {
+  const { slug: routeSlug } = useParams<{ slug?: string }>();
+  const [searchParams] = useSearchParams();
+  const initialDishParam = searchParams.get('dish') as SupraDishId | null;
+  const hasValidInitialDish = Boolean(initialDishParam && initialDishParam in SUPRA_BY_ID);
+  const initialTabParam = searchParams.get('tab');
+
+  const slug = routeSlug || 'nika';
+  const { featuredCreator, user, logout, setLastSupport, refreshFeaturedCreator } = useApp();
+  const navigate = useNavigate();
+
+  const [creator, setCreator] = useState<ApiCreator>(featuredCreator);
+  const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
+  const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
+  const [members, setMembers] = useState<ApiPublicMember[]>([]);
+  const [notFound, setNotFound] = useState(false);
+
+  const [supportMode, setSupportMode] = useState<'once' | 'qeifi' | 'greeting' | 'club'>(
+    initialTabParam === 'sadghegrdzelo' ? 'greeting' : 'once'
+  );
+  const [selectedDishId, setSelectedDishId] = useState<SupraDishId>(
+    hasValidInitialDish && initialDishParam ? initialDishParam : 'mtsvadi'
+  );
+  const [dishQty, setDishQty] = useState<number>(1);
+  const [dishQtyInput, setDishQtyInput] = useState<string>('1');
+  const [qeifiTier, setQeifiTier] = useState<1 | 2 | 4 | 'custom'>(1);
+  const [qeifiCustomGel, setQeifiCustomGel] = useState<string>('25');
+  const [greetingOccasion, setGreetingOccasion] = useState<string>(GREETING_OCCASIONS[0]);
+  const [greetingRecipient, setGreetingRecipient] = useState('');
+  const [greetingContact, setGreetingContact] = useState('');
+  const [greetingRush, setGreetingRush] = useState(false);
+  const [selectedClubTierId, setSelectedClubTierId] = useState<string>('club-15');
+  const [memberEmail, setMemberEmail] = useState('');
+
+  const [selectedPreset, setSelectedPreset] = useState<number | 'custom' | 'supra'>(
+    hasValidInitialDish ? 'supra' : 3
+  );
+  const [customCount, setCustomCount] = useState<string>('10');
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setNotFound(false);
+    api
+      .getCreatorBySlug(slug)
+      .then((res) => {
+        if (!active) return;
+        setCreator(res.creator);
+        setSupporters(res.supporters);
+        setTopDonors(res.topDonors ?? []);
+        setMembers(res.members ?? []);
+        if (res.creator.membershipTiers?.length) {
+          setSelectedClubTierId(
+            res.creator.membershipTiers[1]?.id || res.creator.membershipTiers[0].id
+          );
+        }
+        document.title = `${res.creator.name} — BuyMeAKhinkali`;
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFound(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const selectedDish = SUPRA_BY_ID[selectedDishId] ?? SUPRA_DISHES[0];
+  const mediaMinGel = Math.max(1, creator.mediaMinGel ?? 25);
+  const mediaBaseSeconds = creator.mediaMaxSeconds ?? 30;
+  const qeifiGel =
+    qeifiTier === 'custom'
+      ? Math.max(mediaMinGel, parseInt(qeifiCustomGel, 10) || mediaMinGel)
+      : mediaMinGel * qeifiTier;
+  const qeifiMultiplier = qeifiGel >= mediaMinGel * 4 ? 4 : qeifiGel >= mediaMinGel * 2 ? 2 : 1;
+  const qeifiDurationSec = Math.min(300, mediaBaseSeconds * qeifiMultiplier);
+
+  const count =
+    supportMode === 'qeifi'
+      ? Math.max(1, Math.ceil(qeifiGel / creator.khinkaliPrice))
+      : selectedPreset === 'supra'
+        ? selectedDish.defaultKhinkali * dishQty
+        : selectedPreset === 'custom'
+          ? Math.max(1, parseInt(customCount, 10) || 1)
+          : typeof selectedPreset === 'number'
+            ? selectedPreset
+            : 3;
+  const activeTierLabel =
+    supportMode === 'qeifi'
+      ? `🎉 ქეიფი · ${qeifiDurationSec} წმ`
+      : selectedPreset === 'supra'
+        ? dishQty > 1
+          ? `${dishQty}× ${selectedDish.name}`
+          : selectedDish.name
+        : '';
+  const total = count * creator.khinkaliPrice;
+  const progressPct =
+    creator.weeklyCurrent > 0
+      ? Math.min(100, Math.max(4, Math.round((creator.weeklyCurrent / creator.weeklyGoal) * 100)))
+      : 0;
+
+  const ytId = extractYouTubeId(youtubeUrl);
+
+  const activeClubTier =
+    creator.membershipTiers?.find((t) => t.id === selectedClubTierId) ||
+    creator.membershipTiers?.[0] ||
+    null;
+
+  const greetingBasePrice = Math.max(5, creator.greetingPriceGel ?? 50);
+  const greetingRushPrice = Math.round(greetingBasePrice * 1.5);
+  const greetingFinalGel =
+    greetingRush && creator.greetingRushEnabled ? greetingRushPrice : greetingBasePrice;
+  const greetingTurnaround =
+    greetingRush && creator.greetingRushEnabled ? 1 : creator.greetingTurnaroundDays ?? 3;
+
+  const checkoutTotal =
+    supportMode === 'club' && activeClubTier
+      ? activeClubTier.monthlyGel
+      : supportMode === 'greeting'
+        ? greetingFinalGel
+        : total;
+  const checkoutKhinkaliCount =
+    supportMode === 'club' && activeClubTier
+      ? Math.max(1, Math.round(activeClubTier.monthlyGel / creator.khinkaliPrice))
+      : supportMode === 'greeting'
+        ? Math.max(1, Math.round(greetingFinalGel / creator.khinkaliPrice))
+        : count;
+
+  const handleOpenCheckout = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (supportMode === 'greeting') {
+      if (greetingRecipient.trim().length < 2) {
+        setError('მიუთითე ვისთვისაა სადღეგრძელო (მაგ. ჩემს დას, ნინოს)');
+        return;
+      }
+      if (name.trim().length < 2) {
+        setError('მიუთითე შენი სახელი („ვისგანაა“)');
+        return;
+      }
+      if (greetingContact.trim().length < 3) {
+        setError('მიუთითე ელფოსტა ან Telegram / ტელეფონი ვიდეოს მისაღებად');
+        return;
+      }
+      if (message.trim().length < 5) {
+        setError('დაწერე მოკლე ინსტრუქცია (რა უნდა ახსენოს ავტორმა, მინ. 5 სიმბოლო)');
+        return;
+      }
+      setError(null);
+      setCheckoutOpen(true);
+      return;
+    }
+    if (supportMode === 'club') {
+      if (!name.trim()) {
+        setError('კლუბში გასაწევრიანებლად მიუთითე სახელი');
+        return;
+      }
+      if (!memberEmail.trim() || !memberEmail.includes('@')) {
+        setError('მიუთითე სწორი ელფოსტა');
+        return;
+      }
+      setError(null);
+      setCheckoutOpen(true);
+      return;
+    }
+
+    if (supportMode === 'qeifi') {
+      if (!youtubeUrl.trim() || !ytId) {
+        setError('ქეიფისთვის მიუთითეთ სწორი YouTube ბმული (youtube.com ან youtu.be)');
+        return;
+      }
+      if (total < mediaMinGel) {
+        setError(`ქეიფის მინიმალური თანხაა ${mediaMinGel} ₾`);
+        return;
+      }
+    }
+    setError(null);
+    setCheckoutOpen(true);
+  };
+
+  const handleConfirmPayment = async (outcome: 'paid' | 'failed') => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      if (supportMode === 'greeting') {
+        if (outcome === 'failed') {
+          setCheckoutOpen(false);
+          navigate('/payment-failed');
+          return;
+        }
+        const order = await api.orderGreeting(creator.slug, {
+          occasion: greetingOccasion,
+          recipientName: greetingRecipient.trim(),
+          buyerName: name.trim(),
+          buyerContact: greetingContact.trim(),
+          instructions: message.trim(),
+          isRush: greetingRush && creator.greetingRushEnabled,
+        });
+        setCheckoutOpen(false);
+        setLastSupport({
+          name: order.buyerName,
+          count: Math.max(1, Math.round(order.amountGel / creator.khinkaliPrice)),
+          total: order.amountGel,
+          tierLabel: order.isRush
+            ? `🥂 სადღეგრძელო ⚡ 24სთ · ${order.occasion}`
+            : `🥂 სადღეგრძელო · ${order.occasion}`,
+          creatorName: order.creatorName,
+          creatorShortName: order.creatorShortName,
+          creatorSlug: order.creatorSlug,
+          giftPath: order.giftPath,
+          greetingRecipient: order.recipientName,
+          greetingTurnaroundDays: order.turnaroundDays,
+        });
+        navigate('/thank-you');
+        return;
+      }
+
+      if (supportMode === 'club' && activeClubTier) {
+        if (outcome === 'failed') {
+          setCheckoutOpen(false);
+          navigate('/payment-failed');
+          return;
+        }
+        const sub = await api.subscribeMembership(creator.slug, {
+          tierId: activeClubTier.id,
+          memberName: name.trim(),
+          memberEmail: memberEmail.trim(),
+          message: message.trim(),
+        });
+        setCheckoutOpen(false);
+        setLastSupport({
+          name: name.trim(),
+          count: sub.khinkaliEquivalent,
+          total: sub.monthlyGel,
+          tierLabel: sub.tierLabel,
+          creatorName: creator.name,
+          creatorShortName: creator.shortName,
+          creatorSlug: creator.slug,
+          unlockedReward: sub.unlockedReward ?? null,
+        });
+        refreshFeaturedCreator();
+        navigate('/thank-you');
+        return;
+      }
+
+      const checkout = await api.createCheckout(creator.slug, {
+        khinkaliCount: count,
+        supporterName: name,
+        message,
+        tierLabel: activeTierLabel,
+        youtubeUrl: supportMode === 'qeifi' ? youtubeUrl.trim() || undefined : undefined,
+        simulateOutcome: outcome,
+      });
+
+      const webhookRes = await api.deliverSandboxWebhook(
+        checkout.sandboxWebhook.payload,
+        checkout.sandboxWebhook.signature
+      );
+
+      setCheckoutOpen(false);
+
+      if (outcome === 'failed') {
+        navigate('/payment-failed');
+        return;
+      }
+
+      setLastSupport({
+        name: checkout.supporterName === 'ანონიმური' ? 'მეგობარო' : checkout.supporterName,
+        count: checkout.khinkaliCount,
+        total: checkout.amountGel,
+        tierLabel: activeTierLabel || undefined,
+        creatorName: creator.name,
+        creatorShortName: creator.shortName,
+        creatorSlug: creator.slug,
+        unlockedReward: webhookRes.unlockedReward ?? null,
+      });
+
+      refreshFeaturedCreator();
+      navigate('/thank-you');
+    } catch (err) {
+      setCheckoutOpen(false);
+      setError(err instanceof Error ? err.message : 'გადახდა ვერ შესრულდა');
+      navigate('/payment-failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      // Ignore clipboard error
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const socialLinks = [
+    { label: 'Instagram', url: creator.socialInstagram },
+    { label: 'YouTube', url: creator.socialYoutube },
+    { label: 'TikTok', url: creator.socialTiktok },
+  ].filter((s) => s.url.trim().length > 0);
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center gap-[24px] px-[20px]">
+        <Logo size="lg" />
+        <div className="bg-white border border-[#e6d3b8] rounded-[28px] p-[40px] max-w-[480px] w-full flex flex-col items-center gap-[16px] text-center">
+          <h1 className="m-0 font-black text-[28px] text-[#2b1b14]">ავტორი ვერ მოიძებნა</h1>
+          <p className="m-0 text-[#7a675b] text-[16px]">
+            გვერდი <strong>buymeakhinkali.ge/{slug}</strong> არ არსებობს.
+          </p>
+          <LinkButton to="/">მთავარზე დაბრუნება</LinkButton>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
+      {/* Desktop Nav */}
+      <header className="hidden md:flex w-full max-w-[1440px] mx-auto items-center justify-between px-[48px] lg:px-[80px] py-[24px]">
+        <Logo size="lg" />
+        <nav className="flex items-center gap-[32px]">
+          <Link
+            to="/#how-it-works"
+            className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+          >
+            როგორ მუშაობს
+          </Link>
+          <Link
+            to="/authors"
+            className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+          >
+            ავტორები
+          </Link>
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
+              >
+                გამოსვლა
+              </button>
+              <LinkButton to={user.role === 'admin' ? '/admin' : '/dashboard'}>დეშბორდი</LinkButton>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/auth?mode=login"
+                className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+              >
+                შესვლა
+              </Link>
+              <LinkButton to="/auth">შექმენი გვერდი</LinkButton>
+            </>
+          )}
+        </nav>
+      </header>
+
+      {/* Mobile Header */}
+      <header className="flex md:hidden w-full items-center justify-between px-[20px] pt-[24px] pb-[4px]">
+        <Logo size="sm" />
+        <button
+          type="button"
+          onClick={handleShare}
+          className="rounded-[999px] border border-[#d9c3a5] bg-white px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14]"
+        >
+          {copiedLink ? 'დაკოპირდა' : 'გაზიარება'}
+        </button>
+      </header>
+
+      {/* Body */}
+      <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-start gap-[20px] lg:gap-[48px] px-[20px] md:px-[48px] lg:px-[120px] py-[16px] lg:py-[40px]">
+        {/* Mobile Hero Profile Header */}
+        <div className="flex lg:hidden flex-col items-center gap-[8px] w-full pt-[4px]">
+          {creator.avatarUrl ? (
+            <img
+              src={creator.avatarUrl}
+              alt={creator.name}
+              className="size-[88px] rounded-full object-cover shrink-0"
+            />
+          ) : (
+            <div className="size-[88px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
+              <span className="font-bold text-white text-[36.96px] leading-none">
+                {creator.initial}
+              </span>
+            </div>
+          )}
+          <h1 className="m-0 font-extrabold text-[#2b1b14] text-[26px] leading-normal text-center inline-flex items-center justify-center gap-[8px]">
+            <span>{creator.name}</span>
+            {creator.verified && <VerifiedBadge size="md" />}
+          </h1>
+          <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal text-center">
+            {creator.tagline}
+          </p>
+        </div>
+
+        {/* Left column (Desktop profile + about + goal + supporters) */}
+        <div className="flex-1 flex flex-col gap-[20px] lg:gap-[28px] min-w-0 order-2 lg:order-1">
+          {/* Desktop Profile Header */}
+          <div className="hidden lg:flex items-center justify-between gap-[20px]">
+            <div className="flex items-center gap-[24px] min-w-0">
+              {creator.avatarUrl ? (
+                <img
+                  src={creator.avatarUrl}
+                  alt={creator.name}
+                  className="size-[112px] rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <div className="size-[112px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
+                  <span className="font-bold text-white text-[47.04px] leading-none">
+                    {creator.initial}
+                  </span>
+                </div>
+              )}
+              <div className="flex flex-col gap-[6px] min-w-0">
+                <h1 className="m-0 font-extrabold text-[#2b1b14] text-[36px] leading-normal inline-flex items-center gap-[10px]">
+                  <span>{creator.name}</span>
+                  {creator.verified && <VerifiedBadge size="lg" />}
+                </h1>
+                <p className="m-0 font-normal text-[#7a675b] text-[18px] leading-normal">
+                  {creator.tagline}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="rounded-[999px] border border-[#d9c3a5] bg-white px-[18px] py-[10px] text-[14px] font-bold text-[#2b1b14] hover:bg-[#fffdf9] shrink-0"
+            >
+              {copiedLink ? 'ბმული დაკოპირდა' : 'გააზიარე'}
+            </button>
+          </div>
+
+          {/* About + Weekly Goal Card (visible on mobile & desktop) */}
+          <div className="flex bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] md:px-[32px] md:py-[28px] flex-col gap-[16px] items-start w-full">
+            <div className="flex flex-col gap-[8px] w-full">
+              <h2 className="m-0 font-bold text-[#2b1b14] text-[18px] md:text-[20px] leading-normal">
+                ჩემს შესახებ
+              </h2>
+              <p className="m-0 font-normal text-[#7a675b] text-[15px] md:text-[17px] leading-[26px] md:leading-[28px]">
+                {creator.about}
+              </p>
+            </div>
+
+            {socialLinks.length > 0 && (
+              <div className="flex flex-wrap gap-[8px]">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.url.startsWith('http') ? s.url : `https://${s.url}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-[999px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14] hover:border-[#c8312b] hover:text-[#c8312b] no-underline transition-colors"
+                  >
+                    {s.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+
+            <div className="w-full pt-[4px] flex flex-col gap-[8px]">
+              <div className="flex items-center justify-between text-[14px] font-bold">
+                <span className="text-[#2b1b14]">{creator.goalTitle || 'ამ კვირის მიზანი'}</span>
+                <span className="text-[#c8312b]">
+                  {creator.weeklyCurrent} / {creator.weeklyGoal} ხინკალი
+                </span>
+              </div>
+              <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
+                <div
+                  className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Top Donors Leaderboard */}
+          <TopDonorsCard donors={topDonors} limit={5} />
+
+          {/* Khinkali Club Active Members */}
+          {members.length > 0 && (
+            <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] md:px-[32px] md:py-[24px] flex flex-col gap-[14px] w-full">
+              <div className="flex items-center justify-between">
+                <h2 className="m-0 font-bold text-[#2b1b14] text-[18px] md:text-[20px]">
+                  👑 ხინკლის კლუბის წევრები ({members.length})
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-[8px]">
+                {members.map((m) => (
+                  <span
+                    key={m.id}
+                    className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fbe9cf] border border-[#f2a93b]/50 px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14]"
+                  >
+                    <span>👑</span>
+                    <span>{m.name}</span>
+                    <span className="text-[#c8312b]">· {m.tierTitle}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Supporters Card */}
+          <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] md:px-[32px] md:py-[28px] flex flex-col gap-[16px] items-start w-full">
+            <h2 className="m-0 font-bold text-[#2b1b14] text-[18px] md:text-[20px] leading-normal">
+              ბოლო მხარდამჭერები
+            </h2>
+            <div className="flex flex-col gap-[16px] w-full">
+              {supporters.slice(0, 5).map((s, idx) => (
+                <div key={s.id} className="flex flex-col gap-[16px] w-full">
+                  {idx > 0 && <div className="hidden md:block bg-[#e6d3b8] h-px w-full" />}
+                  <div className="flex items-center gap-[12px] md:gap-[14px] w-full">
+                    <div className="size-[40px] md:size-[44px] rounded-full bg-[#3f7d4e] flex items-center justify-center shrink-0">
+                      <span className="font-bold text-white text-[16.8px] md:text-[18.48px] leading-none">
+                        {s.name[0]}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-[2px] min-w-0 flex-1">
+                      <p className="m-0 font-bold text-[#2b1b14] text-[15px] md:text-[16px] leading-normal flex items-center gap-[8px] flex-wrap">
+                        <span>
+                          {s.name} · {s.tierLabel ? s.tierLabel : `${s.count} ხინკალი`}
+                        </span>
+                        {s.isClubMember && (
+                          <span className="inline-flex items-center gap-[4px] rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[8px] py-[2px] text-[11px] font-black">
+                            👑 კლუბის წევრი
+                          </span>
+                        )}
+                      </p>
+                      <p className="m-0 font-normal text-[#7a675b] text-[14px] md:text-[15px] leading-normal">
+                        {s.message}
+                      </p>
+                      {s.creatorReply && (
+                        <div className="mt-[8px] rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[8px] text-[14px] text-[#2b1b14]">
+                          <strong className="text-[#c8312b]">{creator.shortName}:</strong>{' '}
+                          {s.creatorReply}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {supporters.length === 0 && (
+                <p className="m-0 text-[#7a675b] text-[15px]">
+                  იყავი პირველი, ვინც {creator.shortName}ს ხინკალს გაუგზავნის!
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right column: Support card */}
+        <form
+          onSubmit={handleOpenCheckout}
+          className="w-full lg:w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] lg:rounded-[28px] p-[20px] lg:p-[32px] flex flex-col gap-[16px] lg:gap-[20px] shrink-0 order-1 lg:order-2"
+        >
+          <h2 className="m-0 font-extrabold text-[#2b1b14] text-[22px] lg:text-[26px] leading-normal">
+            {supportMode === 'club'
+              ? `${creator.shortName}ს ხინკლის კლუბი`
+              : supportMode === 'greeting'
+                ? `შეუკვეთე ${creator.shortName}ს სადღეგრძელო`
+                : supportMode === 'qeifi'
+                  ? `გაუშვი ქეიფი ${creator.shortName}ს სტრიმზე`
+                  : selectedPreset === 'supra'
+                    ? `დაუკვეთე ${creator.shortName}ს სუფრა`
+                    : `დაუკვეთე ${creator.shortName}ს ხინკალი`}
+          </h2>
+
+          {/* Khinkali (+ Supra) vs Qeifi (Video) vs Sadghegrdzelo (Greeting) vs Monthly Club toggle */}
+          <div className="grid grid-cols-2 sm:flex gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[20px] sm:rounded-[999px] p-[4px] w-full">
+            <button
+              type="button"
+              onClick={() => {
+                setSupportMode('once');
+                setError(null);
+              }}
+              className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                supportMode === 'once'
+                  ? 'bg-[#c8312b] text-white'
+                  : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+              }`}
+            >
+              🥟 ხინკალი
+            </button>
+            {creator.greetingEnabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSupportMode('greeting');
+                  setError(null);
+                }}
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                  supportMode === 'greeting'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                }`}
+              >
+                🥂 სადღეგრძელო
+              </button>
+            )}
+            {creator.mediaShareEnabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSupportMode('qeifi');
+                  setQeifiCustomGel(String(mediaMinGel));
+                  setError(null);
+                }}
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                  supportMode === 'qeifi'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                }`}
+              >
+                🎉 ქეიფი
+              </button>
+            )}
+            {creator.membershipEnabled && (creator.membershipTiers?.length ?? 0) > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSupportMode('club');
+                  setError(null);
+                }}
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                  supportMode === 'club'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                }`}
+              >
+                👑 კლუბი
+              </button>
+            )}
+          </div>
+
+          {supportMode === 'greeting' ? (
+            <>
+              <div className="rounded-[16px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
+                <span className="text-[22px] leading-none shrink-0">🥂</span>
+                <div className="flex flex-col gap-[2px]">
+                  <span className="font-extrabold text-[#2b1b14] text-[14px]">
+                    პერსონალური ვიდეო-სადღეგრძელო
+                  </span>
+                  <span className="text-[12px] text-[#7a675b] leading-[18px]">
+                    {creator.shortName} ჩაწერს პერსონალურ ვიდეო-მილოცვას და მიიღებ გასაზიარებელ სასაჩუქრე ბმულს ({greetingTurnaround} დღეში).
+                  </span>
+                </div>
+              </div>
+
+              {/* Occasion chips */}
+              <div className="flex flex-col gap-[8px] w-full">
+                <span className="font-bold text-[#2b1b14] text-[14px]">მიზეზი</span>
+                <div className="flex flex-wrap gap-[6px]">
+                  {GREETING_OCCASIONS.map((occ) => {
+                    const active = greetingOccasion === occ;
+                    return (
+                      <button
+                        key={occ}
+                        type="button"
+                        onClick={() => setGreetingOccasion(occ)}
+                        className={`rounded-[999px] px-[12px] py-[7px] text-[12px] font-bold transition-colors ${
+                          active
+                            ? 'bg-[#fdecea] border-2 border-[#c8312b] text-[#c8312b]'
+                            : 'bg-[#fffdf9] border border-[#e6d3b8] text-[#2b1b14] hover:border-[#d9c3a5]'
+                        }`}
+                      >
+                        {occ}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Speed option: Standard vs Rush 24h */}
+              <div className="grid grid-cols-2 gap-[8px] w-full">
+                <button
+                  type="button"
+                  onClick={() => setGreetingRush(false)}
+                  className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[14px] text-left transition-colors ${
+                    !greetingRush
+                      ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                      : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                  }`}
+                >
+                  <span className="text-[12px] font-bold text-[#7a675b]">
+                    სტანდარტული ({creator.greetingTurnaroundDays} დღე)
+                  </span>
+                  <span className="font-black text-[18px] text-[#2b1b14]">
+                    {greetingBasePrice} ₾
+                  </span>
+                </button>
+                {creator.greetingRushEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => setGreetingRush(true)}
+                    className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[14px] text-left transition-colors ${
+                      greetingRush
+                        ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                        : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                    }`}
+                  >
+                    <span className="text-[12px] font-bold text-[#c8312b]">
+                      ⚡ სასწრაფო (24 სთ)
+                    </span>
+                    <span className="font-black text-[18px] text-[#2b1b14]">
+                      {greetingRushPrice} ₾
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px] w-full">
+                <div className="flex flex-col gap-[6px]">
+                  <label htmlFor="greeting-recipient" className="font-bold text-[#2b1b14] text-[13px]">
+                    ვისთვისაა?
+                  </label>
+                  <input
+                    id="greeting-recipient"
+                    type="text"
+                    required
+                    value={greetingRecipient}
+                    onChange={(e) => setGreetingRecipient(e.target.value)}
+                    placeholder="მაგ. ჩემს დას, ნინოს"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                  />
+                </div>
+                <div className="flex flex-col gap-[6px]">
+                  <label htmlFor="greeting-buyer" className="font-bold text-[#2b1b14] text-[13px]">
+                    ვისგანაა?
+                  </label>
+                  <input
+                    id="greeting-buyer"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="მაგ. დათოსგან"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[6px] w-full">
+                <label htmlFor="greeting-contact" className="font-bold text-[#2b1b14] text-[13px]">
+                  ელფოსტა ან Telegram / ტელეფონი (ვიდეოს მისაღებად)
+                </label>
+                <input
+                  id="greeting-contact"
+                  type="text"
+                  required
+                  value={greetingContact}
+                  onChange={(e) => setGreetingContact(e.target.value)}
+                  placeholder="dato@example.com ან @dato"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-[6px] w-full">
+                <label htmlFor="greeting-instructions" className="font-bold text-[#2b1b14] text-[13px]">
+                  რა უნდა ახსენოს {creator.shortName}მ ვიდეოში?
+                </label>
+                <textarea
+                  id="greeting-instructions"
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="მაგ. 25 წლის ხდება, ძალიან უყვარს შენი სტრიმები და ხინკალი..."
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] h-[84px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
+                />
+              </div>
+
+              <div className="rounded-[12px] bg-[#e3f2e7]/80 border border-[#3f7d4e]/25 px-[12px] py-[8px] text-[12px] text-[#2b1b14]">
+                🔒 <strong>უსაფრთხო გადახდა (Escrow):</strong> ვიდეოს მიღების შემდეგ გექნება 12 საათი დასადასტურებლად — შემდეგ თანხა ავტომატურად გადაერიცხება ავტორს.
+              </div>
+
+              {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
+
+              <Button type="submit" fullWidth disabled={submitting}>
+                შეუკვეთე სადღეგრძელო · {greetingFinalGel} ₾
+              </Button>
+            </>
+          ) : supportMode === 'club' ? (
+            <>
+              <div className="flex flex-col gap-[10px] w-full">
+                {(creator.membershipTiers || []).map((tier) => {
+                  const active = selectedClubTierId === tier.id;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => setSelectedClubTierId(tier.id)}
+                      className={`w-full text-left rounded-[16px] p-[14px] flex flex-col gap-[4px] transition-colors ${
+                        active
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-[8px]">
+                        <span className="font-extrabold text-[#2b1b14] text-[16px]">
+                          👑 {tier.title}
+                        </span>
+                        <span className="font-black text-[#c8312b] text-[16px] whitespace-nowrap">
+                          {tier.monthlyGel} ₾ / თვე
+                        </span>
+                      </div>
+                      <span className="text-[13px] text-[#7a675b] leading-[20px]">{tier.perk}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col gap-[8px] w-full">
+                <label htmlFor="club-name" className="font-bold text-[#2b1b14] text-[14px]">
+                  შენი სახელი
+                </label>
+                <input
+                  id="club-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="მაგ. გიო"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-[8px] w-full">
+                <label htmlFor="club-email" className="font-bold text-[#2b1b14] text-[14px]">
+                  ელფოსტა (გამოწერის მართვისთვის)
+                </label>
+                <input
+                  id="club-email"
+                  type="email"
+                  required
+                  value={memberEmail}
+                  onChange={(e) => setMemberEmail(e.target.value)}
+                  placeholder="gio@example.com"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                />
+              </div>
+
+              {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
+
+              <Button type="submit" fullWidth disabled={submitting || !activeClubTier}>
+                გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე
+              </Button>
+            </>
+          ) : (
+            <>
+              {supportMode === 'qeifi' ? (
+                <div className="flex flex-col gap-[14px] w-full">
+                  <div className="rounded-[16px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
+                    <span className="text-[22px] leading-none shrink-0">🎬</span>
+                    <div className="flex flex-col gap-[2px]">
+                      <span className="font-extrabold text-[#2b1b14] text-[14px]">
+                        ვიდეო / რეკლამა / სიმღერა სტრიმზე
+                      </span>
+                      <span className="text-[12px] text-[#7a675b] leading-[18px]">
+                        აირჩიე ქეიფის პაკეტი და ჩასვი YouTube ბმული — ვიდეო პირდაპირ სტრიმზე გაეშვება.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Premium Qeifi tiers */}
+                  <div className="grid grid-cols-3 gap-[8px] w-full">
+                    {(
+                      [
+                        { mult: 1 as const, label: 'სტანდარტი' },
+                        { mult: 2 as const, label: 'გაორმაგებული' },
+                        { mult: 4 as const, label: 'VIP რეკლამა' },
+                      ] as const
+                    ).map((pkg) => {
+                      const active = qeifiTier === pkg.mult;
+                      const pkgGel = mediaMinGel * pkg.mult;
+                      const pkgSec = Math.min(300, mediaBaseSeconds * pkg.mult);
+                      return (
+                        <button
+                          key={pkg.mult}
+                          type="button"
+                          onClick={() => {
+                            setQeifiTier(pkg.mult);
+                            setQeifiCustomGel(String(pkgGel));
+                            setError(null);
+                          }}
+                          className={`flex flex-col items-center justify-center gap-[4px] py-[12px] px-[8px] rounded-[16px] transition-colors text-center ${
+                            active
+                              ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                              : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                          }`}
+                        >
+                          <span className="text-[11px] font-bold text-[#7a675b]">{pkg.label}</span>
+                          <span
+                            className={`font-black text-[18px] leading-tight ${
+                              active ? 'text-[#c8312b]' : 'text-[#2b1b14]'
+                            }`}
+                          >
+                            {pkgGel} ₾
+                          </span>
+                          <span className="text-[12px] font-bold text-[#7a675b]">{pkgSec} წმ</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Custom higher amount input */}
+                  <div className="flex items-center justify-between gap-[10px] rounded-[14px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[10px]">
+                    <div className="flex flex-col">
+                      <span className="font-bold text-[#2b1b14] text-[13px]">
+                        ან ჩაწერე სხვა თანხა (₾)
+                      </span>
+                      <span className="text-[12px] text-[#7a675b]">
+                        მინ. {mediaMinGel} ₾ · გაეშვება {qeifiDurationSec} წმ
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      min={mediaMinGel}
+                      max={5000}
+                      inputMode="numeric"
+                      aria-label="ქეიფის თანხა ლარში"
+                      value={qeifiCustomGel}
+                      onFocus={() => setQeifiTier('custom')}
+                      onChange={(e) => {
+                        setQeifiTier('custom');
+                        setQeifiCustomGel(e.target.value);
+                        setError(null);
+                      }}
+                      onBlur={() => {
+                        const parsed = parseInt(qeifiCustomGel, 10);
+                        const clamped =
+                          Number.isNaN(parsed) || parsed < mediaMinGel
+                            ? mediaMinGel
+                            : Math.min(5000, parsed);
+                        setQeifiCustomGel(String(clamped));
+                      }}
+                      className={`w-[86px] h-[36px] rounded-[12px] bg-white text-center font-extrabold text-[15px] outline-none px-[8px] ${
+                        qeifiTier === 'custom'
+                          ? 'border-2 border-[#c8312b] text-[#c8312b]'
+                          : 'border border-[#e6d3b8] text-[#2b1b14] focus:border-[#c8312b]'
+                      }`}
+                    />
+                  </div>
+
+                  {/* Required YouTube URL field */}
+                  <div className="flex flex-col gap-[8px] w-full">
+                    <div className="flex items-center justify-between gap-[8px]">
+                      <label htmlFor="supporter-yt" className="font-bold text-[#2b1b14] text-[14px]">
+                        🎬 YouTube ბმული (სავალდებულო)
+                      </label>
+                      <span className="text-[12px] font-bold text-[#c8312b] whitespace-nowrap">
+                        {qeifiDurationSec} წმ სტრიმზე
+                      </span>
+                    </div>
+                    <input
+                      id="supporter-yt"
+                      type="url"
+                      required
+                      value={youtubeUrl}
+                      onChange={(e) => {
+                        setYoutubeUrl(e.target.value);
+                        setError(null);
+                      }}
+                      placeholder="https://youtu.be/... ან youtube.com/watch?v=..."
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                    />
+
+                    {ytId && (
+                      <div className="flex items-center gap-[12px] rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] p-[10px]">
+                        <img
+                          src={getYouTubeThumb(ytId)}
+                          alt="YouTube preview"
+                          className="w-[84px] h-[48px] rounded-[8px] object-cover shrink-0 bg-black"
+                        />
+                        <div className="min-w-0 flex-1 flex flex-col gap-[2px]">
+                          <span className="text-[13px] font-bold text-[#2b1b14]">
+                            ვიდეო მზადაა ({qeifiDurationSec} წმ)
+                          </span>
+                          <span className="text-[12px] text-[#3f7d4e] font-bold">
+                            ✓ გადახდის შემდეგ გაიგზავნება სტრიმზე
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="hidden lg:block m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
+                    1 ხინკალი = {creator.khinkaliPrice} ₾
+                  </p>
+
+          {/* Equal-height Amounts */}
+          <div className="flex gap-[8px] lg:gap-[10px] items-stretch w-full">
+            {PRESET_AMOUNTS.map((num) => {
+              const active = selectedPreset === num;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setSelectedPreset(num)}
+                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[14px] lg:rounded-[16px] transition-colors ${
+                    active
+                      ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                      : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                  }`}
+                >
+                  <img
+                    src="/assets/khinkali-amount-30.svg"
+                    alt=""
+                    className="size-[24px] lg:size-[30px] block shrink-0"
+                  />
+                  <span
+                    className={`font-bold text-[16px] lg:text-[20px] leading-normal ${
+                      active ? 'text-[#c8312b]' : 'text-[#2b1b14]'
+                    }`}
+                  >
+                    {num}
+                  </span>
+                  <span className="hidden lg:inline font-normal text-[#7a675b] text-[13px] leading-normal">
+                    {num * creator.khinkaliPrice} ₾
+                  </span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setSelectedPreset('custom')}
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[14px] lg:rounded-[16px] transition-colors ${
+                selectedPreset === 'custom'
+                  ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                  : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+              }`}
+            >
+              <img
+                src="/assets/khinkali-amount-30.svg"
+                alt=""
+                className="size-[24px] lg:size-[30px] block shrink-0"
+              />
+              <span
+                className={`font-bold text-[16px] lg:text-[20px] leading-normal ${
+                  selectedPreset === 'custom' ? 'text-[#c8312b]' : 'text-[#2b1b14]'
+                }`}
+              >
+                სხვა
+              </span>
+              <span className="hidden lg:inline font-normal text-[#7a675b] text-[13px] leading-normal">
+                რაოდ.
+              </span>
+            </button>
+          </div>
+
+          {selectedPreset === 'custom' && (
+            <div className="flex flex-col gap-[8px] w-full">
+              <label className="font-bold text-[#2b1b14] text-[14px]">ხინკლის რაოდენობა</label>
+              <input
+                type="number"
+                min={1}
+                value={customCount}
+                onChange={(e) => setCustomCount(e.target.value)}
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              />
+            </div>
+          )}
+
+          {/* Illustrated Georgian Supra Menu */}
+          <div className="flex flex-col gap-[10px] w-full">
+            <span className="font-bold text-[#7a675b] text-[13px]">ან აირჩიე სუფრიდან</span>
+            <div className="grid grid-cols-3 gap-[8px] max-h-[260px] overflow-y-auto pr-[2px]">
+              {SUPRA_DISHES.map((dish) => {
+                const active = selectedPreset === 'supra' && selectedDishId === dish.id;
+                const dishPrice = dish.defaultKhinkali * creator.khinkaliPrice;
+                return (
+                  <button
+                    key={dish.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPreset('supra');
+                      setSelectedDishId(dish.id);
+                    }}
+                    className={`flex flex-col items-center gap-[5px] p-[8px] rounded-[16px] transition-all text-center ${
+                      active
+                        ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                        : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                    }`}
+                  >
+                    <div className="bg-[#fbe9cf] rounded-[12px] size-[64px] flex items-center justify-center shrink-0">
+                      <SupraIllustration id={dish.id} size={56} />
+                    </div>
+                    <span className="font-bold text-[#2b1b14] text-[12px] leading-tight line-clamp-2 min-h-[28px] flex items-center">
+                      {dish.name}
+                    </span>
+                    <span
+                      className={`text-[12px] font-black ${
+                        active ? 'text-[#c8312b]' : 'text-[#7a675b]'
+                      }`}
+                    >
+                      {dishPrice} ₾
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedPreset === 'supra' && (
+              <div className="flex items-center justify-between gap-[10px] rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[10px]">
+                <div className="flex items-center gap-[8px] min-w-0">
+                  <SupraIllustration id={selectedDish.id} size={34} />
+                  <div className="min-w-0">
+                    <p className="m-0 font-bold text-[#2b1b14] text-[13px] truncate">
+                      {selectedDish.name}
+                    </p>
+                    <p className="m-0 text-[12px] text-[#7a675b]">
+                      {selectedDish.defaultKhinkali * creator.khinkaliPrice} ₾ / ცალი
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-[5px] shrink-0">
+                  {[1, 2, 3].map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => {
+                        setDishQty(q);
+                        setDishQtyInput(String(q));
+                      }}
+                      className={`size-[30px] rounded-full font-bold text-[12px] transition-colors ${
+                        dishQty === q
+                          ? 'bg-[#c8312b] text-white'
+                          : 'bg-white border border-[#e6d3b8] text-[#2b1b14]'
+                      }`}
+                    >
+                      {q}×
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={999}
+                    inputMode="numeric"
+                    aria-label="სუფრის კერძის რაოდენობა"
+                    value={dishQtyInput}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setDishQtyInput(raw);
+                      const parsed = parseInt(raw, 10);
+                      if (!Number.isNaN(parsed) && parsed >= 1) {
+                        setDishQty(Math.min(999, parsed));
+                      }
+                    }}
+                    onBlur={() => {
+                      const parsed = parseInt(dishQtyInput, 10);
+                      const clamped =
+                        Number.isNaN(parsed) || parsed < 1 ? 1 : Math.min(999, parsed);
+                      setDishQty(clamped);
+                      setDishQtyInput(String(clamped));
+                    }}
+                    placeholder="სხვა"
+                    className={`w-[54px] h-[30px] rounded-full bg-white text-center font-bold text-[12px] text-[#2b1b14] outline-none transition-colors px-[6px] ${
+                      ![1, 2, 3].includes(dishQty)
+                        ? 'border-2 border-[#c8312b] text-[#c8312b]'
+                        : 'border border-[#e6d3b8] focus:border-[#c8312b]'
+                    }`}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+                </>
+              )}
+
+          {/* Digital Reward teaser */}
+          {creator.hasReward && creator.rewardTitle && (
+            <div className="w-full rounded-[16px] bg-[#e3f2e7]/80 border border-[#3f7d4e]/25 px-[14px] py-[10px] flex items-center gap-[10px] text-[13px] text-[#2b1b14]">
+              <span className="text-[18px] shrink-0">🎁</span>
+              <span>
+                <strong>{creator.rewardMinKhinkali}+ ხინკალზე</strong> გაიხსნება ბონუსი:{' '}
+                <strong>{creator.rewardTitle}</strong>
+              </span>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-[8px] w-full">
+            <label htmlFor="supporter-name" className="font-bold text-[#2b1b14] text-[14px]">
+              სახელი (არასავალდებულო)
+            </label>
+            <input
+              id="supporter-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="მაგ. გიო"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-[8px] w-full">
+            <label htmlFor="supporter-message" className="font-bold text-[#2b1b14] text-[14px]">
+              შეტყობინება
+            </label>
+            <textarea
+              id="supporter-message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="დაწერე რამე სასიამოვნო..."
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] h-[80px] lg:h-[96px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
+            />
+          </div>
+
+          {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
+
+          <Button type="submit" fullWidth disabled={submitting}>
+            {supportMode === 'qeifi'
+              ? `გაგზავნა · 🎉 ქეიფი (${qeifiDurationSec} წმ) · ${total} ₾`
+              : selectedPreset === 'supra'
+                ? `გაგზავნა · ${activeTierLabel} · ${total} ₾`
+                : `გაგზავნა · ${total} ₾`}
+          </Button>
+            </>
+          )}
+
+          <p className="hidden lg:block m-0 font-normal text-[#7a675b] text-[14px] text-center">
+            ბარათი · Apple Pay · Google Pay
+          </p>
+        </form>
+      </div>
+
+      <CheckoutModal
+        open={checkoutOpen}
+        creatorName={creator.name}
+        khinkaliCount={checkoutKhinkaliCount}
+        totalGel={checkoutTotal}
+        submitting={submitting}
+        onConfirm={handleConfirmPayment}
+        onClose={() => setCheckoutOpen(false)}
+      />
+    </div>
+  );
+}

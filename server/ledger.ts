@@ -1,0 +1,291 @@
+import type { DbClient } from './db';
+import { query } from './db';
+
+export interface CustomTier {
+  id: string;
+  emoji: string;
+  title: string;
+  khinkaliCount: number;
+}
+
+export interface MembershipTier {
+  id: string;
+  title: string;
+  monthlyGel: number;
+  perk: string;
+}
+
+export const DEFAULT_MEMBERSHIP_TIERS: MembershipTier[] = [
+  { id: 'club-5', title: 'მეგობარი', monthlyGel: 5, perk: '„კლუბის წევრის“ ბეჯი და მადლობა ყოველ თვე' },
+  { id: 'club-15', title: 'ფანი', monthlyGel: 15, perk: 'კლუბის წევრის ბეჯი + ადრეული წვდომა სიახლეებზე' },
+  { id: 'club-30', title: 'VIP სუფრის წევრი', monthlyGel: 30, perk: 'კლუბის წევრის ბეჯი + სახელი ტიტრებში და დახურული ბონუსები' },
+];
+
+export interface CreatorRow {
+  id: string;
+  user_id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  short_tagline: string;
+  about: string;
+  avatar_url: string | null;
+  khinkali_price: number;
+  weekly_goal: number;
+  account_holder: string;
+  iban: string;
+  social_instagram?: string;
+  social_youtube?: string;
+  social_tiktok?: string;
+  verified?: boolean;
+  suspended?: boolean;
+  goal_title?: string;
+  overlay_key?: string;
+  tts_enabled?: boolean;
+  custom_tiers?: string;
+  reward_title?: string;
+  reward_url?: string;
+  reward_min_khinkali?: number;
+  telegram_chat_id?: string;
+  media_share_enabled?: boolean;
+  media_min_gel?: number;
+  media_max_seconds?: number;
+  media_auto_approve?: boolean;
+  membership_enabled?: boolean;
+  membership_tiers?: string;
+  greeting_enabled?: boolean;
+  greeting_price_gel?: number;
+  greeting_turnaround_days?: number;
+  greeting_rush_enabled?: boolean;
+  opening_khinkali_month: number;
+  opening_income_month_gel: number;
+  opening_balance_gel: number;
+  opening_total_received_gel: number;
+  opening_weekly_khinkali: number;
+}
+
+export interface CreatorStats {
+  monthlyKhinkali: number;
+  monthlyIncomeGel: number;
+  availableBalanceGel: number;
+  pendingPayoutGel: number;
+  totalReceivedGel: number;
+  weeklyCurrent: number;
+}
+
+export async function autoConfirmExpiredGreetings(db?: DbClient): Promise<void> {
+  const run = db ? db.query.bind(db) : query;
+  await run(
+    `UPDATE greetings
+     SET status = 'confirmed',
+         confirmed_at = NOW()
+     WHERE status = 'delivered'
+       AND auto_confirm_at IS NOT NULL
+       AND auto_confirm_at <= NOW()`
+  );
+}
+
+export async function computeCreatorStats(
+  creator: CreatorRow,
+  db?: DbClient
+): Promise<CreatorStats> {
+  const run = db ? db.query.bind(db) : query;
+  await autoConfirmExpiredGreetings(db);
+
+  const supportAgg = await run<{
+    total_gel: string;
+    month_khinkali: string;
+    month_gel: string;
+    week_khinkali: string;
+  }>(
+    `SELECT
+       COALESCE(SUM(amount_gel), 0)::text AS total_gel,
+       COALESCE(SUM(CASE WHEN paid_at >= date_trunc('month', NOW()) THEN khinkali_count ELSE 0 END), 0)::text AS month_khinkali,
+       COALESCE(SUM(CASE WHEN paid_at >= date_trunc('month', NOW()) THEN amount_gel ELSE 0 END), 0)::text AS month_gel,
+       COALESCE(SUM(CASE WHEN paid_at >= NOW() - INTERVAL '7 days' THEN khinkali_count ELSE 0 END), 0)::text AS week_khinkali
+     FROM supports
+     WHERE creator_id = $1 AND payment_status = 'paid'`,
+    [creator.id]
+  );
+
+  const payoutAgg = await run<{
+    committed_gel: string;
+    pending_gel: string;
+  }>(
+    `SELECT
+       COALESCE(SUM(CASE WHEN status IN ('pending', 'approved', 'paid') THEN amount_gel ELSE 0 END), 0)::text AS committed_gel,
+       COALESCE(SUM(CASE WHEN status = 'pending' THEN amount_gel ELSE 0 END), 0)::text AS pending_gel
+     FROM payouts
+     WHERE creator_id = $1`,
+    [creator.id]
+  );
+
+  const greetingAgg = await run<{
+    total_gel: string;
+    month_gel: string;
+  }>(
+    `SELECT
+       COALESCE(SUM(amount_gel), 0)::text AS total_gel,
+       COALESCE(SUM(CASE WHEN confirmed_at >= date_trunc('month', NOW()) THEN amount_gel ELSE 0 END), 0)::text AS month_gel
+     FROM greetings
+     WHERE creator_id = $1 AND status = 'confirmed'`,
+    [creator.id]
+  );
+
+  const s = supportAgg.rows[0];
+  const p = payoutAgg.rows[0];
+  const g = greetingAgg.rows[0];
+
+  const totalSupportsGel = Number(s?.total_gel ?? 0) + Number(g?.total_gel ?? 0);
+  const monthKhinkali = Number(s?.month_khinkali ?? 0);
+  const monthGel = Number(s?.month_gel ?? 0) + Number(g?.month_gel ?? 0);
+  const weekKhinkali = Number(s?.week_khinkali ?? 0);
+  const committedPayoutsGel = Number(p?.committed_gel ?? 0);
+  const pendingPayoutGel = Number(p?.pending_gel ?? 0);
+
+  return {
+    monthlyKhinkali: monthKhinkali,
+    monthlyIncomeGel: monthGel,
+    availableBalanceGel: Math.max(0, totalSupportsGel - committedPayoutsGel),
+    pendingPayoutGel,
+    totalReceivedGel: totalSupportsGel,
+    weeklyCurrent: Math.min(creator.weekly_goal, weekKhinkali),
+  };
+}
+
+export interface PlatformSettings {
+  commissionPercent: number;
+  minPayoutGel: number;
+  defaultKhinkaliPrice: number;
+  supportEmail: string;
+}
+
+export async function getPlatformSettings(db?: DbClient): Promise<PlatformSettings> {
+  const run = db ? db.query.bind(db) : query;
+  const res = await run<{
+    commission_percent: string;
+    min_payout_gel: number;
+    default_khinkali_price: number;
+    support_email: string;
+  }>(
+    'SELECT commission_percent::text, min_payout_gel, default_khinkali_price, support_email FROM platform_settings WHERE id = 1'
+  );
+  const row = res.rows[0];
+  if (!row) {
+    return {
+      commissionPercent: 5,
+      minPayoutGel: 20,
+      defaultKhinkaliPrice: 1,
+      supportEmail: 'datiglonti@gmail.com',
+    };
+  }
+  return {
+    commissionPercent: Number(row.commission_percent),
+    minPayoutGel: row.min_payout_gel,
+    defaultKhinkaliPrice: row.default_khinkali_price,
+    supportEmail: row.support_email,
+  };
+}
+
+export function formatGeorgianDate(iso: string | Date, includeYear = true): string {
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  const months = ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'];
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const month = months[d.getUTCMonth()] ?? 'დეკ';
+  return includeYear ? `${day} ${month} ${d.getUTCFullYear()}` : `${day} ${month}`;
+}
+
+export function parseCustomTiers(raw?: string): CustomTier[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (t): t is CustomTier =>
+          t &&
+          typeof t.id === 'string' &&
+          typeof t.title === 'string' &&
+          typeof t.khinkaliCount === 'number' &&
+          t.khinkaliCount >= 1
+      )
+      .slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+export function parseMembershipTiers(raw?: string): MembershipTier[] {
+  if (!raw) return DEFAULT_MEMBERSHIP_TIERS;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_MEMBERSHIP_TIERS;
+    return parsed
+      .filter(
+        (t): t is MembershipTier =>
+          t &&
+          typeof t.id === 'string' &&
+          typeof t.title === 'string' &&
+          typeof t.monthlyGel === 'number' &&
+          t.monthlyGel >= 1
+      )
+      .slice(0, 4);
+  } catch {
+    return DEFAULT_MEMBERSHIP_TIERS;
+  }
+}
+
+export function serializeCreator(
+  creator: CreatorRow,
+  stats?: CreatorStats,
+  options?: { includePrivate?: boolean }
+) {
+  const trimmedName = creator.name.trim();
+  const base = {
+    id: creator.id,
+    slug: creator.slug,
+    name: creator.name,
+    shortName: trimmedName.split(' ')[0] || trimmedName,
+    initial: trimmedName[0] || 'ნ',
+    tagline: creator.tagline,
+    shortTagline: creator.short_tagline || creator.tagline,
+    about: creator.about,
+    avatarUrl: creator.avatar_url,
+    khinkaliPrice: creator.khinkali_price,
+    weeklyGoal: creator.weekly_goal,
+    weeklyCurrent: stats?.weeklyCurrent ?? creator.opening_weekly_khinkali,
+    goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    verified: Boolean(creator.verified),
+    customTiers: parseCustomTiers(creator.custom_tiers),
+    rewardTitle: creator.reward_title || '',
+    rewardMinKhinkali: creator.reward_min_khinkali ?? 3,
+    hasReward: Boolean(creator.reward_title && creator.reward_url),
+    mediaShareEnabled: creator.media_share_enabled !== false,
+    mediaMinGel: creator.media_min_gel ?? 5,
+    mediaMaxSeconds: creator.media_max_seconds ?? 30,
+    mediaAutoApprove: Boolean(creator.media_auto_approve),
+    membershipEnabled: creator.membership_enabled !== false,
+    membershipTiers: parseMembershipTiers(creator.membership_tiers),
+    greetingEnabled: creator.greeting_enabled !== false,
+    greetingPriceGel: creator.greeting_price_gel ?? 50,
+    greetingTurnaroundDays: creator.greeting_turnaround_days ?? 3,
+    greetingRushEnabled: creator.greeting_rush_enabled !== false,
+    socialInstagram: creator.social_instagram || '',
+    socialYoutube: creator.social_youtube || '',
+    socialTiktok: creator.social_tiktok || '',
+    accountHolder: options?.includePrivate ? creator.account_holder : '',
+    iban: options?.includePrivate ? creator.iban : '',
+  };
+
+  if (options?.includePrivate) {
+    return {
+      ...base,
+      overlayKey: creator.overlay_key || '',
+      ttsEnabled: creator.tts_enabled !== false,
+      rewardUrl: creator.reward_url || '',
+      telegramChatId: creator.telegram_chat_id || '',
+    };
+  }
+
+  return base;
+}

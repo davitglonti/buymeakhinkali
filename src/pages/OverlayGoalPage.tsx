@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+
+interface GoalState {
+  goalTitle: string;
+  weeklyCurrent: number;
+  weeklyGoal: number;
+  creatorName: string;
+}
+
+export function OverlayGoalPage() {
+  const { slug = 'nika' } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const key = searchParams.get('key') || '';
+
+  const [state, setState] = useState<GoalState>({
+    goalTitle: 'ამ კვირის მიზანი',
+    weeklyCurrent: 0,
+    weeklyGoal: 40,
+    creatorName: '',
+  });
+
+  useEffect(() => {
+    const prevBg = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = 'transparent';
+    return () => {
+      document.body.style.backgroundColor = prevBg;
+    };
+  }, []);
+
+  useEffect(() => {
+    fetch(`/api/overlay/${encodeURIComponent(slug)}/state?key=${encodeURIComponent(key)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setState(data);
+      })
+      .catch(() => {});
+
+    const es = new EventSource(
+      `/api/overlay/${encodeURIComponent(slug)}/stream?key=${encodeURIComponent(key)}`
+    );
+    es.addEventListener('donation', (e) => {
+      try {
+        const evt = JSON.parse((e as MessageEvent).data) as {
+          weeklyCurrent: number;
+          weeklyGoal: number;
+          goalTitle: string;
+        };
+        setState((prev) => ({
+          ...prev,
+          weeklyCurrent: evt.weeklyCurrent,
+          weeklyGoal: evt.weeklyGoal,
+          goalTitle: evt.goalTitle || prev.goalTitle,
+        }));
+      } catch {
+        // Ignore
+      }
+    });
+
+    return () => {
+      es.close();
+    };
+  }, [slug, key]);
+
+  const pct =
+    state.weeklyCurrent > 0
+      ? Math.min(100, Math.max(4, Math.round((state.weeklyCurrent / state.weeklyGoal) * 100)))
+      : 0;
+
+  return (
+    <div className="min-h-screen w-full bg-transparent flex items-center justify-center p-[16px]">
+      <div className="w-full max-w-[560px] bg-white/95 border-2 border-[#e6d3b8] rounded-[22px] px-[22px] py-[16px] shadow-[0_12px_32px_rgba(43,27,20,0.22)] flex flex-col gap-[10px]">
+        <div className="flex items-center justify-between gap-[12px]">
+          <div className="flex items-center gap-[8px] min-w-0">
+            <img src="/assets/khinkali-logo-32.svg" alt="" className="size-[26px] shrink-0" />
+            <span className="font-black text-[#2b1b14] text-[17px] truncate">
+              {state.goalTitle}
+            </span>
+          </div>
+          <span className="font-black text-[#c8312b] text-[17px] whitespace-nowrap">
+            {state.weeklyCurrent} / {state.weeklyGoal} ხინკალი
+          </span>
+        </div>
+
+        <div className="bg-[#fbe9cf] h-[16px] rounded-[999px] w-full overflow-hidden">
+          <div
+            className="bg-[#c8312b] h-[16px] rounded-[999px] transition-all duration-500"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
