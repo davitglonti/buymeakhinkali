@@ -39,24 +39,6 @@ const PLATFORM_FEATURES = [
     title: 'ხინკლის კლუბი (წევრობა)',
     desc: 'სტაბილური თვიური მხარდაჭერა (5 ₾ / 15 ₾ / 30 ₾ თვეში) — მხარდამჭერები იღებენ „კლუბის წევრის“ ბეჯს და ავტორის ექსკლუზიურ ბონუსებს.',
   },
-  {
-    icon: '🎁',
-    tag: 'ავტორებისთვის',
-    title: 'ციფრული ბონუსები და პასუხები',
-    desc: 'მიაბი ფაილი, პრესეტი ან დახურული Telegram ბმული, რომელიც დონაციის შემდეგ ავტომატურად იხსნება. უპასუხე მხარდამჭერებს საჯაროდ შენს გვერდზე.',
-  },
-  {
-    icon: '🖨️',
-    tag: 'ოფლაინ ავტორებისთვის',
-    title: 'დასაბეჭდი QR დახლის ბარათი',
-    desc: 'ერთი დაჭერით გადმოწერე 300 DPI დასაბეჭდი QR ბარათი — იდეალურია ქუჩის მუსიკოსებისთვის, კაფეებისთვის, ბარისტებისთვის, სტუდიებისა და გამოფენებისთვის.',
-  },
-  {
-    icon: '📲',
-    tag: 'ვირუსული ზრდა',
-    title: 'Instagram Story და Telegram ბოტი',
-    desc: 'გადახდის შემდეგ გენერირდება ლამაზი 1080×1920 Instagram Story ბარათი, ავტორს კი ყოველ ახალ დონაციაზე მომენტალურად მისდის შეტყობინება Telegram-ში.',
-  },
 ];
 
 const FAQ_ITEMS = [
@@ -282,11 +264,13 @@ export function LandingPage() {
           </LinkButton>
         </div>
 
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[18px]">
-          {PLATFORM_FEATURES.map((feat) => (
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-[18px]">
+          {PLATFORM_FEATURES.map((feat, idx) => (
             <div
               key={feat.title}
-              className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[12px] items-start hover:border-[#c8312b]/40 transition-colors"
+              className={`bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[12px] items-start hover:border-[#c8312b]/40 transition-colors ${
+                idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'
+              }`}
             >
               <div className="w-full flex items-center justify-between gap-[8px]">
                 <div className="size-[46px] rounded-[14px] bg-[#fbe9cf] flex items-center justify-center text-[24px] shrink-0">
