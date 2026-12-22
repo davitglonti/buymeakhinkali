@@ -40,7 +40,7 @@ creatorRoutes.get('/:slug', async (c) => {
 
   const creatorRes = await query<CreatorRow>('SELECT * FROM creators WHERE slug = $1', [slug]);
   const creator = creatorRes.rows[0];
-  if (!creator) {
+  if (!creator || creator.suspended) {
     return c.json({ error: 'ავტორი ვერ მოიძებნა' }, 404);
   }
 

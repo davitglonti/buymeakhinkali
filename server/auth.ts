@@ -110,7 +110,12 @@ export async function requireAdmin(c: Context, next: Next) {
 }
 
 export function getWebhookSecret(): string {
-  return process.env.APP_SECRET || 'dev-buymeakhinkali-webhook-secret';
+  const secret = process.env.APP_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('APP_SECRET environment variable must be set in production');
+  }
+  return 'dev-buymeakhinkali-webhook-secret';
 }
 
 export function signWebhookPayload(payload: string): string {

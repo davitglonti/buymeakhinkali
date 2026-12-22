@@ -160,6 +160,17 @@ export const mediaSettingsSchema = z.object({
   mediaAutoApprove: z.boolean(),
 });
 
+function isSafeHttpUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export const extrasUpdateSchema = z.object({
   goalTitle: z.string().trim().min(2).max(80),
   ttsEnabled: z.boolean(),
@@ -174,7 +185,13 @@ export const extrasUpdateSchema = z.object({
     )
     .max(6),
   rewardTitle: z.string().trim().max(120).optional().default(''),
-  rewardUrl: z.string().trim().max(300).optional().default(''),
+  rewardUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(isSafeHttpUrl, 'ბონუსის ბმული უნდა იწყებოდეს http:// ან https://-ით')
+    .optional()
+    .default(''),
   rewardMinKhinkali: z.coerce.number().int().min(1).max(500).optional().default(3),
   telegramChatId: z.string().trim().max(60).optional().default(''),
 });
@@ -244,7 +261,12 @@ export const greetingSettingsSchema = z.object({
 });
 
 export const greetingDeliverUrlSchema = z.object({
-  videoUrl: z.string().trim().url('მიუთითეთ სწორი ვიდეოს ბმული').max(500),
+  videoUrl: z
+    .string()
+    .trim()
+    .url('მიუთითეთ სწორი ვიდეოს ბმული')
+    .max(500)
+    .refine(isSafeHttpUrl, 'ვიდეოს ბმული უნდა იწყებოდეს http:// ან https://-ით'),
   creatorNote: z.string().trim().max(300).optional().default(''),
 });
 

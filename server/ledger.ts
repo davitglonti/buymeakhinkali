@@ -135,20 +135,25 @@ export async function computeCreatorStats(
   const s = supportAgg.rows[0];
   const p = payoutAgg.rows[0];
   const g = greetingAgg.rows[0];
+  const platformSettings = await getPlatformSettings(db);
+  const netFactor = Math.max(0, 1 - platformSettings.commissionPercent / 100);
 
-  const totalSupportsGel = Number(s?.total_gel ?? 0) + Number(g?.total_gel ?? 0);
+  const totalGrossGel = Number(s?.total_gel ?? 0) + Number(g?.total_gel ?? 0);
   const monthKhinkali = Number(s?.month_khinkali ?? 0);
-  const monthGel = Number(s?.month_gel ?? 0) + Number(g?.month_gel ?? 0);
+  const monthGrossGel = Number(s?.month_gel ?? 0) + Number(g?.month_gel ?? 0);
   const weekKhinkali = Number(s?.week_khinkali ?? 0);
   const committedPayoutsGel = Number(p?.committed_gel ?? 0);
   const pendingPayoutGel = Number(p?.pending_gel ?? 0);
 
+  const netTotalGel = Math.floor(totalGrossGel * netFactor);
+  const netMonthGel = Math.floor(monthGrossGel * netFactor);
+
   return {
     monthlyKhinkali: monthKhinkali,
-    monthlyIncomeGel: monthGel,
-    availableBalanceGel: Math.max(0, totalSupportsGel - committedPayoutsGel),
+    monthlyIncomeGel: netMonthGel,
+    availableBalanceGel: Math.max(0, netTotalGel - committedPayoutsGel),
     pendingPayoutGel,
-    totalReceivedGel: totalSupportsGel,
+    totalReceivedGel: totalGrossGel,
     weeklyCurrent: Math.min(creator.weekly_goal, weekKhinkali),
   };
 }

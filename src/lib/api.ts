@@ -265,6 +265,18 @@ export interface ApiAdminOverview {
     hidden: boolean;
     date: string;
   }>;
+  disputedGreetings: Array<{
+    id: string;
+    code: string;
+    creatorName: string;
+    creatorSlug: string;
+    recipientName: string;
+    buyerName: string;
+    occasion: string;
+    amountGel: number;
+    disputeReason: string;
+    date: string;
+  }>;
 }
 
 export class ApiError extends Error {
@@ -546,6 +558,14 @@ export const api = {
     request<{ ok: boolean }>(`/api/admin/supports/${encodeURIComponent(id)}/restore`, {
       method: 'POST',
     }),
+  resolveDisputedGreeting: (id: string, action: 'confirm' | 'refund') =>
+    request<{ ok: boolean; status: string }>(
+      `/api/admin/greetings/${encodeURIComponent(id)}/resolve`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ action }),
+      }
+    ),
 
   // Personalized video greetings ("სადღეგრძელო")
   orderGreeting: (

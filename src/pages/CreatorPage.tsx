@@ -487,17 +487,28 @@ export function CreatorPage() {
 
             {socialLinks.length > 0 && (
               <div className="flex flex-wrap gap-[8px]">
-                {socialLinks.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.url.startsWith('http') ? s.url : `https://${s.url}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-[999px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14] hover:border-[#c8312b] hover:text-[#c8312b] no-underline transition-colors"
-                  >
-                    {s.label} ↗
-                  </a>
-                ))}
+                {socialLinks
+                  .map((s) => {
+                    const raw = s.url.trim();
+                    const href = /^https?:\/\//i.test(raw)
+                      ? raw
+                      : /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(raw)
+                        ? `https://${raw}`
+                        : null;
+                    return href ? { label: s.label, href } : null;
+                  })
+                  .filter((x): x is { label: string; href: string } => Boolean(x))
+                  .map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="rounded-[999px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14] hover:border-[#c8312b] hover:text-[#c8312b] no-underline transition-colors"
+                    >
+                      {s.label} ↗
+                    </a>
+                  ))}
               </div>
             )}
 

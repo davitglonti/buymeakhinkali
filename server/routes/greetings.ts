@@ -12,9 +12,12 @@ import {
   greetingSettingsSchema,
 } from '../validation';
 import { sendTelegramDonationNotice } from '../telegram';
+import { rateLimit } from '../rateLimit';
 import type { AppEnv } from '../types';
 
 export const greetingRoutes = new Hono<AppEnv>();
+
+const greetingActionLimiter = rateLimit({ key: 'greeting-action', max: 20, windowMs: 15 * 60 * 1000 });
 
 interface GreetingRow {
   id: string;
@@ -212,9 +215,9 @@ greetingRoutes.get('/greetings/:code', async (c) => {
 });
 
 // Public: Buyer/recipient confirms delivery of video -> releases Escrow funds immediately
-greetingRoutes.post('/greetings/:code/confirm', async (c) => {
+greetingRoutes.post('/greetings/:code/confirm', greetingActionLimiter, async (c) => {
   await autoConfirmExpiredGreetings();
-  const code = c.req.param('code').trim().toLowerCase();
+  const code = (c.req.param('code') || '').trim().toLowerCase();
 
   const existingRes = await query<GreetingRow>('SELECT * FROM greetings WHERE code = $1', [code]);
   const existing = existingRes.rows[0];
@@ -240,9 +243,9 @@ greetingRoutes.post('/greetings/:code/confirm', async (c) => {
 });
 
 // Public: Buyer/recipient disputes delivered video (pauses 12h auto-confirm)
-greetingRoutes.post('/greetings/:code/dispute', async (c) => {
+greetingRoutes.post('/greetings/:code/dispute', greetingActionLimiter, async (c) => {
   await autoConfirmExpiredGreetings();
-  const code = c.req.param('code').trim().toLowerCase();
+  const code = (c.req.param('code') || '').trim().toLowerCase();
   const body = await c.req.json().catch(() => ({}));
   const parsed = greetingRejectSchema.safeParse(body);
   const reason =

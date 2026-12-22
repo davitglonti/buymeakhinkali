@@ -17,9 +17,14 @@ import {
   signupSchema,
 } from '../validation';
 import { getPlatformSettings } from '../ledger';
+import { rateLimit } from '../rateLimit';
 import type { AppEnv } from '../types';
 
 export const authRoutes = new Hono<AppEnv>();
+
+const loginLimiter = rateLimit({ key: 'auth-login', max: 12, windowMs: 15 * 60 * 1000 });
+const signupLimiter = rateLimit({ key: 'auth-signup', max: 8, windowMs: 15 * 60 * 1000 });
+const resetLimiter = rateLimit({ key: 'auth-reset', max: 5, windowMs: 15 * 60 * 1000 });
 
 authRoutes.get('/me', async (c) => {
   const user = await getSessionUser(c);
@@ -29,7 +34,7 @@ authRoutes.get('/me', async (c) => {
   return c.json({ user });
 });
 
-authRoutes.post('/signup', async (c) => {
+authRoutes.post('/signup', signupLimiter, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = signupSchema.safeParse(body);
   if (!parsed.success) {
@@ -99,7 +104,7 @@ authRoutes.post('/signup', async (c) => {
   );
 });
 
-authRoutes.post('/login', async (c) => {
+authRoutes.post('/login', loginLimiter, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
@@ -140,10 +145,13 @@ authRoutes.post('/login', async (c) => {
   });
 });
 
-// Sandbox / quick Google OAuth login (signs into Nika's seeded creator account in dev, or admin when requested)
-authRoutes.post('/google', async (c) => {
-  const body = (await c.req.json().catch(() => ({}))) as { asAdmin?: boolean };
-  const targetEmail = body?.asAdmin ? 'datiglonti@gmail.com' : 'nika@example.com';
+// Sandbox quick Google OAuth login — strictly disabled in production and NEVER allows admin login
+authRoutes.post('/google', loginLimiter, async (c) => {
+  if (process.env.NODE_ENV === 'production') {
+    return c.json({ error: 'Google ავტორიზაცია პროდაქშენში გამორთულია' }, 403);
+  }
+
+  const targetEmail = 'nika@example.com';
 
   const res = await query<{
     id: string;
@@ -182,7 +190,7 @@ authRoutes.post('/logout', async (c) => {
   return c.json({ ok: true });
 });
 
-authRoutes.post('/forgot-password', async (c) => {
+authRoutes.post('/forgot-password', resetLimiter, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = forgotPasswordSchema.safeParse(body);
   if (!parsed.success) {
@@ -236,15 +244,16 @@ authRoutes.post('/forgot-password', async (c) => {
     console.log(`[auth-reset] Password reset link for ${user.email}: ${resetUrl}`);
   }
 
+  const isDev = process.env.NODE_ENV !== 'production';
   return c.json({
     ok: true,
     message: 'თუ ეს ელფოსტა რეგისტრირებულია, პაროლის აღდგენის ბმული გამოგზავნილია.',
-    // Returned only when no production email service is configured (local dev)
-    ...(resendKey ? {} : { devResetUrl: `/reset-password?token=${token}` }),
+    // Returned ONLY in local development when no production email provider is configured
+    ...(!resendKey && isDev ? { devResetUrl: `/reset-password?token=${token}` } : {}),
   });
 });
 
-authRoutes.post('/reset-password', async (c) => {
+authRoutes.post('/reset-password', resetLimiter, async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = resetPasswordSchema.safeParse(body);
   if (!parsed.success) {

@@ -17,10 +17,25 @@ import type { AppEnv } from './types';
 
 const app = new Hono<AppEnv>();
 
+const allowedOrigins = new Set(
+  [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:3001',
+    ...(process.env.PUBLIC_APP_URL ? [process.env.PUBLIC_APP_URL.replace(/\/$/, '')] : []),
+    ...(process.env.ALLOWED_ORIGINS
+      ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim().replace(/\/$/, ''))
+      : []),
+  ].filter(Boolean)
+);
+
 app.use(
   '/api/*',
   cors({
-    origin: (origin) => origin || 'http://localhost:5173',
+    origin: (origin) => {
+      if (!origin) return 'http://localhost:5173';
+      return allowedOrigins.has(origin) ? origin : '';
+    },
     credentials: true,
   })
 );

@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import { query } from '../db';
 import { hashPassword, requireAdmin, verifyPassword } from '../auth';
-import { computeCreatorStats, formatGeorgianDate, getPlatformSettings, type CreatorRow } from '../ledger';
+import {
+  autoConfirmExpiredGreetings,
+  computeCreatorStats,
+  formatGeorgianDate,
+  getPlatformSettings,
+  type CreatorRow,
+} from '../ledger';
 import { passwordChangeSchema, platformSettingsSchema } from '../validation';
 import type { AppEnv } from '../types';
 
@@ -10,6 +16,7 @@ export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use('*', requireAdmin);
 
 adminRoutes.get('/overview', async (c) => {
+  await autoConfirmExpiredGreetings();
   const creatorsRes = await query<CreatorRow & { email: string; created_at: string }>(
     `SELECT cr.*, u.email
      FROM creators cr
@@ -23,6 +30,35 @@ adminRoutes.get('/overview', async (c) => {
        COUNT(*)::text AS paid_count
      FROM supports
      WHERE payment_status = 'paid'`
+  );
+
+  const greetingTurnoverRes = await query<{ total: string }>(
+    `SELECT
+       COALESCE(SUM(CASE WHEN confirmed_at >= date_trunc('month', NOW()) THEN amount_gel ELSE 0 END), 0)::text AS total
+     FROM greetings
+     WHERE status = 'confirmed'`
+  );
+
+  const disputedGreetingsRes = await query<{
+    id: string;
+    code: string;
+    creator_name: string;
+    creator_slug: string;
+    recipient_name: string;
+    buyer_name: string;
+    occasion: string;
+    amount_gel: number;
+    dispute_reason: string;
+    created_at: string;
+  }>(
+    `SELECT g.id, g.code, cr.name AS creator_name, cr.slug AS creator_slug,
+            g.recipient_name, g.buyer_name, g.occasion, g.amount_gel,
+            g.dispute_reason, g.created_at
+     FROM greetings g
+     JOIN creators cr ON cr.id = g.creator_id
+     WHERE g.status = 'disputed'
+     ORDER BY g.created_at DESC
+     LIMIT 30`
   );
 
   const pendingRes = await query<{ count: string; sum_gel: string }>(
@@ -90,7 +126,8 @@ adminRoutes.get('/overview', async (c) => {
 
   const settings = await getPlatformSettings();
   const dbCreators = creatorsRes.rows.length;
-  const dbMonthTurnover = Number(turnoverRes.rows[0]?.total ?? 0);
+  const dbMonthTurnover =
+    Number(turnoverRes.rows[0]?.total ?? 0) + Number(greetingTurnoverRes.rows[0]?.total ?? 0);
   const dbPaidCount = Number(turnoverRes.rows[0]?.paid_count ?? 0);
   const dbPending = Number(pendingRes.rows[0]?.count ?? 0);
   const dbPendingGel = Number(pendingRes.rows[0]?.sum_gel ?? 0);
@@ -105,6 +142,18 @@ adminRoutes.get('/overview', async (c) => {
       pendingCount: dbPending,
       pendingGel: dbPendingGel,
     },
+    disputedGreetings: disputedGreetingsRes.rows.map((g) => ({
+      id: g.id,
+      code: g.code,
+      creatorName: g.creator_name,
+      creatorSlug: g.creator_slug,
+      recipientName: g.recipient_name,
+      buyerName: g.buyer_name,
+      occasion: g.occasion,
+      amountGel: g.amount_gel,
+      disputeReason: g.dispute_reason,
+      date: formatGeorgianDate(g.created_at, false),
+    })),
     requests: requestsRes.rows.map((r) => ({
       id: r.id,
       author: r.author_name,
@@ -273,6 +322,42 @@ adminRoutes.patch('/settings', async (c) => {
 
   const settings = await getPlatformSettings();
   return c.json({ ok: true, settings });
+});
+
+// Resolve a disputed personalized video greeting (confirm -> release Escrow to creator, refund -> reject)
+adminRoutes.post('/greetings/:id/resolve', async (c) => {
+  const id = c.req.param('id');
+  const body = (await c.req.json().catch(() => null)) as { action?: 'confirm' | 'refund' } | null;
+  if (body?.action !== 'confirm' && body?.action !== 'refund') {
+    return c.json({ error: 'მიუთითეთ action: confirm ან refund' }, 400);
+  }
+
+  if (body.action === 'confirm') {
+    const res = await query(
+      `UPDATE greetings
+       SET status = 'confirmed', confirmed_at = NOW()
+       WHERE id = $1 AND status = 'disputed'
+       RETURNING id`,
+      [id]
+    );
+    if (res.rows.length === 0) {
+      return c.json({ error: 'გასაჩივრებული სადღეგრძელო ვერ მოიძებნა' }, 404);
+    }
+    return c.json({ ok: true, status: 'confirmed' });
+  }
+
+  const res = await query(
+    `UPDATE greetings
+     SET status = 'rejected',
+         reject_reason = 'ადმინისტრატორის გადაწყვეტილებით თანხა დაუბრუნდა მყიდველს.'
+     WHERE id = $1 AND status = 'disputed'
+     RETURNING id`,
+    [id]
+  );
+  if (res.rows.length === 0) {
+    return c.json({ error: 'გასაჩივრებული სადღეგრძელო ვერ მოიძებნა' }, 404);
+  }
+  return c.json({ ok: true, status: 'rejected' });
 });
 
 // One-click cleanup of seeded demo creators (nika/ana/luka/sopo) while preserving real accounts
