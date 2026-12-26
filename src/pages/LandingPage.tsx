@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
+import { PublicHeader } from '../components/PublicHeader';
 import { LinkButton } from '../components/Button';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
@@ -65,7 +66,7 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage() {
-  const { featuredCreator: profile, user, logout } = useApp();
+  const { featuredCreator: profile, user } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
   const filteredSupra =
@@ -83,64 +84,7 @@ export function LandingPage() {
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
       {/* Nav */}
-      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-[12px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[16px] sm:py-[20px] lg:py-[24px]">
-        <Logo size="lg" />
-        <nav className="flex items-center gap-[12px] sm:gap-[20px] md:gap-[24px] lg:gap-[32px] shrink-0">
-          <a
-            href="#features"
-            className="hidden lg:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
-          >
-            შესაძლებლობები
-          </a>
-          <a
-            href="#how-it-works"
-            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
-          >
-            როგორ მუშაობს
-          </a>
-          <Link
-            to="/authors"
-            className="text-[14px] sm:text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
-          >
-            ავტორები
-          </Link>
-          {user ? (
-            <>
-              <button
-                type="button"
-                onClick={() => logout()}
-                className="hidden sm:inline text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0 transition-colors"
-              >
-                გამოსვლა
-              </button>
-              <LinkButton
-                to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                className="hidden sm:inline-flex"
-              >
-                დეშბორდი
-              </LinkButton>
-              <Link
-                to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                className="sm:hidden rounded-[999px] bg-[#c8312b] px-[14px] py-[7px] text-[13px] font-bold text-white whitespace-nowrap no-underline"
-              >
-                დეშბორდი
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/auth?mode=login"
-                className="text-[14px] sm:text-[16px] font-bold sm:font-normal text-[#c8312b] sm:text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
-              >
-                შესვლა
-              </Link>
-              <LinkButton to="/auth" className="hidden sm:inline-flex">
-                შექმენი გვერდი
-              </LinkButton>
-            </>
-          )}
-        </nav>
-      </header>
+      <PublicHeader active="home" />
 
       {/* Hero */}
       <section className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center gap-[32px] lg:gap-[64px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[28px] sm:py-[40px] lg:py-[64px]">

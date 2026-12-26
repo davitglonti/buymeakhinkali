@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
-import { LinkButton } from '../components/Button';
+import { PublicHeader } from '../components/PublicHeader';
 import { SkeletonBlock } from '../components/Skeleton';
 import { VerifiedBadge } from '../components/VerifiedBadge';
-import { useApp } from '../context/AppContext';
 import { api, type ApiDirectoryCreator } from '../lib/api';
 
 type AuthorTab = 'top' | 'newest';
 
 export function AuthorsPage() {
-  const { user, logout } = useApp();
   const [topCreators, setTopCreators] = useState<ApiDirectoryCreator[]>([]);
   const [newestCreators, setNewestCreators] = useState<ApiDirectoryCreator[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,80 +48,29 @@ export function AuthorsPage() {
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
       {/* Nav */}
-      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-[12px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[16px] sm:py-[20px] lg:py-[24px]">
-        <Logo size="lg" />
-        <nav className="flex items-center gap-[12px] sm:gap-[20px] md:gap-[24px] lg:gap-[32px] shrink-0">
-          <Link
-            to="/#how-it-works"
-            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-          >
-            როგორ მუშაობს
-          </Link>
-          <Link
-            to="/authors"
-            className="hidden sm:inline text-[16px] font-bold text-[#c8312b] whitespace-nowrap no-underline"
-          >
-            ავტორები
-          </Link>
-          {user ? (
-            <>
-              <button
-                type="button"
-                onClick={() => logout()}
-                className="hidden sm:inline text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
-              >
-                გამოსვლა
-              </button>
-              <LinkButton
-                to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                className="hidden sm:inline-flex"
-              >
-                დეშბორდი
-              </LinkButton>
-              <Link
-                to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                className="sm:hidden rounded-[999px] bg-[#c8312b] px-[14px] py-[7px] text-[13px] font-bold text-white whitespace-nowrap no-underline"
-              >
-                დეშბორდი
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/auth?mode=login"
-                className="text-[14px] sm:text-[16px] font-bold sm:font-normal text-[#c8312b] sm:text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-              >
-                შესვლა
-              </Link>
-              <LinkButton to="/auth" className="hidden sm:inline-flex">
-                შექმენი გვერდი
-              </LinkButton>
-            </>
-          )}
-        </nav>
-      </header>
+      <PublicHeader active="authors" />
 
       {/* Main */}
-      <main className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-[32px] px-[20px] md:px-[48px] lg:px-[80px] py-[28px] lg:py-[44px]">
+      <main className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-[24px] sm:gap-[32px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[20px] sm:py-[28px] lg:py-[44px]">
         {/* Header + Controls */}
-        <div className="flex flex-col gap-[24px]">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-[20px]">
-            <div className="flex flex-col gap-[8px]">
-              <h1 className="m-0 font-black text-[#2b1b14] text-[34px] lg:text-[46px] leading-tight">
+        <div className="flex flex-col gap-[20px]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-[18px]">
+            <div className="flex flex-col gap-[6px]">
+              <h1 className="m-0 font-black text-[#2b1b14] text-[30px] sm:text-[34px] lg:text-[46px] leading-tight">
                 ავტორები
               </h1>
-              <p className="m-0 text-[#7a675b] text-[16px] lg:text-[18px]">
+              <p className="m-0 text-[#7a675b] text-[15px] sm:text-[16px] lg:text-[18px]">
                 მხარი დაუჭირე საყვარელ ქართველ ავტორებს ერთი ხინკლით.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[12px]">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[12px] w-full lg:w-auto">
               {/* Only 2 clean tabs: Top Authors & Newly Added */}
-              <div className="inline-flex bg-white border border-[#e6d3b8] rounded-[999px] p-[5px] gap-[4px] self-start sm:self-auto">
+              <div className="grid grid-cols-2 sm:inline-flex bg-white border border-[#e6d3b8] rounded-[999px] p-[4px] sm:p-[5px] gap-[4px] w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setTab('top')}
-                  className={`rounded-[999px] px-[20px] py-[10px] text-[15px] font-bold whitespace-nowrap transition-colors ${
+                  className={`rounded-[999px] px-[10px] sm:px-[20px] py-[9px] sm:py-[10px] text-[13px] sm:text-[15px] font-bold text-center whitespace-nowrap transition-colors truncate ${
                     tab === 'top'
                       ? 'bg-[#c8312b] text-white'
                       : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
@@ -134,7 +81,7 @@ export function AuthorsPage() {
                 <button
                   type="button"
                   onClick={() => setTab('newest')}
-                  className={`rounded-[999px] px-[20px] py-[10px] text-[15px] font-bold whitespace-nowrap transition-colors ${
+                  className={`rounded-[999px] px-[10px] sm:px-[20px] py-[9px] sm:py-[10px] text-[13px] sm:text-[15px] font-bold text-center whitespace-nowrap transition-colors truncate ${
                     tab === 'newest'
                       ? 'bg-[#c8312b] text-white'
                       : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
@@ -149,7 +96,7 @@ export function AuthorsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ძებნა სახელით..."
-                className="bg-white border border-[#e6d3b8] rounded-[999px] px-[20px] py-[13px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b] sm:w-[240px]"
+                className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[11px] sm:py-[13px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b] w-full sm:w-[240px]"
               />
             </div>
           </div>
