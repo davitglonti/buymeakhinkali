@@ -67,6 +67,7 @@ export function PaymentsPage() {
     { label: 'მთავარი', to: '/dashboard' },
     { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
     { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
+    { label: 'მიზანი', to: '/dashboard/goal' },
     { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
     { label: 'გადახდები', to: '/dashboard/payments', active: true },
     { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },

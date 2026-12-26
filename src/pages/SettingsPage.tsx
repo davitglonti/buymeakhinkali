@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
 import { useApp } from '../context/AppContext';
@@ -11,9 +11,6 @@ export function SettingsPage() {
   const navigate = useNavigate();
 
   const [slug, setSlug] = useState('');
-  const [goalEnabled, setGoalEnabled] = useState(false);
-  const [weeklyGoal, setWeeklyGoal] = useState('40');
-  const [goalUnit, setGoalUnit] = useState('ხინკალი');
   const [instagram, setInstagram] = useState('');
   const [youtube, setYoutube] = useState('');
   const [tiktok, setTiktok] = useState('');
@@ -38,10 +35,6 @@ export function SettingsPage() {
   useEffect(() => {
     if (!dashboard?.creator) return;
     setSlug(dashboard.creator.slug);
-    const hasGoal = dashboard.creator.weeklyGoal > 0;
-    setGoalEnabled(hasGoal);
-    setWeeklyGoal(hasGoal ? String(dashboard.creator.weeklyGoal) : '40');
-    setGoalUnit(dashboard.creator.goalUnit || 'ხინკალი');
     setInstagram(dashboard.creator.socialInstagram || '');
     setYoutube(dashboard.creator.socialYoutube || '');
     setTiktok(dashboard.creator.socialTiktok || '');
@@ -54,8 +47,8 @@ export function SettingsPage() {
     try {
       await api.updateSettings({
         slug,
-        weeklyGoal: goalEnabled ? Math.max(1, parseInt(weeklyGoal, 10) || 40) : 0,
-        goalUnit: goalUnit.trim() || 'ხინკალი',
+        weeklyGoal: dashboard?.creator.weeklyGoal ?? 0,
+        goalUnit: dashboard?.creator.goalUnit || 'ხინკალი',
         socialInstagram: instagram.trim(),
         socialYoutube: youtube.trim(),
         socialTiktok: tiktok.trim(),
@@ -91,6 +84,7 @@ export function SettingsPage() {
     { label: 'მთავარი', to: '/dashboard' },
     { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
     { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
+    { label: 'მიზანი', to: '/dashboard/goal' },
     { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
     { label: 'გადახდები', to: '/dashboard/payments' },
     { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
@@ -143,72 +137,23 @@ export function SettingsPage() {
             </span>
           </div>
 
-          <div className="flex flex-col gap-[12px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[16px] p-[16px]">
-            <label className="inline-flex items-center gap-[10px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={goalEnabled}
-                onChange={(e) => setGoalEnabled(e.target.checked)}
-                className="accent-[#c8312b] size-[18px]"
-              />
-              კვირის მიზანი ჩართულია
-            </label>
-            {goalEnabled ? (
-              <div className="flex flex-col gap-[12px] pt-[2px]">
-                <div className="flex flex-col gap-[8px]">
-                  <label htmlFor="settings-goal" className="font-bold text-[#2b1b14] text-[14px]">
-                    რაოდენობა ({goalUnit.trim() || 'ხინკალი'})
-                  </label>
-                  <input
-                    id="settings-goal"
-                    type="text"
-                    inputMode="numeric"
-                    value={weeklyGoal}
-                    onChange={(e) => setWeeklyGoal(e.target.value.replace(/[^\d]/g, '').slice(0, 5))}
-                    placeholder="40"
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-[8px]">
-                  <label htmlFor="settings-goal-unit" className="font-bold text-[#2b1b14] text-[14px]">
-                    მიზნის ერთეული
-                  </label>
-                  <input
-                    id="settings-goal-unit"
-                    type="text"
-                    maxLength={30}
-                    value={goalUnit}
-                    onChange={(e) => setGoalUnit(e.target.value)}
-                    placeholder="ხინკალი"
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-                  />
-                  <div className="flex flex-wrap gap-[6px]">
-                    {['ხინკალი', 'ხაჭაპური', 'ლობიანი', 'მწვადი', 'ჭაჭა', '₾'].map((unit) => {
-                      const active = goalUnit.trim() === unit;
-                      return (
-                        <button
-                          key={unit}
-                          type="button"
-                          onClick={() => setGoalUnit(unit)}
-                          className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#c8312b] text-white'
-                              : 'bg-white text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
-                          }`}
-                        >
-                          {unit}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="m-0 text-[13px] text-[#7a675b]">
-                მიზანი გამორთულია — შენს გვერდზე, ავტორების სიაში და OBS ოვერლეიზე პროგრეს-ბარი არ გამოჩნდება.
-              </p>
-            )}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[16px] p-[16px]">
+            <div className="flex flex-col gap-[2px]">
+              <span className="font-bold text-[#2b1b14] text-[14px]">კვირის მიზანი</span>
+              <span className="text-[13px] text-[#7a675b]">
+                {dashboard?.creator.weeklyGoal && dashboard.creator.weeklyGoal > 0
+                  ? `აქტიურია: ${dashboard.creator.goalTitle || 'ამ კვირის მიზანი'} (${dashboard.creator.weeklyGoal} ${dashboard.creator.goalUnit || 'ხინკალი'})`
+                  : 'მიზანი ჯერ არ არის შექმნილი.'}
+              </span>
+            </div>
+            <Link
+              to="/dashboard/goal"
+              className="rounded-[999px] bg-[#fbe9cf] px-[16px] py-[8px] text-[13px] font-bold text-[#c8312b] no-underline hover:bg-[#f6ddb7] transition-colors whitespace-nowrap self-start sm:self-center"
+            >
+              {dashboard?.creator.weeklyGoal && dashboard.creator.weeklyGoal > 0
+                ? 'მართვა →'
+                : '+ მიზნის შექმნა →'}
+            </Link>
           </div>
 
           <div className="flex flex-col gap-[8px]">

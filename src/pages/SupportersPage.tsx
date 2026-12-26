@@ -37,6 +37,7 @@ export function SupportersPage() {
     { label: 'მთავარი', to: '/dashboard' },
     { label: 'მხარდამჭერები', to: '/dashboard/supporters', active: true },
     { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
+    { label: 'მიზანი', to: '/dashboard/goal' },
     { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
     { label: 'გადახდები', to: '/dashboard/payments' },
     { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },

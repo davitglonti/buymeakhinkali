@@ -7,6 +7,7 @@ import { CreatorDashboardPage } from './pages/CreatorDashboardPage';
 import { SupportersPage } from './pages/SupportersPage';
 import { GreetingsPage } from './pages/GreetingsPage';
 import { GreetingGiftPage } from './pages/GreetingGiftPage';
+import { GoalPage } from './pages/GoalPage';
 import { WidgetsPage } from './pages/WidgetsPage';
 import { ProfileEditPage } from './pages/ProfileEditPage';
 import { PaymentsPage } from './pages/PaymentsPage';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/dashboard" element={<CreatorDashboardPage />} />
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
           <Route path="/dashboard/greetings" element={<GreetingsPage />} />
+          <Route path="/dashboard/goal" element={<GoalPage />} />
           <Route path="/dashboard/widgets" element={<WidgetsPage />} />
           <Route path="/dashboard/profile" element={<ProfileEditPage />} />
           <Route path="/dashboard/payments" element={<PaymentsPage />} />
