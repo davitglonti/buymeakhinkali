@@ -39,10 +39,13 @@ export async function createSession(c: Context, userId: string): Promise<string>
     userId,
     expiresAt.toISOString(),
   ]);
+  const isHttps =
+    c.req.header('x-forwarded-proto') === 'https' ||
+    Boolean(process.env.PUBLIC_APP_URL?.startsWith('https://'));
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'Lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     path: '/',
     expires: expiresAt,
   });
