@@ -49,6 +49,25 @@ export const SUPRA_CATEGORIES: ReadonlyArray<{ id: 'all' | SupraCategory; label:
 ];
 
 export const SUPRA_DISHES: SupraDish[] = [
+  // Featured VIP — სუფრის რიტუალი
+  {
+    id: 'tamada',
+    name: 'თამადის სადღეგრძელო',
+    category: 'ritual',
+    defaultKhinkali: 250,
+    isVip: true,
+    badge: '👑 VIP',
+    aliases: ['თამადა', 'სადღეგრძელო', 'საფერავი', 'ღვინო', 'wine'],
+    benefits: [
+      '15-წამიანი ოქროსფერი VIP ალერტი კონფეტით და ფანფარით OBS-ში',
+      'რიგის გადახტომა (Priority Queue) + გარანტირებული TTS ხმით წაკითხვა',
+      'YouTube „ქეიფი“ მაქსიმალური 5 წუთიანი დროით',
+      '👑 „სტრიმის თამადა“ ოქროსფერი ბეჯი ავტორის გვერდზე და ტოპ დონატორებში',
+      'ოქროსფერი VIP Story ბარათი Instagram-ისთვის',
+      'ყველა დახურული ბონუსის ავტომატური გახსნა და ცოცხალი Shoutout',
+    ],
+    layers: [{ src: '/assets/dishes/tamada.svg', outerClass: 'inset-0' }],
+  },
   // Row 1 — საჭმელი
   {
     id: 'mtsvadi',
@@ -195,24 +214,6 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 5,
     aliases: ['nazuki'],
     layers: [{ src: '/assets/dishes/nazuqi.svg', outerClass: 'inset-0' }],
-  },
-  {
-    id: 'tamada',
-    name: 'თამადის სადღეგრძელო',
-    category: 'ritual',
-    defaultKhinkali: 250,
-    isVip: true,
-    badge: '👑 VIP',
-    aliases: ['თამადა', 'სადღეგრძელო', 'საფერავი', 'ღვინო', 'wine'],
-    benefits: [
-      '15-წამიანი ოქროსფერი VIP ალერტი კონფეტით და ფანფარით OBS-ში',
-      'რიგის გადახტომა (Priority Queue) + გარანტირებული TTS ხმით წაკითხვა',
-      'YouTube „ქეიფი“ მაქსიმალური 5 წუთიანი დროით',
-      '👑 „სტრიმის თამადა“ ოქროსფერი ბეჯი ავტორის გვერდზე და ტოპ დონატორებში',
-      'ოქროსფერი VIP Story ბარათი Instagram-ისთვის',
-      'ყველა დახურული ბონუსის ავტომატური გახსნა და ცოცხალი Shoutout',
-    ],
-    layers: [{ src: '/assets/dishes/tamada.svg', outerClass: 'inset-0' }],
   },
 ];
 

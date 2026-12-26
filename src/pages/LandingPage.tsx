@@ -149,7 +149,13 @@ export function LandingPage() {
             მხარდამჭერისთვის.
           </p>
           <div className="flex flex-wrap items-start gap-[16px]">
-            <LinkButton to="/auth">შექმენი გვერდი უფასოდ</LinkButton>
+            {user ? (
+              <LinkButton to={user.role === 'admin' ? '/admin' : '/dashboard'}>
+                დეშბორდზე გადასვლა
+              </LinkButton>
+            ) : (
+              <LinkButton to="/auth">შექმენი გვერდი უფასოდ</LinkButton>
+            )}
             <LinkButton to={`/${profile.slug}`} variant="secondary">
               ნახე მაგალითი
             </LinkButton>
@@ -268,8 +274,12 @@ export function LandingPage() {
               სტრიმერებისთვის, მუსიკოსებისთვის, კონტენტ-კრეატორებისა და ოფლაინ ავტორებისთვის.
             </p>
           </div>
-          <LinkButton to="/auth" variant="secondary" className="shrink-0">
-            დაიწყე უფასოდ →
+          <LinkButton
+            to={user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth'}
+            variant="secondary"
+            className="shrink-0"
+          >
+            {user ? 'გახსენი დეშბორდი →' : 'დაიწყე უფასოდ →'}
           </LinkButton>
         </div>
 
@@ -469,8 +479,11 @@ export function LandingPage() {
         <p className="m-0 font-normal text-[#ffe3df] text-[16px] lg:text-[18px] leading-normal text-center">
           გვერდის შექმნა უფასოა და 2 წუთს გრჩება.
         </p>
-        <LinkButton to="/auth" variant="white">
-          დაიწყე უფასოდ
+        <LinkButton
+          to={user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth'}
+          variant="white"
+        >
+          {user ? 'გადადი დეშბორდზე' : 'დაიწყე უფასოდ'}
         </LinkButton>
       </section>
 

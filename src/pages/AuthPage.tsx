@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
@@ -15,8 +15,16 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const { refreshAuth } = useApp();
+  const { user, authLoading, refreshAuth } = useApp();
   const navigate = useNavigate();
+
+  if (authLoading) {
+    return <div className="min-h-screen w-full bg-[#fff6e9]" />;
+  }
+
+  if (user) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
