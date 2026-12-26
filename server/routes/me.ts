@@ -6,6 +6,7 @@ import { query, withTransaction } from '../db';
 import { hashPassword, requireAuth, verifyPassword } from '../auth';
 import {
   computeCreatorStats,
+  computeTopDonors,
   formatGeorgianDate,
   getPlatformSettings,
   serializeCreator,
@@ -78,24 +79,7 @@ meRoutes.get('/dashboard', async (c) => {
     [creator.id]
   );
 
-  const topDonorsRes = await query<{
-    supporter_name: string;
-    total_khinkali: string;
-    total_gel: string;
-    donations_count: string;
-  }>(
-    `SELECT
-       supporter_name,
-       SUM(khinkali_count)::text AS total_khinkali,
-       SUM(amount_gel)::text AS total_gel,
-       COUNT(*)::text AS donations_count
-     FROM supports
-     WHERE creator_id = $1 AND payment_status = 'paid'
-     GROUP BY supporter_name
-     ORDER BY SUM(khinkali_count) DESC, SUM(amount_gel) DESC
-     LIMIT 5`,
-    [creator.id]
-  );
+  const topDonors = await computeTopDonors(creator.id, { includeHidden: true, limit: 5 });
 
   const membersRes = await query<{
     id: string;
@@ -144,12 +128,7 @@ meRoutes.get('/dashboard', async (c) => {
       status: 'გადახდილი' as const,
       createdAt: s.created_at,
     })),
-    topDonors: topDonorsRes.rows.map((d) => ({
-      name: d.supporter_name,
-      totalKhinkali: Number(d.total_khinkali),
-      totalGel: Number(d.total_gel),
-      donationsCount: Number(d.donations_count),
-    })),
+    topDonors,
     payouts: payoutsRes.rows.map((p) => ({
       id: p.id,
       date: formatGeorgianDate(p.created_at, true),

@@ -1,6 +1,11 @@
 import { Hono } from 'hono';
 import { query } from '../db';
-import { computeCreatorStats, serializeCreator, type CreatorRow } from '../ledger';
+import {
+  computeCreatorStats,
+  computeTopDonors,
+  serializeCreator,
+  type CreatorRow,
+} from '../ledger';
 import type { AppEnv } from '../types';
 
 export const creatorRoutes = new Hono<AppEnv>();
@@ -81,24 +86,7 @@ creatorRoutes.get('/:slug', async (c) => {
     [creator.id]
   );
 
-  const topDonorsRes = await query<{
-    supporter_name: string;
-    total_khinkali: string;
-    total_gel: string;
-    donations_count: string;
-  }>(
-    `SELECT
-       supporter_name,
-       SUM(khinkali_count)::text AS total_khinkali,
-       SUM(amount_gel)::text AS total_gel,
-       COUNT(*)::text AS donations_count
-     FROM supports
-     WHERE creator_id = $1 AND payment_status = 'paid' AND hidden = FALSE
-     GROUP BY supporter_name
-     ORDER BY SUM(khinkali_count) DESC, SUM(amount_gel) DESC
-     LIMIT 5`,
-    [creator.id]
-  );
+  const topDonors = await computeTopDonors(creator.id, { includeHidden: false, limit: 5 });
 
   return c.json({
     creator: serializeCreator(creator, stats),
@@ -121,11 +109,6 @@ creatorRoutes.get('/:slug', async (c) => {
       monthlyGel: m.monthly_gel,
       createdAt: m.created_at,
     })),
-    topDonors: topDonorsRes.rows.map((d) => ({
-      name: d.supporter_name,
-      totalKhinkali: Number(d.total_khinkali),
-      totalGel: Number(d.total_gel),
-      donationsCount: Number(d.donations_count),
-    })),
+    topDonors,
   });
 });

@@ -294,3 +294,100 @@ export function serializeCreator(
 
   return base;
 }
+
+export interface TopDonorItem {
+  label: string;
+  count: number;
+  isDish: boolean;
+}
+
+export interface TopDonorSummary {
+  name: string;
+  totalKhinkali: number;
+  totalGel: number;
+  donationsCount: number;
+  items: TopDonorItem[];
+}
+
+export async function computeTopDonors(
+  creatorId: string,
+  options?: { includeHidden?: boolean; limit?: number }
+): Promise<TopDonorSummary[]> {
+  const includeHidden = Boolean(options?.includeHidden);
+  const limit = options?.limit ?? 5;
+
+  const res = await query<{
+    supporter_name: string;
+    khinkali_count: number;
+    amount_gel: number;
+    tier_label: string;
+  }>(
+    `SELECT supporter_name, khinkali_count, amount_gel, COALESCE(tier_label, '') AS tier_label
+     FROM supports
+     WHERE creator_id = $1 AND payment_status = 'paid' ${includeHidden ? '' : 'AND hidden = FALSE'}`,
+    [creatorId]
+  );
+
+  const bySupporter = new Map<
+    string,
+    {
+      name: string;
+      totalKhinkali: number;
+      totalGel: number;
+      donationsCount: number;
+      dishes: Map<string, number>;
+      plainKhinkali: number;
+    }
+  >();
+
+  for (const row of res.rows) {
+    const key = row.supporter_name.trim() || 'ანონიმური';
+    let entry = bySupporter.get(key);
+    if (!entry) {
+      entry = {
+        name: key,
+        totalKhinkali: 0,
+        totalGel: 0,
+        donationsCount: 0,
+        dishes: new Map(),
+        plainKhinkali: 0,
+      };
+      bySupporter.set(key, entry);
+    }
+
+    entry.totalKhinkali += Number(row.khinkali_count) || 0;
+    entry.totalGel += Number(row.amount_gel) || 0;
+    entry.donationsCount += 1;
+
+    const rawLabel = (row.tier_label || '').trim();
+    const qtyMatch = rawLabel.match(/^(\d+)\s*[×x]\s*(.+)$/i);
+    const parsedCount = qtyMatch ? Number(qtyMatch[1]) || 1 : 1;
+    const label = qtyMatch ? qtyMatch[2].trim() : rawLabel;
+
+    if (label && label !== 'ხინკალი') {
+      entry.dishes.set(label, (entry.dishes.get(label) || 0) + parsedCount);
+    } else {
+      entry.plainKhinkali += Number(row.khinkali_count) || 0;
+    }
+  }
+
+  return Array.from(bySupporter.values())
+    .sort((a, b) => b.totalGel - a.totalGel || b.totalKhinkali - a.totalKhinkali)
+    .slice(0, limit)
+    .map((entry) => {
+      const items: TopDonorItem[] = Array.from(entry.dishes.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, count]) => ({ label, count, isDish: true }));
+      if (entry.plainKhinkali > 0) {
+        items.push({ label: 'ხინკალი', count: entry.plainKhinkali, isDish: false });
+      }
+      return {
+        name: entry.name,
+        totalKhinkali: entry.totalKhinkali,
+        totalGel: entry.totalGel,
+        donationsCount: entry.donationsCount,
+        items,
+      };
+    });
+}
+

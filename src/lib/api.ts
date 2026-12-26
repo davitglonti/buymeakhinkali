@@ -157,11 +157,18 @@ export interface ApiSupporter {
   createdAt?: string;
 }
 
+export interface ApiTopDonorItem {
+  label: string;
+  count: number;
+  isDish: boolean;
+}
+
 export interface ApiTopDonor {
   name: string;
   totalKhinkali: number;
   totalGel: number;
   donationsCount: number;
+  items?: ApiTopDonorItem[];
 }
 
 export interface ApiPayout {
