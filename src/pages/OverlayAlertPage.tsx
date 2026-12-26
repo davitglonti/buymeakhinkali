@@ -61,9 +61,12 @@ function speakAlert(alert: LiveAlert, isVip: boolean) {
   }
   try {
     window.speechSynthesis.cancel();
+    const itemText = alert.tierLabel?.trim()
+      ? alert.tierLabel.trim()
+      : `${alert.khinkaliCount} ხინკალი`;
     const prefix = isVip
-      ? `ყურადღება! სტრიმის თამადა! ${alert.supporterName} გიგზავნის თამადის სადღეგრძელოს, ${alert.amountGel} ლარი.`
-      : `${alert.supporterName} გამოგიგზავნა ${alert.khinkaliCount} ხინკალი.`;
+      ? `ყურადღება! სტრიმის თამადა! ${alert.supporterName} გიგზავნის ${itemText}, ${alert.amountGel} ლარი.`
+      : `${alert.supporterName} გამოგიგზავნა ${itemText}.`;
     const text = `${prefix} ${alert.message}`;
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ka-GE';

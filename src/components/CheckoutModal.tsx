@@ -6,6 +6,7 @@ interface CheckoutModalProps {
   creatorName: string;
   khinkaliCount: number;
   totalGel: number;
+  itemLabel?: string;
   submitting: boolean;
   onConfirm: (outcome: 'paid' | 'failed') => Promise<void>;
   onClose: () => void;
@@ -16,6 +17,7 @@ export function CheckoutModal({
   creatorName,
   khinkaliCount,
   totalGel,
+  itemLabel,
   submitting,
   onConfirm,
   onClose,
@@ -54,9 +56,11 @@ export function CheckoutModal({
           </button>
         </div>
 
-        <div className="bg-[#fbe9cf] rounded-[16px] px-[20px] py-[14px] flex items-center justify-between font-bold text-[16px]">
-          <span className="text-[#2b1b14]">{khinkaliCount} ხინკალი</span>
-          <span className="text-[#c8312b]">{totalGel} ₾</span>
+        <div className="bg-[#fbe9cf] rounded-[16px] px-[20px] py-[14px] flex items-center justify-between gap-[12px] font-bold text-[16px]">
+          <span className="text-[#2b1b14] truncate">
+            {itemLabel?.trim() ? itemLabel.trim() : `${khinkaliCount} ხინკალი`}
+          </span>
+          <span className="text-[#c8312b] whitespace-nowrap shrink-0">{totalGel} ₾</span>
         </div>
 
         <div className="flex flex-col gap-[12px]">

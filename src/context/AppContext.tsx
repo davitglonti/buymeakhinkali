@@ -82,14 +82,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [featuredCreator, setFeaturedCreator] = useState<ApiCreator>(fallbackCreator);
   const [dashboard, setDashboard] = useState<ApiDashboardResponse | null>(null);
-  const [lastSupport, setLastSupport] = useState<LastSupport>({
+  const defaultLastSupport: LastSupport = {
     name: 'გიო',
     count: 3,
     total: 3,
     creatorName: 'ნიკა მელაძე',
     creatorShortName: 'ნიკა',
     creatorSlug: 'nika',
+  };
+  const [lastSupport, setLastSupportState] = useState<LastSupport>(() => {
+    try {
+      const saved = sessionStorage.getItem('bmak_last_support');
+      if (saved) return JSON.parse(saved) as LastSupport;
+    } catch {
+      // Ignore storage errors
+    }
+    return defaultLastSupport;
   });
+  const setLastSupport = useCallback((s: LastSupport) => {
+    setLastSupportState(s);
+    try {
+      sessionStorage.setItem('bmak_last_support', JSON.stringify(s));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const refreshAuth = useCallback(async () => {
     try {

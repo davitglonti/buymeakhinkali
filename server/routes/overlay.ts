@@ -27,6 +27,7 @@ overlayRoutes.get('/:slug/state', async (c) => {
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
     weeklyCurrent: stats.weeklyCurrent,
     weeklyGoal: creator.weekly_goal,
+    khinkaliPrice: creator.khinkali_price,
     ttsEnabled: creator.tts_enabled !== false,
   });
 });

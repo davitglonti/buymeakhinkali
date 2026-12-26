@@ -63,9 +63,9 @@ export function OverlayMediaPage() {
         setActive((prev) => {
           if (!prev) return null;
           if (evt.id && prev.id !== evt.id) return prev;
+          setRemaining(0);
           return null;
         });
-        setRemaining(0);
       } catch {
         setActive(null);
         setRemaining(0);

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { query } from '../db';
 import {
+  autoConfirmExpiredGreetings,
   computeCreatorStats,
   computeTopDonors,
   serializeCreator,
@@ -12,13 +13,14 @@ export const creatorRoutes = new Hono<AppEnv>();
 
 // Public directory of creators: returns both topCreators and newestCreators
 creatorRoutes.get('/', async (c) => {
+  await autoConfirmExpiredGreetings();
   const res = await query<CreatorRow & { created_at: string }>(
     `SELECT * FROM creators WHERE suspended = FALSE ORDER BY created_at DESC LIMIT 50`
   );
 
   const enriched = await Promise.all(
     res.rows.map(async (row) => {
-      const stats = await computeCreatorStats(row);
+      const stats = await computeCreatorStats(row, undefined, { skipAutoConfirm: true });
       return {
         ...serializeCreator(row, stats),
         monthlyKhinkali: stats.monthlyKhinkali,

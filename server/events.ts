@@ -8,6 +8,7 @@ export interface DonationAlertEvent {
   tierLabel?: string;
   weeklyCurrent: number;
   weeklyGoal: number;
+  khinkaliPrice?: number;
   goalTitle: string;
   ttsEnabled: boolean;
   isTest?: boolean;

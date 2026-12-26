@@ -168,6 +168,7 @@ export interface ApiTopDonor {
   totalKhinkali: number;
   totalGel: number;
   donationsCount: number;
+  isTamada?: boolean;
   items?: ApiTopDonorItem[];
 }
 

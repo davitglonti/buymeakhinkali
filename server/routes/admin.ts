@@ -104,7 +104,7 @@ adminRoutes.get('/overview', async (c) => {
 
   const authors = await Promise.all(
     creatorsRes.rows.map(async (row) => {
-      const stats = await computeCreatorStats(row);
+      const stats = await computeCreatorStats(row, undefined, { skipAutoConfirm: true });
       return {
         id: row.id,
         userId: row.user_id,

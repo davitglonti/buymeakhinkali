@@ -87,10 +87,13 @@ export async function autoConfirmExpiredGreetings(db?: DbClient): Promise<void> 
 
 export async function computeCreatorStats(
   creator: CreatorRow,
-  db?: DbClient
+  db?: DbClient,
+  options?: { skipAutoConfirm?: boolean }
 ): Promise<CreatorStats> {
   const run = db ? db.query.bind(db) : query;
-  await autoConfirmExpiredGreetings(db);
+  if (!options?.skipAutoConfirm) {
+    await autoConfirmExpiredGreetings(db);
+  }
 
   const supportAgg = await run<{
     total_gel: string;
@@ -306,6 +309,7 @@ export interface TopDonorSummary {
   totalKhinkali: number;
   totalGel: number;
   donationsCount: number;
+  isTamada: boolean;
   items: TopDonorItem[];
 }
 
@@ -335,6 +339,7 @@ export async function computeTopDonors(
       totalKhinkali: number;
       totalGel: number;
       donationsCount: number;
+      isTamada: boolean;
       dishes: Map<string, number>;
       plainKhinkali: number;
     }
@@ -349,17 +354,24 @@ export async function computeTopDonors(
         totalKhinkali: 0,
         totalGel: 0,
         donationsCount: 0,
+        isTamada: false,
         dishes: new Map(),
         plainKhinkali: 0,
       };
       bySupporter.set(key, entry);
     }
 
+    const amount = Number(row.amount_gel) || 0;
     entry.totalKhinkali += Number(row.khinkali_count) || 0;
-    entry.totalGel += Number(row.amount_gel) || 0;
+    entry.totalGel += amount;
     entry.donationsCount += 1;
 
     const rawLabel = (row.tier_label || '').trim();
+    const lowerRaw = rawLabel.toLowerCase();
+    if (lowerRaw.includes('თამად') || lowerRaw.includes('tamada') || amount >= 250) {
+      entry.isTamada = true;
+    }
+
     const qtyMatch = rawLabel.match(/^(\d+)\s*[×x]\s*(.+)$/i);
     const parsedCount = qtyMatch ? Number(qtyMatch[1]) || 1 : 1;
     const label = qtyMatch ? qtyMatch[2].trim() : rawLabel;
@@ -386,6 +398,7 @@ export async function computeTopDonors(
         totalKhinkali: entry.totalKhinkali,
         totalGel: entry.totalGel,
         donationsCount: entry.donationsCount,
+        isTamada: entry.isTamada,
         items,
       };
     });

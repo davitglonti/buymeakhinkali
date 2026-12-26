@@ -389,6 +389,7 @@ meRoutes.post('/overlay/test', async (c) => {
     message: 'მაგარი სტრიმია! ხინკალი ჩემგან!',
     weeklyCurrent: stats.weeklyCurrent,
     weeklyGoal: creator.weekly_goal,
+    khinkaliPrice: creator.khinkali_price,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
     ttsEnabled: creator.tts_enabled !== false,
     isTest: true,
@@ -660,6 +661,12 @@ meRoutes.post('/payouts', async (c) => {
     if (!creator) {
       return { error: 'პროფილი ვერ მოიძებნა', status: 404 as const };
     }
+    if (creator.suspended) {
+      return {
+        error: 'თქვენი გვერდი შეჩერებულია — თანხის გატანა დროებით დაბლოკილია',
+        status: 403 as const,
+      };
+    }
 
     if (!creator.iban || creator.iban.trim().length < 10) {
       return { error: 'ჯერ მიუთითეთ საბანკო IBAN რეკვიზიტებში', status: 400 as const };
@@ -676,7 +683,19 @@ meRoutes.post('/payouts', async (c) => {
 
     const compactIban = creator.iban.replace(/\s+/g, '');
     const bankCode = compactIban.slice(4, 6).toUpperCase();
-    const bankName = bankCode === 'BG' ? 'BOG' : 'TBC';
+    const BANK_NAMES: Record<string, string> = {
+      BG: 'BOG',
+      TB: 'TBC',
+      LB: 'Liberty',
+      CR: 'Credo',
+      BB: 'Basisbank',
+      PC: 'ProCredit',
+      TR: 'Tera',
+      CD: 'Cartu',
+      IS: 'Isbank',
+      HB: 'Halyk',
+    };
+    const bankName = BANK_NAMES[bankCode] || (bankCode && /^[A-Z]{2}$/.test(bankCode) ? bankCode : 'IBAN');
     const last4 = compactIban.slice(-4) || '1234';
     const accountLabel = `${bankName} ···· ${last4}`;
 

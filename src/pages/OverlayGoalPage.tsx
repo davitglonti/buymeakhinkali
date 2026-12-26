@@ -5,6 +5,7 @@ interface GoalState {
   goalTitle: string;
   weeklyCurrent: number;
   weeklyGoal: number;
+  khinkaliPrice: number;
   creatorName: string;
 }
 
@@ -17,6 +18,7 @@ export function OverlayGoalPage() {
     goalTitle: 'ამ კვირის მიზანი',
     weeklyCurrent: 0,
     weeklyGoal: 40,
+    khinkaliPrice: 1,
     creatorName: '',
   });
 
@@ -32,7 +34,7 @@ export function OverlayGoalPage() {
     fetch(`/api/overlay/${encodeURIComponent(slug)}/state?key=${encodeURIComponent(key)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) setState(data);
+        if (data) setState((prev) => ({ ...prev, ...data }));
       })
       .catch(() => {});
 
@@ -44,12 +46,14 @@ export function OverlayGoalPage() {
         const evt = JSON.parse((e as MessageEvent).data) as {
           weeklyCurrent: number;
           weeklyGoal: number;
+          khinkaliPrice?: number;
           goalTitle: string;
         };
         setState((prev) => ({
           ...prev,
           weeklyCurrent: evt.weeklyCurrent,
           weeklyGoal: evt.weeklyGoal,
+          khinkaliPrice: evt.khinkaliPrice ?? prev.khinkaliPrice,
           goalTitle: evt.goalTitle || prev.goalTitle,
         }));
       } catch {
@@ -66,6 +70,7 @@ export function OverlayGoalPage() {
     state.weeklyCurrent > 0
       ? Math.min(100, Math.max(4, Math.round((state.weeklyCurrent / state.weeklyGoal) * 100)))
       : 0;
+  const unitPrice = Math.max(1, state.khinkaliPrice || 1);
 
   return (
     <div className="min-h-screen w-full bg-transparent flex items-center justify-center p-[16px]">
@@ -78,7 +83,7 @@ export function OverlayGoalPage() {
             </span>
           </div>
           <span className="font-black text-[#c8312b] text-[17px] whitespace-nowrap">
-            {state.weeklyCurrent} / {state.weeklyGoal} ხინკალი
+            {state.weeklyCurrent * unitPrice} / {state.weeklyGoal * unitPrice} ₾
           </span>
         </div>
 

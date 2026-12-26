@@ -201,7 +201,8 @@ export function LandingPage() {
           </div>
 
           <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
-            ამ კვირის მიზანი: {profile.weeklyCurrent} / {profile.weeklyGoal} ხინკალი
+            ამ კვირის მიზანი: {profile.weeklyCurrent * profile.khinkaliPrice} /{' '}
+            {profile.weeklyGoal * profile.khinkaliPrice} ₾
           </p>
 
           <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">

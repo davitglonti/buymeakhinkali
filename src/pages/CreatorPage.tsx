@@ -1381,6 +1381,15 @@ export function CreatorPage() {
         creatorName={creator.name}
         khinkaliCount={checkoutKhinkaliCount}
         totalGel={checkoutTotal}
+        itemLabel={
+          supportMode === 'club' && activeClubTier
+            ? `👑 ${activeClubTier.title} (${activeClubTier.monthlyGel} ₾/თვე)`
+            : supportMode === 'greeting'
+              ? greetingRush && creator.greetingRushEnabled
+                ? `🥂 სადღეგრძელო ⚡ 24სთ · ${greetingOccasion}`
+                : `🥂 სადღეგრძელო · ${greetingOccasion}`
+              : activeTierLabel || undefined
+        }
         submitting={submitting}
         onConfirm={handleConfirmPayment}
         onClose={() => setCheckoutOpen(false)}

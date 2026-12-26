@@ -32,8 +32,7 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
         {list.map((donor, idx) => {
           const items = donor.items && donor.items.length > 0 ? donor.items : null;
           const isVip = Boolean(
-            donor.totalGel >= 250 ||
-              items?.some((it) => isTamadaVip(it.label))
+            donor.isTamada ?? items?.some((it) => isTamadaVip(it.label))
           );
           return (
             <div
