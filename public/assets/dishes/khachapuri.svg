@@ -1,0 +1,23 @@
+<svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="khachapuri">
+    <!-- Shadow -->
+    <ellipse cx="75" cy="108" rx="58" ry="15" fill="#E6D3B8" opacity="0.7"/>
+    <!-- Boat crust outer -->
+    <path d="M12 78C26 52 50 44 75 44C100 44 124 52 138 78C124 104 100 112 75 112C50 112 26 104 12 78Z" fill="#D99B52" stroke="#2B1B14" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Twisted boat tips -->
+    <path d="M12 78L22 72M12 78L22 84M138 78L128 72M138 78L128 84" stroke="#2B1B14" stroke-width="3" stroke-linecap="round"/>
+    <!-- Inner melted cheese well -->
+    <path d="M29 78C40 60 57 54 75 54C93 54 110 60 121 78C110 96 93 102 75 102C57 102 40 96 29 78Z" fill="#FFF4D6" stroke="#2B1B14" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Melted cheese ripples -->
+    <path d="M40 76C48 70 55 72 60 76M91 81C97 86 106 85 111 79" stroke="#E8C97E" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Egg white halo -->
+    <ellipse cx="75" cy="78" rx="18" ry="14" fill="#FFFFFF" stroke="#E8DFC5" stroke-width="2"/>
+    <!-- Sunny egg yolk -->
+    <circle cx="75" cy="77" r="10.5" fill="#F29F05" stroke="#2B1B14" stroke-width="2.8"/>
+    <circle cx="71.5" cy="73.5" r="3" fill="#FFD166"/>
+    <!-- Pat of butter -->
+    <rect x="86" y="62" width="14" height="10" rx="2" transform="rotate(-12 86 62)" fill="#FFE699" stroke="#2B1B14" stroke-width="2.5"/>
+    <!-- Crust highlights -->
+    <path d="M44 50C54 47 64 46 75 46" stroke="#F7E3C0" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  </g>
+</svg>

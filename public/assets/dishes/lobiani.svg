@@ -1,0 +1,31 @@
+<svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="lobiani">
+    <!-- Plate shadow -->
+    <ellipse cx="75" cy="112" rx="60" ry="18" fill="#E6D3B8" opacity="0.7"/>
+    <!-- Crust rim -->
+    <ellipse cx="75" cy="86" rx="58" ry="33" fill="#C98A4B" stroke="#2B1B14" stroke-width="4"/>
+    <!-- Golden flatbread top -->
+    <ellipse cx="75" cy="80" rx="55" ry="30" fill="#E8B878" stroke="#2B1B14" stroke-width="3.5"/>
+    <!-- Baked blisters / golden patches -->
+    <ellipse cx="52" cy="70" rx="11" ry="5.5" fill="#C98A4B" opacity="0.55"/>
+    <ellipse cx="101" cy="72" rx="9" ry="5" fill="#C98A4B" opacity="0.5"/>
+    <ellipse cx="64" cy="96" rx="10" ry="4.5" fill="#C98A4B" opacity="0.45"/>
+    <!-- Slice lines -->
+    <path d="M75 50V110M20 80H130" stroke="#2B1B14" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>
+    <!-- Cut wedge lifted showing bean filling -->
+    <path d="M75 78L124 89C118 101 100 109 75 110V78Z" fill="#7C2D20" stroke="#2B1B14" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Bean texture dots -->
+    <circle cx="90" cy="94" r="3" fill="#9E3F2E"/>
+    <circle cx="102" cy="96" r="2.6" fill="#5D1F15"/>
+    <circle cx="95" cy="102" r="2.5" fill="#9E3F2E"/>
+    <circle cx="111" cy="93" r="2.2" fill="#5D1F15"/>
+    <circle cx="84" cy="101" r="2.5" fill="#5D1F15"/>
+    <!-- Top crust flap over wedge -->
+    <path d="M75 74L126 84L124 89L75 78V74Z" fill="#F2CB92" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Flour dusting / warm highlight -->
+    <path d="M40 65C49 58 63 55 75 55" stroke="#FFF6E9" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+    <!-- Fresh herb leaf on top -->
+    <path d="M70 67C65 62 59 63 58 67C62 71 68 70 70 67Z" fill="#4E7A3D" stroke="#2B1B14" stroke-width="2"/>
+    <path d="M72 67C77 61 83 62 84 66C80 70 74 70 72 67Z" fill="#63964E" stroke="#2B1B14" stroke-width="2"/>
+  </g>
+</svg>

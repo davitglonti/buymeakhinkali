@@ -1,0 +1,19 @@
+<svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="churchkhela">
+    <!-- Left string loop -->
+    <path d="M54 32C46 18 62 12 60 28" stroke="#2B1B14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- Right string loop -->
+    <path d="M92 26C86 12 104 10 98 25" stroke="#2B1B14" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- Left Churchkhela (deep grape burgundy) -->
+    <path d="M57 29C65 34 67 45 64 53C69 61 69 72 64 80C68 89 68 100 63 108C66 116 61 126 53 127C45 126 40 116 43 108C38 100 38 89 42 80C37 72 37 61 42 53C39 45 44 33 57 29Z" fill="#7D1D3F" stroke="#2B1B14" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Left highlight -->
+    <path d="M49 42C47 47 48 51 49 55M48 66C46 72 47 76 48 80M48 92C46 98 47 103 48 107" stroke="#B5486A" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+    <!-- Right Churchkhela (amber/pomegranate crimson) -->
+    <path d="M95 24C103 29 105 40 102 48C107 56 107 67 102 75C106 84 106 95 101 103C104 111 99 121 91 122C83 121 78 111 81 103C76 95 76 84 80 75C75 67 75 56 80 48C77 40 82 28 95 24Z" fill="#B83B2A" stroke="#2B1B14" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Right highlight -->
+    <path d="M87 37C85 42 86 46 87 50M86 61C84 67 85 71 86 75M86 87C84 93 85 98 86 102" stroke="#E07B63" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+    <!-- Loose walnut peeking near bottom -->
+    <ellipse cx="75" cy="128" rx="11" ry="8" fill="#C98A4B" stroke="#2B1B14" stroke-width="3"/>
+    <path d="M68 128H82M75 122V134" stroke="#7A4C22" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

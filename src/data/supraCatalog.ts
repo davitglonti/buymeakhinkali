@@ -27,7 +27,7 @@ export const SUPRA_DISHES: SupraDish[] = [
     layers: [
       {
         src: '/assets/khinkali-hero-150.svg',
-        outerClass: 'inset-[10%]',
+        outerClass: 'inset-[8%]',
       },
     ],
   },
@@ -37,8 +37,8 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 12,
     layers: [
       {
-        src: '/assets/khinkali-card-120.svg',
-        outerClass: 'inset-[12%]',
+        src: '/assets/dishes/khachapuri.svg',
+        outerClass: 'inset-[4%]',
       },
     ],
   },
@@ -48,8 +48,8 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 15,
     layers: [
       {
-        src: '/assets/khinkali-hero-150.svg',
-        outerClass: 'inset-[10%]',
+        src: '/assets/dishes/mtsvadi.svg',
+        outerClass: 'inset-[4%]',
       },
     ],
   },
@@ -59,8 +59,8 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 8,
     layers: [
       {
-        src: '/assets/khinkali-card-120.svg',
-        outerClass: 'inset-[12%]',
+        src: '/assets/dishes/lobiani.svg',
+        outerClass: 'inset-[4%]',
       },
     ],
   },
@@ -70,8 +70,8 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 4,
     layers: [
       {
-        src: '/assets/khinkali-hero-150.svg',
-        outerClass: 'inset-[14%]',
+        src: '/assets/dishes/churchkhela.svg',
+        outerClass: 'inset-[4%]',
       },
     ],
   },
@@ -81,8 +81,8 @@ export const SUPRA_DISHES: SupraDish[] = [
     defaultKhinkali: 20,
     layers: [
       {
-        src: '/assets/khinkali-card-120.svg',
-        outerClass: 'inset-[10%]',
+        src: '/assets/dishes/wine.svg',
+        outerClass: 'inset-[4%]',
       },
     ],
   },
