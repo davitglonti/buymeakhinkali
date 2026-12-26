@@ -7,6 +7,7 @@ import { TopDonorsCard } from '../components/TopDonorsCard';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
 import {
+  findSupraDish,
   SUPRA_BY_ID,
   SUPRA_CATEGORIES,
   SUPRA_DISHES,
@@ -78,9 +79,10 @@ export function CreatorPage() {
   const [selectedClubTierId, setSelectedClubTierId] = useState<string>('club-15');
   const [memberEmail, setMemberEmail] = useState('');
 
-  const [selectedPreset, setSelectedPreset] = useState<number | 'custom' | 'supra'>(
-    hasValidInitialDish ? 'supra' : 3
-  );
+  const [selectedPreset, setSelectedPreset] = useState<
+    number | 'custom' | 'supra' | 'customTier'
+  >(hasValidInitialDish ? 'supra' : 3);
+  const [selectedCustomTierId, setSelectedCustomTierId] = useState<string | null>(null);
   const [customCount, setCustomCount] = useState<string>('10');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -130,24 +132,31 @@ export function CreatorPage() {
   const qeifiMultiplier = qeifiGel >= mediaMinGel * 4 ? 4 : qeifiGel >= mediaMinGel * 2 ? 2 : 1;
   const qeifiDurationSec = Math.min(300, mediaBaseSeconds * qeifiMultiplier);
 
+  const selectedCustomTier =
+    creator.customTiers?.find((t) => t.id === selectedCustomTierId) ?? null;
+
   const count =
     supportMode === 'qeifi'
       ? Math.max(1, Math.ceil(qeifiGel / creator.khinkaliPrice))
-      : selectedPreset === 'supra'
-        ? selectedDish.defaultKhinkali * dishQty
-        : selectedPreset === 'custom'
-          ? Math.max(1, parseInt(customCount, 10) || 1)
-          : typeof selectedPreset === 'number'
-            ? selectedPreset
-            : 3;
+      : selectedPreset === 'customTier' && selectedCustomTier
+        ? selectedCustomTier.khinkaliCount
+        : selectedPreset === 'supra'
+          ? selectedDish.defaultKhinkali * dishQty
+          : selectedPreset === 'custom'
+            ? Math.max(1, parseInt(customCount, 10) || 1)
+            : typeof selectedPreset === 'number'
+              ? selectedPreset
+              : 3;
   const activeTierLabel =
     supportMode === 'qeifi'
       ? `🎉 ქეიფი · ${qeifiDurationSec} წმ`
-      : selectedPreset === 'supra'
-        ? dishQty > 1
-          ? `${dishQty}× ${selectedDish.name}`
-          : selectedDish.name
-        : '';
+      : selectedPreset === 'customTier' && selectedCustomTier
+        ? selectedCustomTier.title
+        : selectedPreset === 'supra'
+          ? dishQty > 1
+            ? `${dishQty}× ${selectedDish.name}`
+            : selectedDish.name
+          : '';
   const total = count * creator.khinkaliPrice;
   const progressPct =
     creator.weeklyCurrent > 0
@@ -661,7 +670,7 @@ export function CreatorPage() {
                 ? `შეუკვეთე ${creator.shortName}ს სადღეგრძელო`
                 : supportMode === 'qeifi'
                   ? `გაუშვი ქეიფი ${creator.shortName}ს სტრიმზე`
-                  : selectedPreset === 'supra'
+                  : selectedPreset === 'supra' || selectedPreset === 'customTier'
                     ? `დაუკვეთე ${creator.shortName}ს სუფრა`
                     : `დაუკვეთე ${creator.shortName}ს ხინკალი`}
           </h2>
@@ -1182,6 +1191,55 @@ export function CreatorPage() {
           )}
 
           {/* Illustrated Georgian Supra Menu */}
+          {creator.customTiers && creator.customTiers.length > 0 && (
+            <div className="flex flex-col gap-[8px] w-full">
+              <span className="font-bold text-[#7a675b] text-[13px]">
+                {creator.shortName}ს მენიუ
+              </span>
+              <div className="grid grid-cols-2 gap-[8px]">
+                {creator.customTiers.map((tier) => {
+                  const active =
+                    selectedPreset === 'customTier' && selectedCustomTierId === tier.id;
+                  const matched = findSupraDish(tier.title);
+                  const tierPrice = tier.khinkaliCount * creator.khinkaliPrice;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedPreset('customTier');
+                        setSelectedCustomTierId(tier.id);
+                      }}
+                      className={`flex items-center gap-[8px] p-[10px] rounded-[14px] text-left transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                      }`}
+                    >
+                      {matched ? (
+                        <SupraIllustration id={matched.id} size={28} />
+                      ) : (
+                        <span className="text-[20px] shrink-0">{tier.emoji}</span>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="m-0 font-bold text-[#2b1b14] text-[12px] truncate">
+                          {tier.title}
+                        </p>
+                        <p
+                          className={`m-0 text-[11px] font-black ${
+                            active ? 'text-[#c8312b]' : 'text-[#7a675b]'
+                          }`}
+                        >
+                          {tierPrice} ₾ · {tier.khinkaliCount} ხ.
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col gap-[10px] w-full">
             <span className="font-bold text-[#7a675b] text-[13px]">ან აირჩიე სუფრიდან</span>
             <div className="flex flex-wrap gap-[6px]">
@@ -1384,7 +1442,7 @@ export function CreatorPage() {
           <Button type="submit" fullWidth disabled={submitting}>
             {supportMode === 'qeifi'
               ? `გაგზავნა · 🎉 ქეიფი (${qeifiDurationSec} წმ) · ${total} ₾`
-              : selectedPreset === 'supra'
+              : selectedPreset === 'supra' || (selectedPreset === 'customTier' && activeTierLabel)
                 ? `გაგზავნა · ${activeTierLabel} · ${total} ₾`
                 : `გაგზავნა · ${total} ₾`}
           </Button>

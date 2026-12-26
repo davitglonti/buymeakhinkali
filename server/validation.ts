@@ -184,7 +184,7 @@ export const extrasUpdateSchema = z.object({
         khinkaliCount: z.coerce.number().int().min(1).max(500),
       })
     )
-    .max(6),
+    .max(20),
   rewardTitle: z.string().trim().max(120).optional().default(''),
   rewardUrl: z
     .string()

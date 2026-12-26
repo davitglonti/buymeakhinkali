@@ -218,7 +218,7 @@ export function parseCustomTiers(raw?: string): CustomTier[] {
           typeof t.khinkaliCount === 'number' &&
           t.khinkaliCount >= 1
       )
-      .slice(0, 6);
+      .slice(0, 20);
   } catch {
     return [];
   }

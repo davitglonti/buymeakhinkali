@@ -2,16 +2,36 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
+import { SupraIllustration } from '../components/SupraIllustration';
+import { findSupraDish, SUPRA_DISHES } from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
 import { api, type ApiCustomTier, type ApiMediaQueueItem, type ApiMembershipTier } from '../lib/api';
 import { getYouTubeThumb } from '../utils/youtube';
 
-const PRESET_TIERS: Array<{ emoji: string; title: string; khinkaliCount: number }> = [
-  { emoji: '🥟', title: 'ხინკლის ულუფა (10 ც.)', khinkaliCount: 10 },
-  { emoji: '🧀', title: 'აჭარული ხაჭაპური', khinkaliCount: 15 },
-  { emoji: '🍺', title: 'ცივი ლუდი', khinkaliCount: 8 },
-  { emoji: '🍷', title: 'ქვევრის ღვინო', khinkaliCount: 25 },
-];
+const MAX_CUSTOM_TIERS = 20;
+
+const PRESET_EMOJIS: Record<string, string> = {
+  tamada: '👑',
+  mtsvadi: '🍢',
+  khachapuri: '🧀',
+  lobiani: '🥧',
+  lobio: '🫘',
+  badrijani: '🍆',
+  pkhali: '🥗',
+  chakhokhbili: '🍲',
+  tabaka: '🍗',
+  kharcho: '🍜',
+  sulguni: '🧀',
+  'shotis-puri': '🥖',
+  mchadi: '🫓',
+  chacha: '🥃',
+  tarkhuna: '🥤',
+  borjomi: '💧',
+  qantsi: '📯',
+  churchkhela: '🍇',
+  gozinayi: '🍯',
+  nazuqi: '🥐',
+};
 
 export function WidgetsPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
@@ -40,6 +60,7 @@ export function WidgetsPage() {
   // Membership (Khinkali Club) state
   const [membershipEnabled, setMembershipEnabled] = useState(true);
   const [membershipTiers, setMembershipTiers] = useState<ApiMembershipTier[]>([]);
+  const [membershipPriceInputs, setMembershipPriceInputs] = useState<Record<string, string>>({});
 
   const [saving, setSaving] = useState(false);
   const [testingAlert, setTestingAlert] = useState(false);
@@ -83,7 +104,11 @@ export function WidgetsPage() {
     setRewardMinKhinkali(String(c.rewardMinKhinkali ?? 3));
     setTelegramChatId(c.telegramChatId || '');
     setMembershipEnabled(c.membershipEnabled !== false);
-    setMembershipTiers(c.membershipTiers || []);
+    const tiers = c.membershipTiers || [];
+    setMembershipTiers(tiers);
+    setMembershipPriceInputs(
+      Object.fromEntries(tiers.map((t) => [t.id, String(t.monthlyGel)]))
+    );
   }, [dashboard]);
 
   const slug = dashboard?.creator.slug || 'nika';
@@ -104,7 +129,7 @@ export function WidgetsPage() {
   };
 
   const addTier = (emoji: string, title: string, khinkaliCount: number) => {
-    if (!title.trim() || customTiers.length >= 6) return;
+    if (!title.trim() || customTiers.length >= MAX_CUSTOM_TIERS) return;
     setCustomTiers((prev) => [
       ...prev,
       {
@@ -124,6 +149,14 @@ export function WidgetsPage() {
     e?.preventDefault();
     setSaving(true);
     setError(null);
+    const normalizedMembershipTiers = membershipTiers.map((t) => {
+      const raw = membershipPriceInputs[t.id];
+      const parsed = raw !== undefined ? parseInt(raw, 10) : t.monthlyGel;
+      return {
+        ...t,
+        monthlyGel: Math.max(1, Math.min(1000, Number.isFinite(parsed) && parsed > 0 ? parsed : t.monthlyGel)),
+      };
+    });
     try {
       await Promise.all([
         api.updateExtras({
@@ -141,11 +174,11 @@ export function WidgetsPage() {
           mediaMaxSeconds: Math.max(5, Math.min(300, parseInt(mediaMaxSeconds, 10) || 30)),
           mediaAutoApprove,
         }),
-        ...(membershipTiers.length > 0
+        ...(normalizedMembershipTiers.length > 0
           ? [
               api.updateMembershipSettings({
                 membershipEnabled,
-                membershipTiers,
+                membershipTiers: normalizedMembershipTiers,
               }),
             ]
           : []),
@@ -572,54 +605,84 @@ export function WidgetsPage() {
 
       {/* 2. Custom Georgian Menu Tiers */}
       <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[18px]">
-        <div>
-          <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">ქართული მენიუ (Custom Tiers)</h2>
-          <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-            დაამატე სპეციალური „კერძები“ — დონატორი 1 კლიკით აირჩევს შენს გვერდზე.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[8px]">
+          <div>
+            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">ქართული მენიუ (Custom Tiers)</h2>
+            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
+              დაამატე სპეციალური „კერძები“ — დონატორი 1 კლიკით აირჩევს შენს გვერდზე.
+            </p>
+          </div>
+          <span className="text-[13px] font-bold text-[#7a675b] whitespace-nowrap">
+            {customTiers.length} / {MAX_CUSTOM_TIERS}
+          </span>
         </div>
 
-        {/* Quick presets */}
+        {/* All 20 Figma Supra Quick Presets */}
         <div className="flex flex-wrap gap-[8px]">
-          {PRESET_TIERS.map((p) => (
-            <button
-              key={p.title}
-              type="button"
-              onClick={() => addTier(p.emoji, p.title, p.khinkaliCount)}
-              className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[7px] text-[13px] font-bold text-[#2b1b14] hover:border-[#c8312b]"
-            >
-              + {p.emoji} {p.title} ({p.khinkaliCount * (dashboard?.creator.khinkaliPrice ?? 1)} ₾)
-            </button>
-          ))}
+          {SUPRA_DISHES.map((dish) => {
+            const alreadyAdded = customTiers.some(
+              (t) => t.title.trim().toLowerCase() === dish.name.toLowerCase()
+            );
+            const emoji = PRESET_EMOJIS[dish.id] || '🥟';
+            const price = dish.defaultKhinkali * (dashboard?.creator.khinkaliPrice ?? 1);
+            return (
+              <button
+                key={dish.id}
+                type="button"
+                disabled={alreadyAdded || customTiers.length >= MAX_CUSTOM_TIERS}
+                onClick={() => addTier(emoji, dish.name, dish.defaultKhinkali)}
+                className={`inline-flex items-center gap-[6px] rounded-[999px] px-[12px] py-[6px] text-[12px] font-bold transition-colors ${
+                  alreadyAdded
+                    ? 'bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] cursor-default'
+                    : dish.isVip
+                      ? 'bg-[#fffaf0] border border-[#d49617] text-[#2b1b14] hover:bg-[#fdeec8] cursor-pointer disabled:opacity-50'
+                      : 'bg-[#fff6e9] border border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b] cursor-pointer disabled:opacity-50'
+                }`}
+              >
+                <SupraIllustration id={dish.id} size={18} />
+                <span>
+                  {alreadyAdded ? '✓ ' : '+ '}
+                  {dish.name} ({price} ₾)
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Active tiers */}
         {customTiers.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[12px]">
-            {customTiers.map((t) => (
-              <div
-                key={t.id}
-                className="flex items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[16px] px-[16px] py-[12px]"
-              >
-                <div className="flex items-center gap-[10px] min-w-0">
-                  <span className="text-[22px]">{t.emoji}</span>
-                  <div className="min-w-0">
-                    <p className="m-0 font-bold text-[#2b1b14] text-[15px] truncate">{t.title}</p>
-                    <p className="m-0 text-[#7a675b] text-[13px]">
-                      {t.khinkaliCount} ხინკალი ·{' '}
-                      {t.khinkaliCount * (dashboard?.creator.khinkaliPrice ?? 1)} ₾
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeTier(t.id)}
-                  className="text-[13px] font-bold text-[#c8312b] bg-[#fdecea] rounded-[999px] px-[12px] py-[5px]"
+            {customTiers.map((t) => {
+              const matchedDish = findSupraDish(t.title);
+              return (
+                <div
+                  key={t.id}
+                  className="flex items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[16px] px-[16px] py-[12px]"
                 >
-                  წაშლა
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-[10px] min-w-0">
+                    {matchedDish ? (
+                      <SupraIllustration id={matchedDish.id} size={32} />
+                    ) : (
+                      <span className="text-[22px]">{t.emoji}</span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="m-0 font-bold text-[#2b1b14] text-[15px] truncate">{t.title}</p>
+                      <p className="m-0 text-[#7a675b] text-[13px]">
+                        {t.khinkaliCount} ხინკალი ·{' '}
+                        {t.khinkaliCount * (dashboard?.creator.khinkaliPrice ?? 1)} ₾
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeTier(t.id)}
+                    className="text-[13px] font-bold text-[#c8312b] bg-[#fdecea] rounded-[999px] px-[12px] py-[5px] cursor-pointer"
+                  >
+                    წაშლა
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -640,16 +703,18 @@ export function WidgetsPage() {
             className="flex-1 bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
           />
           <input
-            type="number"
-            min={1}
+            type="text"
+            inputMode="numeric"
             value={newCount}
-            onChange={(e) => setNewCount(e.target.value)}
+            onChange={(e) => setNewCount(e.target.value.replace(/[^\d]/g, ''))}
             placeholder="ხინკალი"
+            aria-label="ფასი ხინკლებში"
             className="w-full sm:w-[110px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
           />
           <Button
             type="button"
             variant="secondary"
+            disabled={customTiers.length >= MAX_CUSTOM_TIERS}
             onClick={() => {
               addTier(newEmoji, newTitle, parseInt(newCount, 10) || 10);
               setNewTitle('');
@@ -668,7 +733,11 @@ export function WidgetsPage() {
               👑 ხინკლის კლუბი (ყოველთვიური გამოწერა)
             </h2>
             <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              სტაბილური ყოველთვიური მხარდაჭერა (5 ₾ / 15 ₾ / 30 ₾ თვეში) „კლუბის წევრის“ ბეჯით.
+              სტაბილური ყოველთვიური მხარდაჭერა (
+              {membershipTiers
+                .map((t) => `${membershipPriceInputs[t.id] || t.monthlyGel} ₾`)
+                .join(' / ') || '5 ₾ / 15 ₾ / 30 ₾'}{' '}
+              თვეში) „კლუბის წევრის“ ბეჯით.
             </p>
           </div>
           <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
@@ -700,20 +769,32 @@ export function WidgetsPage() {
               />
               <div className="flex items-center gap-[8px]">
                 <input
-                  type="number"
-                  min={1}
-                  max={1000}
-                  value={tier.monthlyGel}
-                  onChange={(e) =>
+                  type="text"
+                  inputMode="numeric"
+                  aria-label={`${tier.title} ფასი ლარში`}
+                  value={membershipPriceInputs[tier.id] ?? String(tier.monthlyGel)}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+                    setMembershipPriceInputs((prev) => ({ ...prev, [tier.id]: digits }));
+                    const num = parseInt(digits, 10);
+                    if (num >= 1 && num <= 1000) {
+                      setMembershipTiers((prev) =>
+                        prev.map((t, i) => (i === idx ? { ...t, monthlyGel: num } : t))
+                      );
+                    }
+                  }}
+                  onBlur={() => {
+                    const raw = membershipPriceInputs[tier.id] ?? '';
+                    const num = parseInt(raw, 10);
+                    const safe =
+                      Number.isFinite(num) && num >= 1 ? Math.min(1000, num) : tier.monthlyGel;
+                    setMembershipPriceInputs((prev) => ({ ...prev, [tier.id]: String(safe) }));
                     setMembershipTiers((prev) =>
-                      prev.map((t, i) =>
-                        i === idx
-                          ? { ...t, monthlyGel: Math.max(1, parseInt(e.target.value, 10) || 1) }
-                          : t
-                      )
-                    )
-                  }
-                  className="w-[90px] bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] font-bold text-[15px] text-[#c8312b] outline-none focus:border-[#c8312b]"
+                      prev.map((t, i) => (i === idx ? { ...t, monthlyGel: safe } : t))
+                    );
+                  }}
+                  placeholder="მაგ. 15"
+                  className="w-[100px] bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] font-bold text-[15px] text-[#c8312b] outline-none focus:border-[#c8312b]"
                 />
                 <span className="text-[13px] font-bold text-[#7a675b]">₾ / თვეში</span>
               </div>
