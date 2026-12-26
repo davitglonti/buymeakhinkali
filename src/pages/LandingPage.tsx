@@ -68,7 +68,10 @@ export function LandingPage() {
   const { featuredCreator: profile, user, logout } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
-  const progressPct = Math.round((profile.weeklyCurrent / profile.weeklyGoal) * 100);
+  const hasGoal = profile.weeklyGoal > 0;
+  const progressPct = hasGoal
+    ? Math.round((profile.weeklyCurrent / profile.weeklyGoal) * 100)
+    : 0;
   const filteredSupra =
     supraCategory === 'all'
       ? SUPRA_DISHES
@@ -200,19 +203,23 @@ export function LandingPage() {
             </div>
           </div>
 
-          <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
-            ამ კვირის მიზანი:{' '}
-            {profile.goalUnit === '₾'
-              ? `${profile.weeklyCurrent * profile.khinkaliPrice} / ${profile.weeklyGoal * profile.khinkaliPrice} ₾`
-              : `${profile.weeklyCurrent} / ${profile.weeklyGoal} ${profile.goalUnit || 'ხინკალი'}`}
-          </p>
+          {hasGoal && (
+            <>
+              <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
+                ამ კვირის მიზანი:{' '}
+                {profile.goalUnit === '₾'
+                  ? `${profile.weeklyCurrent * profile.khinkaliPrice} / ${profile.weeklyGoal * profile.khinkaliPrice} ₾`
+                  : `${profile.weeklyCurrent} / ${profile.weeklyGoal} ${profile.goalUnit || 'ხინკალი'}`}
+              </p>
 
-          <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
-            <div
-              className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
-              style={{ width: `${Math.min(100, Math.max(8, progressPct))}%` }}
-            />
-          </div>
+              <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
+                <div
+                  className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
+                  style={{ width: `${Math.min(100, Math.max(8, progressPct))}%` }}
+                />
+              </div>
+            </>
+          )}
         </Link>
       </section>
 

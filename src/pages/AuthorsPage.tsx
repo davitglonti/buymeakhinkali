@@ -169,8 +169,9 @@ export function AuthorsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
             {activeList.map((c, idx) => {
+              const hasGoal = c.weeklyGoal > 0;
               const progressPct =
-                c.weeklyCurrent > 0
+                hasGoal && c.weeklyCurrent > 0
                   ? Math.min(100, Math.max(4, Math.round((c.weeklyCurrent / c.weeklyGoal) * 100)))
                   : 0;
 
@@ -234,22 +235,24 @@ export function AuthorsPage() {
                   </p>
 
                   {/* Weekly goal progress */}
-                  <div className="flex flex-col gap-[8px] pt-[2px]">
-                    <div className="flex items-center justify-between text-[13px] font-bold">
-                      <span className="text-[#7a675b]">კვირის მიზანი</span>
-                      <span className="text-[#2b1b14]">
-                        {c.goalUnit === '₾'
-                          ? `${c.weeklyCurrent * c.khinkaliPrice} / ${c.weeklyGoal * c.khinkaliPrice} ₾`
-                          : `${c.weeklyCurrent} / ${c.weeklyGoal} ${c.goalUnit || 'ხინკალი'}`}
-                      </span>
+                  {hasGoal && (
+                    <div className="flex flex-col gap-[8px] pt-[2px]">
+                      <div className="flex items-center justify-between text-[13px] font-bold">
+                        <span className="text-[#7a675b]">კვირის მიზანი</span>
+                        <span className="text-[#2b1b14]">
+                          {c.goalUnit === '₾'
+                            ? `${c.weeklyCurrent * c.khinkaliPrice} / ${c.weeklyGoal * c.khinkaliPrice} ₾`
+                            : `${c.weeklyCurrent} / ${c.weeklyGoal} ${c.goalUnit || 'ხინკალი'}`}
+                        </span>
+                      </div>
+                      <div className="bg-[#fbe9cf] h-[8px] rounded-[999px] w-full overflow-hidden">
+                        <div
+                          className="bg-[#c8312b] h-[8px] rounded-[999px] transition-all"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="bg-[#fbe9cf] h-[8px] rounded-[999px] w-full overflow-hidden">
-                      <div
-                        className="bg-[#c8312b] h-[8px] rounded-[999px] transition-all"
-                        style={{ width: `${progressPct}%` }}
-                      />
-                    </div>
-                  </div>
+                  )}
 
                   {c.greetingEnabled && (
                     <div className="inline-flex items-center gap-[6px] self-start rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[12px] font-bold text-[#2b1b14]">

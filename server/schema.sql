@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS creators (
   about TEXT NOT NULL DEFAULT '',
   avatar_url TEXT,
   khinkali_price INTEGER NOT NULL DEFAULT 1 CHECK (khinkali_price >= 1),
-  weekly_goal INTEGER NOT NULL DEFAULT 40 CHECK (weekly_goal >= 1),
+  weekly_goal INTEGER NOT NULL DEFAULT 0 CHECK (weekly_goal >= 0),
   account_holder TEXT NOT NULL DEFAULT '',
   iban TEXT NOT NULL DEFAULT '',
   social_instagram TEXT NOT NULL DEFAULT '',

@@ -158,8 +158,9 @@ export function CreatorPage() {
             : selectedDish.name
           : '';
   const total = count * creator.khinkaliPrice;
+  const hasGoal = creator.weeklyGoal > 0;
   const progressPct =
-    creator.weeklyCurrent > 0
+    hasGoal && creator.weeklyCurrent > 0
       ? Math.min(100, Math.max(4, Math.round((creator.weeklyCurrent / creator.weeklyGoal) * 100)))
       : 0;
 
@@ -539,22 +540,24 @@ export function CreatorPage() {
               </div>
             )}
 
-            <div className="w-full pt-[4px] flex flex-col gap-[8px]">
-              <div className="flex items-center justify-between text-[14px] font-bold">
-                <span className="text-[#2b1b14]">{creator.goalTitle || 'ამ კვირის მიზანი'}</span>
-                <span className="text-[#c8312b]">
-                  {creator.goalUnit === '₾'
-                    ? `${creator.weeklyCurrent * creator.khinkaliPrice} / ${creator.weeklyGoal * creator.khinkaliPrice} ₾`
-                    : `${creator.weeklyCurrent} / ${creator.weeklyGoal} ${creator.goalUnit || 'ხინკალი'}`}
-                </span>
+            {hasGoal && (
+              <div className="w-full pt-[4px] flex flex-col gap-[8px]">
+                <div className="flex items-center justify-between text-[14px] font-bold">
+                  <span className="text-[#2b1b14]">{creator.goalTitle || 'ამ კვირის მიზანი'}</span>
+                  <span className="text-[#c8312b]">
+                    {creator.goalUnit === '₾'
+                      ? `${creator.weeklyCurrent * creator.khinkaliPrice} / ${creator.weeklyGoal * creator.khinkaliPrice} ₾`
+                      : `${creator.weeklyCurrent} / ${creator.weeklyGoal} ${creator.goalUnit || 'ხინკალი'}`}
+                  </span>
+                </div>
+                <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
+                  <div
+                    className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
               </div>
-              <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
-                <div
-                  className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Pinned Stream Tamada (VIP) */}

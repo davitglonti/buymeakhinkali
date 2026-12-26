@@ -469,6 +469,8 @@ export const api = {
     }),
   updateExtras: (payload: {
     goalTitle: string;
+    weeklyGoal?: number;
+    goalUnit?: string;
     ttsEnabled: boolean;
     customTiers: ApiCustomTier[];
     rewardTitle: string;

@@ -74,7 +74,7 @@ authRoutes.post('/signup', signupLimiter, async (c) => {
     await tx.query(
       `INSERT INTO creators (
          id, user_id, slug, name, tagline, short_tagline, about, khinkali_price, weekly_goal, account_holder, overlay_key
-       ) VALUES ($1, $2, $3, $4, $5, $5, $6, $8, 40, $4, $7)`,
+       ) VALUES ($1, $2, $3, $4, $5, $5, $6, $8, 0, $4, $7)`,
       [
         creatorId,
         userId,

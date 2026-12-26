@@ -21,7 +21,7 @@ export function OverlayGoalPage() {
     goalTitle: 'ამ კვირის მიზანი',
     goalUnit: 'ხინკალი',
     weeklyCurrent: 0,
-    weeklyGoal: 40,
+    weeklyGoal: 0,
     khinkaliPrice: 1,
     creatorName: '',
   });
@@ -71,6 +71,10 @@ export function OverlayGoalPage() {
       es.close();
     };
   }, [slug, key]);
+
+  if (state.weeklyGoal <= 0) {
+    return null;
+  }
 
   const pct =
     state.weeklyCurrent > 0

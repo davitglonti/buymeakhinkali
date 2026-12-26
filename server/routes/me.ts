@@ -349,6 +349,8 @@ meRoutes.patch('/extras', async (c) => {
          reward_url = $5,
          reward_min_khinkali = $6,
          telegram_chat_id = $7,
+         weekly_goal = COALESCE($9, weekly_goal),
+         goal_unit = COALESCE($10, goal_unit),
          updated_at = NOW()
      WHERE user_id = $8
      RETURNING *`,
@@ -361,6 +363,8 @@ meRoutes.patch('/extras', async (c) => {
       parsed.data.rewardMinKhinkali,
       parsed.data.telegramChatId,
       user.id,
+      parsed.data.weeklyGoal ?? null,
+      parsed.data.goalUnit ?? null,
     ]
   );
 
