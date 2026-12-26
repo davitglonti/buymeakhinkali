@@ -205,13 +205,15 @@ export function CreatorPage() {
       return;
     }
     if (supportMode === 'club') {
-      if (!name.trim()) {
-        setError('კლუბში გასაწევრიანებლად მიუთითე სახელი');
-        return;
-      }
-      if (!memberEmail.trim() || !memberEmail.includes('@')) {
-        setError('მიუთითე სწორი ელფოსტა');
-        return;
+      if (!user) {
+        if (!name.trim()) {
+          setError('კლუბში გასაწევრიანებლად მიუთითე სახელი');
+          return;
+        }
+        if (!memberEmail.trim() || !memberEmail.includes('@')) {
+          setError('მიუთითე სწორი ელფოსტა');
+          return;
+        }
       }
       setError(null);
       setCheckoutOpen(true);
@@ -277,13 +279,13 @@ export function CreatorPage() {
         }
         const sub = await api.subscribeMembership(creator.slug, {
           tierId: activeClubTier.id,
-          memberName: name.trim(),
-          memberEmail: memberEmail.trim(),
+          memberName: user ? '' : name.trim(),
+          memberEmail: user ? '' : memberEmail.trim(),
           message: message.trim(),
         });
         setCheckoutOpen(false);
         setLastSupport({
-          name: name.trim(),
+          name: (user ? user.slug || user.email.split('@')[0] : name.trim()) || 'მეგობარო',
           count: sub.khinkaliEquivalent,
           total: sub.monthlyGel,
           tierLabel: sub.tierLabel,
@@ -907,35 +909,53 @@ export function CreatorPage() {
                 })}
               </div>
 
-              <div className="flex flex-col gap-[8px] w-full">
-                <label htmlFor="club-name" className="font-bold text-[#2b1b14] text-[14px]">
-                  შენი სახელი
-                </label>
-                <input
-                  id="club-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="მაგ. გიო"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
-                />
-              </div>
+              {user ? (
+                <div className="w-full rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] px-[16px] py-[12px] flex items-center gap-[10px]">
+                  <span className="size-[32px] rounded-full bg-[#c8312b] text-white font-black text-[13px] flex items-center justify-center shrink-0">
+                    {(user.slug || user.email)[0]?.toUpperCase() || 'U'}
+                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[12px] font-bold text-[#7a675b]">
+                      მიებმება შენს ანგარიშს
+                    </span>
+                    <span className="text-[14px] font-extrabold text-[#2b1b14] truncate">
+                      {user.email}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-[8px] w-full">
+                    <label htmlFor="club-name" className="font-bold text-[#2b1b14] text-[14px]">
+                      შენი სახელი
+                    </label>
+                    <input
+                      id="club-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="მაგ. გიო"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                    />
+                  </div>
 
-              <div className="flex flex-col gap-[8px] w-full">
-                <label htmlFor="club-email" className="font-bold text-[#2b1b14] text-[14px]">
-                  ელფოსტა (გამოწერის მართვისთვის)
-                </label>
-                <input
-                  id="club-email"
-                  type="email"
-                  required
-                  value={memberEmail}
-                  onChange={(e) => setMemberEmail(e.target.value)}
-                  placeholder="gio@example.com"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
-                />
-              </div>
+                  <div className="flex flex-col gap-[8px] w-full">
+                    <label htmlFor="club-email" className="font-bold text-[#2b1b14] text-[14px]">
+                      ელფოსტა (გამოწერის მართვისთვის)
+                    </label>
+                    <input
+                      id="club-email"
+                      type="email"
+                      required
+                      value={memberEmail}
+                      onChange={(e) => setMemberEmail(e.target.value)}
+                      placeholder="gio@example.com"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                    />
+                  </div>
+                </>
+              )}
 
               {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 

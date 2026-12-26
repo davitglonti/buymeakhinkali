@@ -210,8 +210,8 @@ export const platformSettingsSchema = z.object({
 
 export const membershipSubscribeSchema = z.object({
   tierId: z.string().min(1),
-  memberName: z.string().trim().min(2, 'მიუთითეთ სახელი').max(60),
-  memberEmail: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
+  memberName: z.string().trim().max(60).optional().default(''),
+  memberEmail: z.string().trim().max(160).optional().default(''),
   message: z.string().trim().max(300).optional().default(''),
 });
 

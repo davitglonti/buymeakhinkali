@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { query } from '../db';
-import { signWebhookPayload, verifyWebhookSignature } from '../auth';
+import { getSessionUser, signWebhookPayload, verifyWebhookSignature } from '../auth';
 import {
   checkoutSchema,
   membershipSubscribeSchema,
@@ -325,6 +325,32 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     return c.json({ error: 'არჩეული კლუბის პაკეტი ვერ მოიძებნა' }, 400);
   }
 
+  const sessionUser = await getSessionUser(c);
+  let memberName = parsed.data.memberName.trim();
+  let memberEmail = parsed.data.memberEmail.trim().toLowerCase();
+
+  if (sessionUser) {
+    memberEmail = sessionUser.email.toLowerCase();
+    if (!memberName) {
+      if (sessionUser.creatorId) {
+        const ownCreator = await query<{ name: string }>(
+          'SELECT name FROM creators WHERE id = $1',
+          [sessionUser.creatorId]
+        );
+        memberName = ownCreator.rows[0]?.name?.trim() || sessionUser.slug || sessionUser.email.split('@')[0];
+      } else {
+        memberName = sessionUser.slug || sessionUser.email.split('@')[0];
+      }
+    }
+  } else {
+    if (memberName.length < 2) {
+      return c.json({ error: 'მიუთითეთ სახელი' }, 400);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(memberEmail)) {
+      return c.json({ error: 'მიუთითეთ სწორი ელფოსტა' }, 400);
+    }
+  }
+
   const membershipId = crypto.randomUUID();
   const supportId = crypto.randomUUID();
   const providerTxId = `club_${crypto.randomBytes(8).toString('hex')}`;
@@ -338,8 +364,8 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     [
       membershipId,
       creator.id,
-      parsed.data.memberName,
-      parsed.data.memberEmail.toLowerCase(),
+      memberName,
+      memberEmail,
       tier.id,
       tier.title,
       tier.monthlyGel,
@@ -354,7 +380,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     [
       supportId,
       creator.id,
-      parsed.data.memberName,
+      memberName,
       khinkaliEquivalent,
       creator.khinkali_price,
       tier.monthlyGel,
@@ -368,7 +394,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   emitDonationAlert(creator.slug, {
     type: 'donation',
     id: supportId,
-    supporterName: parsed.data.memberName,
+    supporterName: memberName,
     khinkaliCount: khinkaliEquivalent,
     amountGel: tier.monthlyGel,
     message,
