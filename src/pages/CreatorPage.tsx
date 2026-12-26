@@ -6,6 +6,7 @@ import { CheckoutModal } from '../components/CheckoutModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
+import { GoalWidgetCard } from '../components/GoalWidgetCard';
 import {
   findSupraDish,
   SUPRA_BY_ID,
@@ -20,6 +21,7 @@ import {
   api,
   ApiError,
   type ApiCreator,
+  type ApiGoal,
   type ApiPublicMember,
   type ApiSupporter,
   type ApiTopDonor,
@@ -48,6 +50,7 @@ export function CreatorPage() {
   const navigate = useNavigate();
 
   const [creator, setCreator] = useState<ApiCreator>(featuredCreator);
+  const [creatorGoals, setCreatorGoals] = useState<ApiGoal[]>([]);
   const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
   const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
   const [members, setMembers] = useState<ApiPublicMember[]>([]);
@@ -100,6 +103,7 @@ export function CreatorPage() {
       .then((res) => {
         if (!active) return;
         setCreator(res.creator);
+        setCreatorGoals(res.goals ?? []);
         setSupporters(res.supporters);
         setTopDonors(res.topDonors ?? []);
         setMembers(res.members ?? []);
@@ -159,10 +163,6 @@ export function CreatorPage() {
           : '';
   const total = count * creator.khinkaliPrice;
   const hasGoal = creator.weeklyGoal > 0;
-  const progressPct =
-    hasGoal && creator.weeklyCurrent > 0
-      ? Math.min(100, Math.max(4, Math.round((creator.weeklyCurrent / creator.weeklyGoal) * 100)))
-      : 0;
 
   const ytId = extractYouTubeId(youtubeUrl);
 
@@ -540,23 +540,43 @@ export function CreatorPage() {
               </div>
             )}
 
-            {hasGoal && (
-              <div className="w-full pt-[4px] flex flex-col gap-[8px]">
-                <div className="flex items-center justify-between text-[14px] font-bold">
-                  <span className="text-[#2b1b14]">{creator.goalTitle || 'ამ კვირის მიზანი'}</span>
-                  <span className="text-[#c8312b]">
-                    {creator.goalUnit === '₾'
-                      ? `${creator.weeklyCurrent * creator.khinkaliPrice} / ${creator.weeklyGoal * creator.khinkaliPrice} ₾`
-                      : `${creator.weeklyCurrent} / ${creator.weeklyGoal} ${creator.goalUnit || 'ხინკალი'}`}
-                  </span>
-                </div>
-                <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
-                  <div
-                    className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
-                    style={{ width: `${progressPct}%` }}
+            {creatorGoals.length > 0 ? (
+              <div className="w-full pt-[4px] flex flex-col gap-[10px]">
+                {creatorGoals.map((g) => (
+                  <GoalWidgetCard
+                    key={g.id}
+                    title={g.title}
+                    currentAmount={g.currentAmount}
+                    targetAmount={g.targetAmount}
+                    unit={g.unit}
+                    theme={g.theme}
+                    compact
+                    showPercent
+                  />
+                ))}
+              </div>
+            ) : (
+              hasGoal && (
+                <div className="w-full pt-[4px]">
+                  <GoalWidgetCard
+                    title={creator.goalTitle || 'ამ კვირის მიზანი'}
+                    currentAmount={
+                      creator.goalUnit === '₾'
+                        ? creator.weeklyCurrent * creator.khinkaliPrice
+                        : creator.weeklyCurrent
+                    }
+                    targetAmount={
+                      creator.goalUnit === '₾'
+                        ? creator.weeklyGoal * creator.khinkaliPrice
+                        : creator.weeklyGoal
+                    }
+                    unit={creator.goalUnit || 'ხინკალი'}
+                    theme="classic"
+                    compact
+                    showPercent
                   />
                 </div>
-              </div>
+              )
             )}
           </div>
 

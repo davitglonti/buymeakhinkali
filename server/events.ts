@@ -1,3 +1,15 @@
+export interface GoalProgressSnapshot {
+  id: string;
+  title: string;
+  targetAmount: number;
+  currentAmount: number;
+  unit: string;
+  theme: 'classic' | 'dark' | 'gold' | 'minimal';
+  isPrimary: boolean;
+  isActive: boolean;
+  progressPct: number;
+}
+
 export interface DonationAlertEvent {
   type: 'donation';
   id: string;
@@ -11,9 +23,16 @@ export interface DonationAlertEvent {
   khinkaliPrice?: number;
   goalTitle: string;
   goalUnit?: string;
+  goals?: GoalProgressSnapshot[];
   ttsEnabled: boolean;
   isTest?: boolean;
   isVip?: boolean;
+  timestamp: string;
+}
+
+export interface GoalUpdateEvent {
+  type: 'goals_updated';
+  goals: GoalProgressSnapshot[];
   timestamp: string;
 }
 
@@ -35,7 +54,11 @@ export interface MediaSkipEvent {
   timestamp: string;
 }
 
-export type CreatorStreamEvent = DonationAlertEvent | MediaPlayEvent | MediaSkipEvent;
+export type CreatorStreamEvent =
+  | DonationAlertEvent
+  | GoalUpdateEvent
+  | MediaPlayEvent
+  | MediaSkipEvent;
 
 type Listener = (event: CreatorStreamEvent) => void;
 

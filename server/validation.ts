@@ -5,6 +5,7 @@ export const RESERVED_SLUGS = new Set([
   'api',
   'auth',
   'authors',
+  'goals',
   'login',
   'signup',
   'dashboard',
@@ -275,4 +276,29 @@ export const greetingDeliverUrlSchema = z.object({
 
 export const greetingRejectSchema = z.object({
   reason: z.string().trim().max(300).optional().default(''),
+});
+
+export const goalThemeSchema = z.enum(['classic', 'dark', 'gold', 'minimal']);
+
+export const goalCreateSchema = z.object({
+  title: z.string().trim().min(2, 'სათაური ძალიან მოკლეა').max(80),
+  targetAmount: z.coerce
+    .number()
+    .int()
+    .min(1, 'რაოდენობა უნდა იყოს მინიმუმ 1')
+    .max(100000),
+  unit: z.string().trim().min(1).max(30).optional().default('ხინკალი'),
+  theme: goalThemeSchema.optional().default('classic'),
+  startingAmount: z.coerce.number().int().min(0).max(100000).optional().default(0),
+  isPrimary: z.boolean().optional(),
+});
+
+export const goalUpdateSchema = z.object({
+  title: z.string().trim().min(2, 'სათაური ძალიან მოკლეა').max(80).optional(),
+  targetAmount: z.coerce.number().int().min(1).max(100000).optional(),
+  unit: z.string().trim().min(1).max(30).optional(),
+  theme: goalThemeSchema.optional(),
+  startingAmount: z.coerce.number().int().min(0).max(100000).optional(),
+  isPrimary: z.boolean().optional(),
+  isActive: z.boolean().optional(),
 });

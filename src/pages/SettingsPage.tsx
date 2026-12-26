@@ -84,7 +84,7 @@ export function SettingsPage() {
     { label: 'მთავარი', to: '/dashboard' },
     { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
     { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზანი', to: '/dashboard/goal' },
+    { label: 'მიზნები', to: '/dashboard/goal' },
     { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
     { label: 'გადახდები', to: '/dashboard/payments' },
     { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },

@@ -1,33 +1,58 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
-import { SupraIllustration } from '../components/SupraIllustration';
-import { findSupraDish } from '../data/supraCatalog';
+import {
+  GOAL_THEME_OPTIONS,
+  GoalWidgetCard,
+  getGoalThemeLabel,
+} from '../components/GoalWidgetCard';
 import { useApp } from '../context/AppContext';
-import { api } from '../lib/api';
+import { api, type ApiGoal, type GoalTheme } from '../lib/api';
 
 const UNIT_PRESETS = ['ხინკალი', 'ხაჭაპური', 'ლობიანი', 'მწვადი', 'ჭაჭა', '₾'] as const;
+const AMOUNT_PRESETS = ['20', '40', '100', '250', '500'] as const;
 const TITLE_PRESETS = [
   'ახალი მიკროფონისთვის',
   'სტრიმის კამერისთვის',
   'ამ კვირის მიზანი',
-  'ახალი პროექტისთვის',
+  'ახალი ვიდეოს ბიუჯეტი',
 ] as const;
 
 export function GoalPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
   const navigate = useNavigate();
 
-  const [creating, setCreating] = useState(false);
-  const [goalTitle, setGoalTitle] = useState('ამ კვირის მიზანი');
-  const [weeklyGoalInput, setWeeklyGoalInput] = useState('40');
-  const [goalUnit, setGoalUnit] = useState('ხინკალი');
+  const [goals, setGoals] = useState<ApiGoal[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<'active' | 'completed'>('active');
+
+  // Form state (create or edit)
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [title, setTitle] = useState('ახალი მიკროფონისთვის');
+  const [targetInput, setTargetInput] = useState('40');
+  const [unit, setUnit] = useState('ხინკალი');
+  const [startingInput, setStartingInput] = useState('0');
+  const [theme, setTheme] = useState<GoalTheme>('classic');
+  const [isPrimary, setIsPrimary] = useState(true);
 
   const [saving, setSaving] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const loadGoals = useCallback(async () => {
+    try {
+      const res = await api.getMyGoals();
+      setGoals(res.goals);
+    } catch {
+      // ignore initial error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -36,58 +61,92 @@ export function GoalPage() {
       return;
     }
     refreshDashboard();
-  }, [user, authLoading, navigate, refreshDashboard]);
-
-  const creator = dashboard?.creator;
-  const hasSavedGoal = (creator?.weeklyGoal ?? 0) > 0;
-
-  useEffect(() => {
-    if (!creator) return;
-    setGoalTitle(creator.goalTitle || 'ამ კვირის მიზანი');
-    setWeeklyGoalInput(creator.weeklyGoal > 0 ? String(creator.weeklyGoal) : '40');
-    setGoalUnit(creator.goalUnit || 'ხინკალი');
-    if (creator.weeklyGoal > 0) {
-      setCreating(false);
-    }
-  }, [creator]);
-
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზანი', to: '/dashboard/goal', active: true },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+    loadGoals();
+  }, [user, authLoading, navigate, refreshDashboard, loadGoals]);
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2800);
   };
 
-  const saveGoal = async (nextWeeklyGoal: number, successMessage: string) => {
-    if (!creator) return;
+  const activeGoals = goals.filter((g) => g.isActive);
+  const completedGoals = goals.filter((g) => !g.isActive);
+  const visibleGoals = tab === 'active' ? activeGoals : completedGoals;
+  const bestPct = activeGoals.reduce((max, g) => Math.max(max, g.progressPct), 0);
+
+  const slug = dashboard?.creator.slug || 'nika';
+  const overlayKey = dashboard?.creator.overlayKey || '';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+  const getGoalObsUrl = (goalId: string) => `${origin}/overlay/${slug}/goal/${goalId}?key=${overlayKey}`;
+
+  const openCreate = () => {
+    setEditingGoalId(null);
+    setTitle('');
+    setTargetInput('40');
+    setUnit('ხინკალი');
+    setStartingInput('0');
+    setTheme('classic');
+    setIsPrimary(activeGoals.length === 0);
+    setError(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (g: ApiGoal) => {
+    setEditingGoalId(g.id);
+    setTitle(g.title);
+    setTargetInput(String(g.targetAmount));
+    setUnit(g.unit || 'ხინკალი');
+    setStartingInput(String(g.startingAmount || 0));
+    setTheme(g.theme);
+    setIsPrimary(g.isPrimary);
+    setError(null);
+    setFormOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length < 2) {
+      setError('მიუთითე მიზნის სათაური (მინიმუმ 2 სიმბოლო)');
+      return;
+    }
+    const targetAmount = parseInt(targetInput, 10);
+    if (!Number.isFinite(targetAmount) || targetAmount < 1 || targetAmount > 100000) {
+      setError('რაოდენობა უნდა იყოს 1-დან 100,000-მდე');
+      return;
+    }
+    const startingAmount = Math.max(0, Math.min(100000, parseInt(startingInput, 10) || 0));
     setSaving(true);
     setError(null);
+
     try {
-      await api.updateExtras({
-        goalTitle: goalTitle.trim() || 'ამ კვირის მიზანი',
-        weeklyGoal: nextWeeklyGoal,
-        goalUnit: goalUnit.trim() || 'ხინკალი',
-        ttsEnabled: creator.ttsEnabled !== false,
-        customTiers: creator.customTiers || [],
-        rewardTitle: creator.rewardTitle || '',
-        rewardUrl: creator.rewardUrl || '',
-        rewardMinKhinkali: creator.rewardMinKhinkali ?? 3,
-        telegramChatId: creator.telegramChatId || '',
-      });
-      await refreshDashboard();
-      if (nextWeeklyGoal === 0) {
-        setCreating(false);
+      if (editingGoalId) {
+        const res = await api.updateGoal(editingGoalId, {
+          title: trimmedTitle,
+          targetAmount,
+          unit: unit.trim() || 'ხინკალი',
+          theme,
+          startingAmount,
+          isPrimary,
+        });
+        setGoals(res.goals);
+        showToast('მიზანი განახლდა და OBS-ზე ავტომატურად აისახა.');
+      } else {
+        const res = await api.createGoal({
+          title: trimmedTitle,
+          targetAmount,
+          unit: unit.trim() || 'ხინკალი',
+          theme,
+          startingAmount,
+          isPrimary,
+        });
+        setGoals(res.goals);
+        setTab('active');
+        showToast('ახალი მიზანი შეიქმნა! OBS ბმული მზადაა.');
       }
-      showToast(successMessage);
+      await refreshDashboard();
+      setFormOpen(false);
+      setEditingGoalId(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'შენახვა ვერ მოხერხდა');
     } finally {
@@ -95,80 +154,375 @@ export function GoalPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const target = parseInt(weeklyGoalInput, 10);
-    if (!Number.isFinite(target) || target < 1 || target > 10000) {
-      setError('მიზნის რაოდენობა უნდა იყოს 1-დან 10,000-მდე');
-      return;
-    }
-    await saveGoal(target, hasSavedGoal ? 'მიზანი განახლდა.' : 'მიზანი შეიქმნა და გააქტიურდა!');
-  };
-
-  const handleDisable = async () => {
-    await saveGoal(0, 'მიზანი გამორთულია და დამალულია ყველა გვერდიდან.');
-  };
-
-  const slug = creator?.slug || 'nika';
-  const overlayKey = creator?.overlayKey || '';
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-  const goalUrl = `${origin}/overlay/${slug}/goal?key=${overlayKey}`;
-
-  const copyGoalUrl = async () => {
+  const handleSetPrimary = async (id: string) => {
+    setBusyId(id);
     try {
-      await navigator.clipboard.writeText(goalUrl);
-    } catch {
-      // Ignore clipboard failures
+      const res = await api.updateGoal(id, { isPrimary: true, isActive: true });
+      setGoals(res.goals);
+      await refreshDashboard();
+      showToast('მთავარი მიზანი შეიცვალა.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ვერ განახლდა');
+    } finally {
+      setBusyId(null);
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
-  const previewTarget = Math.max(1, parseInt(weeklyGoalInput, 10) || 40);
-  const previewCurrent = hasSavedGoal
-    ? Math.min(previewTarget, creator?.weeklyCurrent ?? 0)
-    : Math.round(previewTarget * 0.45);
-  const previewPct = Math.min(100, Math.max(hasSavedGoal && previewCurrent === 0 ? 0 : 6, Math.round((previewCurrent / previewTarget) * 100)));
-  const unitLabel = goalUnit.trim() || 'ხინკალი';
-  const unitPrice = Math.max(1, creator?.khinkaliPrice || 1);
-  const dishIcon = unitLabel !== '₾' ? findSupraDish(unitLabel) : undefined;
+  const handleToggleActive = async (g: ApiGoal) => {
+    setBusyId(g.id);
+    try {
+      const res = await api.updateGoal(g.id, { isActive: !g.isActive });
+      setGoals(res.goals);
+      await refreshDashboard();
+      showToast(g.isActive ? 'მიზანი გადატანილია დასრულებულებში.' : 'მიზანი ისევ გააქტიურდა.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ვერ განახლდა');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReset = async (g: ApiGoal) => {
+    setBusyId(g.id);
+    try {
+      const res = await api.resetGoal(g.id);
+      setGoals(res.goals);
+      await refreshDashboard();
+      showToast('მიზნის ათვლა თავიდან დაიწყო.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'განულება ვერ მოხერხდა');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (g: ApiGoal) => {
+    if (!window.confirm(`წავშალოთ მიზანი „${g.title}“?`)) return;
+    setBusyId(g.id);
+    try {
+      const res = await api.deleteGoal(g.id);
+      setGoals(res.goals);
+      await refreshDashboard();
+      showToast('მიზანი წაიშალა.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'წაშლა ვერ მოხერხდა');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const copyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Ignore
+    }
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const sidebarItems = [
+    { label: 'მთავარი', to: '/dashboard' },
+    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
+    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
+    { label: 'მიზნები', to: '/dashboard/goal', active: true },
+    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
+    { label: 'გადახდები', to: '/dashboard/payments' },
+    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
+    { label: 'პარამეტრები', to: '/dashboard/settings' },
+  ];
+
+  const previewTarget = Math.max(1, parseInt(targetInput, 10) || 40);
+  const previewStarting = Math.max(0, parseInt(startingInput, 10) || 0);
+  const previewCurrent = previewStarting > 0 ? previewStarting : Math.round(previewTarget * 0.45);
 
   return (
     <SidebarShell items={sidebarItems}>
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[16px]">
         <div className="flex flex-col gap-[4px]">
           <h1 className="m-0 font-black text-[#2b1b14] text-[30px] md:text-[36px] leading-normal">
-            მიზანი
+            მიზნები
           </h1>
           <p className="m-0 font-normal text-[#7a675b] text-[15px]">
-            შექმენი კვირის მიზანი, აკონტროლე პროგრესი და მიიღე OBS Goal ბმული.
+            შექმენი რამდენიმე დამოუკიდებელი მიზანი დიზაინის თემით — თითოეულს ექნება საკუთარი OBS ბმული.
           </p>
         </div>
-        {hasSavedGoal && (
+        <div className="flex flex-wrap items-center gap-[10px]">
           <Link
-            to={`/${slug}`}
-            className="text-[14px] font-bold text-[#c8312b] no-underline hover:underline whitespace-nowrap"
+            to="/goals"
+            className="rounded-[999px] border border-[#e6d3b8] bg-white px-[16px] py-[10px] text-[14px] font-bold text-[#2b1b14] no-underline hover:border-[#c8312b] transition-colors"
           >
-            ჩემი გვერდის ნახვა ↗
+            მიზნების კედელი ↗
           </Link>
-        )}
+          {!formOpen && (
+            <Button type="button" onClick={openCreate}>
+              + ახალი მიზანი
+            </Button>
+          )}
+        </div>
       </div>
+
+      {/* Summary KPI strip */}
+      {goals.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-[14px]">
+          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+            <p className="m-0 text-[13px] font-bold text-[#7a675b]">აქტიური მიზნები</p>
+            <p className="m-0 text-[28px] font-black text-[#2b1b14] mt-[2px]">
+              {activeGoals.length}
+            </p>
+          </div>
+          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+            <p className="m-0 text-[13px] font-bold text-[#7a675b]">საუკეთესო პროგრესი</p>
+            <p className="m-0 text-[28px] font-black text-[#c8312b] mt-[2px]">{bestPct}%</p>
+          </div>
+          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+            <p className="m-0 text-[13px] font-bold text-[#7a675b]">დასრულებული</p>
+            <p className="m-0 text-[28px] font-black text-[#3f7d4e] mt-[2px]">
+              {completedGoals.length}
+            </p>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] rounded-[14px] px-[18px] py-[12px] text-[14px] font-bold">
           {toast}
         </div>
       )}
-
       {error && (
         <div className="bg-[#fdecea] border border-[#c8312b]/30 text-[#c8312b] rounded-[14px] px-[18px] py-[12px] text-[14px] font-bold">
           {error}
         </div>
       )}
 
-      {/* Empty state when no goal exists yet and user hasn't clicked Create */}
-      {!hasSavedGoal && !creating ? (
-        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[32px] md:p-[44px] flex flex-col items-center text-center gap-[16px] max-w-[680px]">
+      {/* Create / Edit Goal Builder */}
+      {formOpen && (
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-[24px] items-start">
+          <form
+            onSubmit={handleSave}
+            className="xl:col-span-3 bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] md:p-[28px] flex flex-col gap-[18px]"
+          >
+            <div className="flex items-center justify-between gap-[12px]">
+              <h2 className="m-0 font-black text-[#2b1b14] text-[20px]">
+                {editingGoalId ? 'მიზნის რედაქტირება' : 'ახალი მიზნის შექმნა'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormOpen(false);
+                  setEditingGoalId(null);
+                  setError(null);
+                }}
+                className="text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 cursor-pointer"
+              >
+                დახურვა ✕
+              </button>
+            </div>
+
+            {/* Title */}
+            <div className="flex flex-col gap-[8px]">
+              <label htmlFor="goal-title" className="font-bold text-[#2b1b14] text-[14px]">
+                მიზნის სათაური
+              </label>
+              <input
+                id="goal-title"
+                type="text"
+                maxLength={80}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="მაგ. ახალი მიკროფონისთვის"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              />
+              <div className="flex flex-wrap gap-[6px]">
+                {TITLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setTitle(preset)}
+                    className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] hover:border-[#c8312b]/60 px-[10px] py-[4px] text-[12px] font-bold text-[#7a675b] hover:text-[#2b1b14] cursor-pointer"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Amount & Starting Offset */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-[14px]">
+              <div className="flex flex-col gap-[8px]">
+                <label htmlFor="goal-target" className="font-bold text-[#2b1b14] text-[14px]">
+                  სამიზნე რაოდენობა ({unit.trim() || 'ხინკალი'})
+                </label>
+                <input
+                  id="goal-target"
+                  type="text"
+                  inputMode="numeric"
+                  value={targetInput}
+                  onChange={(e) =>
+                    setTargetInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
+                  }
+                  placeholder="40"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[18px] font-black text-[#c8312b] outline-none focus:border-[#c8312b]"
+                />
+                <div className="flex flex-wrap gap-[5px]">
+                  {AMOUNT_PRESETS.map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setTargetInput(num)}
+                      className={`rounded-[999px] px-[10px] py-[4px] text-[12px] font-bold cursor-pointer ${
+                        targetInput === num
+                          ? 'bg-[#c8312b] text-white'
+                          : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8]'
+                      }`}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[8px]">
+                <label htmlFor="goal-start" className="font-bold text-[#2b1b14] text-[14px]">
+                  საწყისი ნაშთი (არასავალდებულო)
+                </label>
+                <input
+                  id="goal-start"
+                  type="text"
+                  inputMode="numeric"
+                  value={startingInput}
+                  onChange={(e) =>
+                    setStartingInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
+                  }
+                  placeholder="0"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                />
+                <span className="text-[12px] text-[#7a675b]">
+                  თუ უკვე შეგროვებული გაქვს ნაწილი სხვაგან
+                </span>
+              </div>
+            </div>
+
+            {/* Unit */}
+            <div className="flex flex-col gap-[8px]">
+              <label htmlFor="goal-unit" className="font-bold text-[#2b1b14] text-[14px]">
+                ერთეული
+              </label>
+              <input
+                id="goal-unit"
+                type="text"
+                maxLength={30}
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                placeholder="ხინკალი"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              />
+              <div className="flex flex-wrap gap-[6px]">
+                {UNIT_PRESETS.map((u) => {
+                  const active = unit.trim() === u;
+                  return (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setUnit(u)}
+                      className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold cursor-pointer ${
+                        active
+                          ? 'bg-[#c8312b] text-white'
+                          : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Design Theme Picker */}
+            <div className="flex flex-col gap-[8px]">
+              <span className="font-bold text-[#2b1b14] text-[14px]">OBS დიზაინის თემა</span>
+              <div className="grid grid-cols-2 gap-[10px]">
+                {GOAL_THEME_OPTIONS.map((opt) => {
+                  const active = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setTheme(opt.id)}
+                      className={`flex flex-col items-start gap-[2px] rounded-[14px] p-[12px] text-left cursor-pointer transition-all ${
+                        active
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#c8312b]/50'
+                      }`}
+                    >
+                      <span className="font-bold text-[#2b1b14] text-[13px]">{opt.label}</span>
+                      <span className="text-[11px] text-[#7a675b]">{opt.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPrimary}
+                onChange={(e) => setIsPrimary(e.target.checked)}
+                className="accent-[#c8312b] size-[16px]"
+              />
+              მთავარ მიზნად დაყენება (ჩანს ავტორების ბარათსა და მთავარ OBS ბმულზე)
+            </label>
+
+            <div className="flex flex-wrap items-center gap-[12px] pt-[4px]">
+              <Button type="submit" disabled={saving}>
+                {saving ? 'ინახება...' : editingGoalId ? 'ცვლილებების შენახვა' : 'მიზნის შექმნა'}
+              </Button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormOpen(false);
+                  setEditingGoalId(null);
+                }}
+                className="rounded-[999px] px-[16px] py-[10px] text-[14px] font-bold text-[#7a675b] hover:text-[#2b1b14] cursor-pointer bg-transparent border-0"
+              >
+                გაუქმება
+              </button>
+            </div>
+          </form>
+
+          {/* Live OBS Theme Preview */}
+          <div className="xl:col-span-2 bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[14px]">
+            <span className="font-bold text-[#2b1b14] text-[16px]">
+              OBS ცოცხალი პრევიუ · {getGoalThemeLabel(theme)}
+            </span>
+            <div
+              className={`rounded-[18px] p-[16px] ${
+                theme === 'dark'
+                  ? 'bg-[repeating-conic-gradient(#26201e_0%_25%,#1e1917_0%_50%)] bg-[length:16px_16px]'
+                  : 'bg-[repeating-conic-gradient(#f3e7d5_0%_25%,#fbf3e7_0%_50%)] bg-[length:16px_16px]'
+              }`}
+            >
+              <GoalWidgetCard
+                title={title.trim() || 'ახალი მიკროფონისთვის'}
+                currentAmount={previewCurrent}
+                targetAmount={previewTarget}
+                unit={unit.trim() || 'ხინკალი'}
+                theme={theme}
+                showPercent
+                isOverlay
+              />
+            </div>
+            <p className="m-0 text-[12px] text-[#7a675b]">
+              🔒 უნიკალური <strong>OBS ბმული</strong> ამ მიზანს გაუჩნდება შენახვისთანავე.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs + Goals List */}
+      {!loading && goals.length === 0 && !formOpen ? (
+        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[36px] md:p-[48px] flex flex-col items-center text-center gap-[16px] max-w-[680px]">
           <div className="size-[64px] rounded-[20px] bg-[#fbe9cf] flex items-center justify-center text-[30px]">
             🎯
           </div>
@@ -177,242 +531,172 @@ export function GoalPage() {
               აქტიური მიზანი ჯერ არ გაქვს
             </h2>
             <p className="m-0 text-[#7a675b] text-[15px] max-w-[460px]">
-              შექმენი მიზანი (მაგ. 40 ხინკალი ახალი მიკროფონისთვის). შენს გვერდზე, ავტორების სიაში და OBS-ში პროგრეს-ბარი გამოჩნდება მხოლოდ შექმნის შემდეგ.
+              შექმენი შენი პირველი მიზანი Kisa.ge-ს სტილში — აირჩიე დიზაინის თემა და მიიღე
+              ცალკე OBS ბმული. მანამდე პროგრეს-ბარი არსად არ გამოჩნდება.
             </p>
           </div>
-          <Button type="button" onClick={() => setCreating(true)}>
-            + ახალი მიზნის შექმნა
+          <Button type="button" onClick={openCreate}>
+            + პირველი მიზნის შექმნა
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-5 gap-[24px] items-start">
-          {/* Left: Create / Edit Goal Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="xl:col-span-3 bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] md:p-[28px] flex flex-col gap-[20px]"
-          >
-            <div className="flex items-center justify-between gap-[12px]">
-              <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-                {hasSavedGoal ? 'მიზნის რედაქტირება' : 'ახალი მიზნის შექმნა'}
-              </h2>
-              {hasSavedGoal && (
-                <span className="inline-flex items-center rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[12px] py-[4px] text-[12px] font-bold">
-                  აქტიურია
-                </span>
-              )}
+        goals.length > 0 && (
+          <div className="flex flex-col gap-[16px]">
+            <div className="flex items-center gap-[8px]">
+              <button
+                type="button"
+                onClick={() => setTab('active')}
+                className={`rounded-[999px] px-[16px] py-[8px] text-[14px] font-bold cursor-pointer transition-colors ${
+                  tab === 'active'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-white border border-[#e6d3b8] text-[#2b1b14]'
+                }`}
+              >
+                აქტიური ({activeGoals.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('completed')}
+                className={`rounded-[999px] px-[16px] py-[8px] text-[14px] font-bold cursor-pointer transition-colors ${
+                  tab === 'completed'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-white border border-[#e6d3b8] text-[#2b1b14]'
+                }`}
+              >
+                დასრულებული ({completedGoals.length})
+              </button>
             </div>
 
-            {/* Title */}
-            <div className="flex flex-col gap-[8px]">
-              <label htmlFor="goal-title-input" className="font-bold text-[#2b1b14] text-[14px]">
-                მიზნის სათაური
-              </label>
-              <input
-                id="goal-title-input"
-                type="text"
-                maxLength={80}
-                value={goalTitle}
-                onChange={(e) => setGoalTitle(e.target.value)}
-                placeholder="მაგ. ახალი მიკროფონისთვის"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[13px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-              <div className="flex flex-wrap gap-[6px]">
-                {TITLE_PRESETS.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setGoalTitle(preset)}
-                    className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] hover:border-[#c8312b]/60 px-[10px] py-[4px] text-[12px] font-bold text-[#7a675b] hover:text-[#2b1b14] cursor-pointer transition-colors"
-                  >
-                    {preset}
-                  </button>
-                ))}
+            {visibleGoals.length === 0 ? (
+              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[28px] text-center text-[#7a675b] text-[14px]">
+                {tab === 'active'
+                  ? 'აქტიური მიზნები არ გაქვს — დააჭირე „+ ახალი მიზანი“.'
+                  : 'დასრულებული მიზნები ჯერ არ არის.'}
               </div>
-            </div>
-
-            {/* Amount */}
-            <div className="flex flex-col gap-[8px]">
-              <label htmlFor="goal-amount-input" className="font-bold text-[#2b1b14] text-[14px]">
-                რაოდენობა ({unitLabel})
-              </label>
-              <div className="flex items-center gap-[10px]">
-                <input
-                  id="goal-amount-input"
-                  type="text"
-                  inputMode="numeric"
-                  value={weeklyGoalInput}
-                  onChange={(e) =>
-                    setWeeklyGoalInput(e.target.value.replace(/[^\d]/g, '').slice(0, 5))
-                  }
-                  placeholder="40"
-                  className="w-[140px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[13px] text-[18px] font-black text-[#c8312b] outline-none focus:border-[#c8312b]"
-                />
-                <div className="flex flex-wrap gap-[6px]">
-                  {['20', '40', '100', '250'].map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => setWeeklyGoalInput(num)}
-                      className={`rounded-[999px] px-[12px] py-[6px] text-[12px] font-bold cursor-pointer transition-colors ${
-                        weeklyGoalInput === num
-                          ? 'bg-[#c8312b] text-white'
-                          : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
-                      }`}
-                    >
-                      {num}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Unit */}
-            <div className="flex flex-col gap-[8px]">
-              <label htmlFor="goal-unit-input" className="font-bold text-[#2b1b14] text-[14px]">
-                ერთეული
-              </label>
-              <input
-                id="goal-unit-input"
-                type="text"
-                maxLength={30}
-                value={goalUnit}
-                onChange={(e) => setGoalUnit(e.target.value)}
-                placeholder="ხინკალი"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[13px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-              <div className="flex flex-wrap gap-[6px]">
-                {UNIT_PRESETS.map((unit) => {
-                  const active = goalUnit.trim() === unit;
+            ) : (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-[18px]">
+                {visibleGoals.map((g) => {
+                  const obsUrl = getGoalObsUrl(g.id);
+                  const isBusy = busyId === g.id;
                   return (
-                    <button
-                      key={unit}
-                      type="button"
-                      onClick={() => setGoalUnit(unit)}
-                      className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-[#c8312b] text-white'
-                          : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
-                      }`}
+                    <div
+                      key={g.id}
+                      className="bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] flex flex-col gap-[14px]"
                     >
-                      {unit}
-                    </button>
+                      <div className="flex flex-wrap items-center justify-between gap-[8px]">
+                        <div className="flex flex-wrap items-center gap-[6px]">
+                          {g.isPrimary && g.isActive && (
+                            <span className="rounded-[999px] bg-[#fff3d6] border border-[#d49617]/50 text-[#9c6908] px-[10px] py-[3px] text-[11px] font-black">
+                              ⭐ მთავარი
+                            </span>
+                          )}
+                          <span className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] text-[#7a675b] px-[10px] py-[3px] text-[11px] font-bold">
+                            {getGoalThemeLabel(g.theme)}
+                          </span>
+                          {!g.isActive && (
+                            <span className="rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[10px] py-[3px] text-[11px] font-bold">
+                              დასრულებული
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[12px] font-bold text-[#7a675b]">
+                          {g.progressPct}%
+                        </span>
+                      </div>
+
+                      <GoalWidgetCard
+                        title={g.title}
+                        currentAmount={g.currentAmount}
+                        targetAmount={g.targetAmount}
+                        unit={g.unit}
+                        theme={g.theme}
+                        compact
+                        showPercent
+                      />
+
+                      {g.isActive && (
+                        <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] p-[12px] flex flex-col gap-[8px]">
+                          <div className="flex items-center justify-between gap-[8px]">
+                            <span className="text-[12px] font-bold text-[#2b1b14]">
+                              OBS Goal ბმული (600 × 120)
+                            </span>
+                            <a
+                              href={obsUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[12px] font-bold text-[#c8312b] no-underline hover:underline"
+                            >
+                              გახსნა ↗
+                            </a>
+                          </div>
+                          <div className="flex items-center gap-[8px]">
+                            <input
+                              readOnly
+                              value={obsUrl}
+                              className="flex-1 bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[12px] text-[#7a675b] outline-none min-w-0"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => copyText(g.id, obsUrl)}
+                              className="rounded-[999px] bg-[#fbe9cf] px-[12px] py-[7px] text-[12px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer shrink-0"
+                            >
+                              {copiedId === g.id ? 'დაკოპირდა ✓' : 'კოპირება'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-[8px] pt-[2px]">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => openEdit(g)}
+                          className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] hover:border-[#c8312b] px-[12px] py-[6px] text-[12px] font-bold text-[#2b1b14] cursor-pointer"
+                        >
+                          რედაქტირება
+                        </button>
+                        {g.isActive && !g.isPrimary && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleSetPrimary(g.id)}
+                            className="rounded-[999px] bg-[#fff3d6] border border-[#d49617]/50 px-[12px] py-[6px] text-[12px] font-bold text-[#9c6908] cursor-pointer"
+                          >
+                            ⭐ მთავარზე დაყენება
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleReset(g)}
+                          className="rounded-[999px] bg-white border border-[#e6d3b8] px-[12px] py-[6px] text-[12px] font-bold text-[#7a675b] hover:text-[#2b1b14] cursor-pointer"
+                        >
+                          განულება
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleToggleActive(g)}
+                          className="rounded-[999px] bg-white border border-[#e6d3b8] px-[12px] py-[6px] text-[12px] font-bold text-[#3f7d4e] cursor-pointer"
+                        >
+                          {g.isActive ? 'დასრულება' : 'აღდგენა'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDelete(g)}
+                          className="rounded-[999px] bg-[#fdecea] px-[12px] py-[6px] text-[12px] font-bold text-[#c8312b] cursor-pointer ml-auto"
+                        >
+                          წაშლა
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-[12px] pt-[6px]">
-              <Button type="submit" disabled={saving}>
-                {saving
-                  ? 'ინახება...'
-                  : hasSavedGoal
-                    ? 'ცვლილებების შენახვა'
-                    : 'მიზნის შექმნა და ჩართვა'}
-              </Button>
-              {hasSavedGoal ? (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={handleDisable}
-                  className="rounded-[999px] bg-[#fdecea] px-[18px] py-[12px] text-[14px] font-bold text-[#c8312b] cursor-pointer hover:bg-[#fbd9d4] transition-colors disabled:opacity-50"
-                >
-                  მიზნის გამორთვა
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setCreating(false)}
-                  className="rounded-[999px] px-[16px] py-[12px] text-[14px] font-bold text-[#7a675b] cursor-pointer hover:text-[#2b1b14]"
-                >
-                  გაუქმება
-                </button>
-              )}
-            </div>
-          </form>
-
-          {/* Right: Live Preview + OBS Link */}
-          <div className="xl:col-span-2 flex flex-col gap-[20px]">
-            {/* Live Preview */}
-            <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[14px]">
-              <div className="flex items-center justify-between gap-[8px]">
-                <span className="font-bold text-[#2b1b14] text-[16px]">
-                  {hasSavedGoal ? 'მიმდინარე პროგრესი' : 'ცოცხალი პრევიუ'}
-                </span>
-                <span className="text-[12px] font-bold text-[#7a675b]">{previewPct}%</span>
-              </div>
-
-              <div className="bg-[#fffdf9] border-2 border-[#e6d3b8] rounded-[18px] px-[18px] py-[16px] flex flex-col gap-[10px]">
-                <div className="flex items-center justify-between gap-[10px]">
-                  <div className="flex items-center gap-[8px] min-w-0">
-                    {dishIcon ? (
-                      <SupraIllustration id={dishIcon.id} size={26} />
-                    ) : (
-                      <img src="/assets/khinkali-logo-32.svg" alt="" className="size-[24px] shrink-0" />
-                    )}
-                    <span className="font-black text-[#2b1b14] text-[15px] truncate">
-                      {goalTitle.trim() || 'ამ კვირის მიზანი'}
-                    </span>
-                  </div>
-                  <span className="font-black text-[#c8312b] text-[15px] whitespace-nowrap">
-                    {unitLabel === '₾'
-                      ? `${previewCurrent * unitPrice} / ${previewTarget * unitPrice} ₾`
-                      : `${previewCurrent} / ${previewTarget} ${unitLabel}`}
-                  </span>
-                </div>
-                <div className="bg-[#fbe9cf] h-[14px] rounded-[999px] w-full overflow-hidden">
-                  <div
-                    className="bg-[#c8312b] h-[14px] rounded-[999px] transition-all duration-500"
-                    style={{ width: `${previewPct}%` }}
-                  />
-                </div>
-              </div>
-              {!hasSavedGoal && (
-                <p className="m-0 text-[12px] text-[#7a675b]">
-                  საჩვენებელი პროგრესი — რეალური ათვლა დაიწყება მიზნის შექმნის შემდეგ.
-                </p>
-              )}
-            </div>
-
-            {/* OBS Link (ONLY unlocked after goal is created & saved) */}
-            {hasSavedGoal ? (
-              <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[12px]">
-                <div className="flex items-center justify-between gap-[8px]">
-                  <span className="font-bold text-[#2b1b14] text-[16px]">
-                    OBS Live Goal ბმული
-                  </span>
-                  <a
-                    href={goalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-                  >
-                    გახსნა ↗
-                  </a>
-                </div>
-                <input
-                  readOnly
-                  value={goalUrl}
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[12px] py-[10px] text-[13px] text-[#7a675b] w-full outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={copyGoalUrl}
-                  className="self-start rounded-[999px] bg-[#fbe9cf] px-[16px] py-[8px] text-[13px] font-bold text-[#c8312b] cursor-pointer hover:bg-[#f6ddb7] transition-colors"
-                >
-                  {copied ? 'დაკოპირდა ✓' : 'ბმულის კოპირება'}
-                </button>
-                <p className="m-0 text-[12px] text-[#7a675b]">
-                  OBS Studio → Sources → <strong>Browser</strong> · რეკომენდებული ზომა:{' '}
-                  <strong>600 × 120</strong>.
-                </p>
-              </div>
-            ) : (
-              <div className="bg-[#fffdf9] border border-dashed border-[#d9c3a5] rounded-[24px] p-[20px] text-[13px] text-[#7a675b]">
-                🔒 <strong>OBS Goal ბმული</strong> გაიხსნება მას შემდეგ, რაც მიზანს შექმნი და შეინახავ.
-              </div>
             )}
           </div>
-        </div>
+        )
       )}
     </SidebarShell>
   );

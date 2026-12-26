@@ -1,30 +1,34 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { SupraIllustration } from '../components/SupraIllustration';
-import { findSupraDish } from '../data/supraCatalog';
+import { GoalWidgetCard } from '../components/GoalWidgetCard';
+import type { GoalTheme } from '../lib/api';
 
-interface GoalState {
-  goalTitle: string;
-  goalUnit: string;
-  weeklyCurrent: number;
-  weeklyGoal: number;
-  khinkaliPrice: number;
-  creatorName: string;
+interface GoalOverlayState {
+  title: string;
+  unit: string;
+  theme: GoalTheme;
+  currentAmount: number;
+  targetAmount: number;
+  isActive: boolean;
+}
+
+interface StreamGoalItem {
+  id: string;
+  title: string;
+  targetAmount: number;
+  currentAmount: number;
+  unit: string;
+  theme: GoalTheme;
+  isPrimary: boolean;
+  isActive: boolean;
 }
 
 export function OverlayGoalPage() {
-  const { slug = 'nika' } = useParams<{ slug: string }>();
+  const { slug = 'nika', goalId } = useParams<{ slug: string; goalId?: string }>();
   const [searchParams] = useSearchParams();
   const key = searchParams.get('key') || '';
 
-  const [state, setState] = useState<GoalState>({
-    goalTitle: 'ამ კვირის მიზანი',
-    goalUnit: 'ხინკალი',
-    weeklyCurrent: 0,
-    weeklyGoal: 0,
-    khinkaliPrice: 1,
-    creatorName: '',
-  });
+  const [goal, setGoal] = useState<GoalOverlayState | null>(null);
 
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
@@ -35,33 +39,97 @@ export function OverlayGoalPage() {
   }, []);
 
   useEffect(() => {
-    fetch(`/api/overlay/${encodeURIComponent(slug)}/state?key=${encodeURIComponent(key)}`)
+    const applyGoalList = (list?: StreamGoalItem[]) => {
+      if (!Array.isArray(list)) return;
+      const match = goalId
+        ? list.find((g) => g.id === goalId && g.isActive)
+        : list.find((g) => g.isPrimary && g.isActive) ?? list.find((g) => g.isActive);
+      if (match) {
+        setGoal({
+          title: match.title,
+          unit: match.unit,
+          theme: match.theme,
+          currentAmount: match.currentAmount,
+          targetAmount: match.targetAmount,
+          isActive: match.isActive,
+        });
+      } else {
+        setGoal(null);
+      }
+    };
+
+    const stateUrl = goalId
+      ? `/api/overlay/${encodeURIComponent(slug)}/goal/${encodeURIComponent(goalId)}/state?key=${encodeURIComponent(key)}`
+      : `/api/overlay/${encodeURIComponent(slug)}/state?key=${encodeURIComponent(key)}`;
+
+    fetch(stateUrl)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) setState((prev) => ({ ...prev, ...data }));
+        if (!data) return;
+        if (goalId) {
+          if (data.goal && data.goal.isActive) {
+            setGoal({
+              title: data.goal.title,
+              unit: data.goal.unit,
+              theme: data.goal.theme || 'classic',
+              currentAmount: data.goal.currentAmount,
+              targetAmount: data.goal.targetAmount,
+              isActive: true,
+            });
+          } else {
+            setGoal(null);
+          }
+        } else if (Array.isArray(data.goals) && data.goals.length > 0) {
+          applyGoalList(data.goals);
+        } else if (data.weeklyGoal > 0) {
+          setGoal({
+            title: data.goalTitle || 'ამ კვირის მიზანი',
+            unit: data.goalUnit || 'ხინკალი',
+            theme: data.goalTheme || 'classic',
+            currentAmount: data.weeklyCurrent || 0,
+            targetAmount: data.weeklyGoal,
+            isActive: true,
+          });
+        } else {
+          setGoal(null);
+        }
       })
       .catch(() => {});
 
     const es = new EventSource(
       `/api/overlay/${encodeURIComponent(slug)}/stream?key=${encodeURIComponent(key)}`
     );
+
     es.addEventListener('donation', (e) => {
       try {
         const evt = JSON.parse((e as MessageEvent).data) as {
+          goals?: StreamGoalItem[];
           weeklyCurrent: number;
           weeklyGoal: number;
-          khinkaliPrice?: number;
           goalTitle: string;
           goalUnit?: string;
         };
-        setState((prev) => ({
-          ...prev,
-          weeklyCurrent: evt.weeklyCurrent,
-          weeklyGoal: evt.weeklyGoal,
-          khinkaliPrice: evt.khinkaliPrice ?? prev.khinkaliPrice,
-          goalTitle: evt.goalTitle || prev.goalTitle,
-          goalUnit: evt.goalUnit || prev.goalUnit,
-        }));
+        if (Array.isArray(evt.goals)) {
+          applyGoalList(evt.goals);
+        } else if (!goalId && evt.weeklyGoal > 0) {
+          setGoal((prev) => ({
+            title: evt.goalTitle || prev?.title || 'ამ კვირის მიზანი',
+            unit: evt.goalUnit || prev?.unit || 'ხინკალი',
+            theme: prev?.theme || 'classic',
+            currentAmount: evt.weeklyCurrent,
+            targetAmount: evt.weeklyGoal,
+            isActive: true,
+          }));
+        }
+      } catch {
+        // Ignore
+      }
+    });
+
+    es.addEventListener('goals_updated', (e) => {
+      try {
+        const evt = JSON.parse((e as MessageEvent).data) as { goals?: StreamGoalItem[] };
+        applyGoalList(evt.goals);
       } catch {
         // Ignore
       }
@@ -70,47 +138,23 @@ export function OverlayGoalPage() {
     return () => {
       es.close();
     };
-  }, [slug, key]);
+  }, [slug, goalId, key]);
 
-  if (state.weeklyGoal <= 0) {
+  if (!goal || !goal.isActive || goal.targetAmount <= 0) {
     return null;
   }
 
-  const pct =
-    state.weeklyCurrent > 0
-      ? Math.min(100, Math.max(4, Math.round((state.weeklyCurrent / state.weeklyGoal) * 100)))
-      : 0;
-  const unit = state.goalUnit?.trim() || 'ხინკალი';
-  const unitPrice = Math.max(1, state.khinkaliPrice || 1);
-  const dishIcon = unit !== '₾' ? findSupraDish(unit) : undefined;
-
   return (
     <div className="min-h-screen w-full bg-transparent flex items-center justify-center p-[16px]">
-      <div className="w-full max-w-[560px] bg-white/95 border-2 border-[#e6d3b8] rounded-[22px] px-[22px] py-[16px] shadow-[0_12px_32px_rgba(43,27,20,0.22)] flex flex-col gap-[10px]">
-        <div className="flex items-center justify-between gap-[12px]">
-          <div className="flex items-center gap-[8px] min-w-0">
-            {dishIcon ? (
-              <SupraIllustration id={dishIcon.id} size={28} />
-            ) : (
-              <img src="/assets/khinkali-logo-32.svg" alt="" className="size-[26px] shrink-0" />
-            )}
-            <span className="font-black text-[#2b1b14] text-[17px] truncate">
-              {state.goalTitle}
-            </span>
-          </div>
-          <span className="font-black text-[#c8312b] text-[17px] whitespace-nowrap">
-            {unit === '₾'
-              ? `${state.weeklyCurrent * unitPrice} / ${state.weeklyGoal * unitPrice} ₾`
-              : `${state.weeklyCurrent} / ${state.weeklyGoal} ${unit}`}
-          </span>
-        </div>
-
-        <div className="bg-[#fbe9cf] h-[16px] rounded-[999px] w-full overflow-hidden">
-          <div
-            className="bg-[#c8312b] h-[16px] rounded-[999px] transition-all duration-500"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+      <div className="w-full max-w-[560px]">
+        <GoalWidgetCard
+          title={goal.title}
+          currentAmount={goal.currentAmount}
+          targetAmount={goal.targetAmount}
+          unit={goal.unit}
+          theme={goal.theme}
+          isOverlay
+        />
       </div>
     </div>
   );

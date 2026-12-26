@@ -68,10 +68,6 @@ export function LandingPage() {
   const { featuredCreator: profile, user, logout } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
-  const hasGoal = profile.weeklyGoal > 0;
-  const progressPct = hasGoal
-    ? Math.round((profile.weeklyCurrent / profile.weeklyGoal) * 100)
-    : 0;
   const filteredSupra =
     supraCategory === 'all'
       ? SUPRA_DISHES
@@ -107,6 +103,12 @@ export function LandingPage() {
             className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
           >
             ავტორები
+          </Link>
+          <Link
+            to="/goals"
+            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
+          >
+            მიზნების კედელი
           </Link>
           {user ? (
             <>
@@ -203,23 +205,37 @@ export function LandingPage() {
             </div>
           </div>
 
-          {hasGoal && (
-            <>
-              <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
-                ამ კვირის მიზანი:{' '}
-                {profile.goalUnit === '₾'
-                  ? `${profile.weeklyCurrent * profile.khinkaliPrice} / ${profile.weeklyGoal * profile.khinkaliPrice} ₾`
-                  : `${profile.weeklyCurrent} / ${profile.weeklyGoal} ${profile.goalUnit || 'ხინკალი'}`}
-              </p>
+          {(() => {
+            const pg = profile.primaryGoal;
+            const cur = pg
+              ? pg.currentAmount
+              : profile.goalUnit === '₾'
+                ? profile.weeklyCurrent * profile.khinkaliPrice
+                : profile.weeklyCurrent;
+            const tgt = pg
+              ? pg.targetAmount
+              : profile.goalUnit === '₾'
+                ? profile.weeklyGoal * profile.khinkaliPrice
+                : profile.weeklyGoal;
+            const unit = pg ? pg.unit : profile.goalUnit || 'ხინკალი';
+            const label = pg ? pg.title : 'ამ კვირის მიზანი';
+            if (tgt <= 0) return null;
+            const pct = Math.min(100, Math.max(cur > 0 ? 8 : 0, Math.round((cur / tgt) * 100)));
+            return (
+              <>
+                <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
+                  {label}: {cur} / {tgt} {unit}
+                </p>
 
-              <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
-                <div
-                  className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
-                  style={{ width: `${Math.min(100, Math.max(8, progressPct))}%` }}
-                />
-              </div>
-            </>
-          )}
+                <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
+                  <div
+                    className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </>
+            );
+          })()}
         </Link>
       </section>
 

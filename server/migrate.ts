@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSql, getDbMode, query } from './db';
 import { hashPassword } from './auth';
+import { backfillLegacyGoalsIfMissing } from './goals';
 
 const NIKA_USER_ID = '11111111-1111-4111-8111-111111111111';
 const NIKA_CREATOR_ID = '22222222-2222-4222-8222-222222222222';
@@ -163,6 +164,7 @@ export async function runMigrationsAndSeed(): Promise<void> {
     'nika',
   ]);
   if (existingNika.rows.length > 0) {
+    await backfillLegacyGoalsIfMissing();
     return;
   }
 
@@ -294,5 +296,6 @@ export async function runMigrationsAndSeed(): Promise<void> {
     );
   }
 
+  await backfillLegacyGoalsIfMissing();
   console.log(`[db] Migrated & seeded PostgreSQL (${getDbMode()})`);
 }

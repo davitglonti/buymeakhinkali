@@ -8,6 +8,7 @@ import { SupportersPage } from './pages/SupportersPage';
 import { GreetingsPage } from './pages/GreetingsPage';
 import { GreetingGiftPage } from './pages/GreetingGiftPage';
 import { GoalPage } from './pages/GoalPage';
+import { GoalWallPage } from './pages/GoalWallPage';
 import { WidgetsPage } from './pages/WidgetsPage';
 import { ProfileEditPage } from './pages/ProfileEditPage';
 import { PaymentsPage } from './pages/PaymentsPage';
@@ -29,6 +30,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/authors" element={<AuthorsPage />} />
+          <Route path="/goals" element={<GoalWallPage />} />
           <Route path="/creator" element={<CreatorPage />} />
           <Route path="/dashboard" element={<CreatorDashboardPage />} />
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
@@ -48,6 +50,7 @@ export default function App() {
           <Route path="/payment-failed" element={<PaymentFailedPage />} />
           <Route path="/overlay/:slug" element={<OverlayAlertPage />} />
           <Route path="/overlay/:slug/goal" element={<OverlayGoalPage />} />
+          <Route path="/overlay/:slug/goal/:goalId" element={<OverlayGoalPage />} />
           <Route path="/overlay/:slug/media" element={<OverlayMediaPage />} />
           <Route path="/g/:code" element={<GreetingGiftPage />} />
           <Route path="/:slug" element={<CreatorPage />} />

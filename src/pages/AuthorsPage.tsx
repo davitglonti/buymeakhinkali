@@ -65,6 +65,12 @@ export function AuthorsPage() {
           >
             ავტორები
           </Link>
+          <Link
+            to="/goals"
+            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+          >
+            მიზნების კედელი
+          </Link>
           {user ? (
             <>
               <button
@@ -169,10 +175,23 @@ export function AuthorsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
             {activeList.map((c, idx) => {
-              const hasGoal = c.weeklyGoal > 0;
+              const pg = c.primaryGoal;
+              const goalCurrent = pg
+                ? pg.currentAmount
+                : c.goalUnit === '₾'
+                  ? c.weeklyCurrent * c.khinkaliPrice
+                  : c.weeklyCurrent;
+              const goalTarget = pg
+                ? pg.targetAmount
+                : c.goalUnit === '₾'
+                  ? c.weeklyGoal * c.khinkaliPrice
+                  : c.weeklyGoal;
+              const goalUnit = pg ? pg.unit : c.goalUnit || 'ხინკალი';
+              const goalLabel = pg ? pg.title : c.goalTitle || 'კვირის მიზანი';
+              const hasGoal = goalTarget > 0;
               const progressPct =
-                hasGoal && c.weeklyCurrent > 0
-                  ? Math.min(100, Math.max(4, Math.round((c.weeklyCurrent / c.weeklyGoal) * 100)))
+                hasGoal && goalCurrent > 0
+                  ? Math.min(100, Math.max(4, Math.round((goalCurrent / goalTarget) * 100)))
                   : 0;
 
               return (
@@ -237,12 +256,10 @@ export function AuthorsPage() {
                   {/* Weekly goal progress */}
                   {hasGoal && (
                     <div className="flex flex-col gap-[8px] pt-[2px]">
-                      <div className="flex items-center justify-between text-[13px] font-bold">
-                        <span className="text-[#7a675b]">კვირის მიზანი</span>
-                        <span className="text-[#2b1b14]">
-                          {c.goalUnit === '₾'
-                            ? `${c.weeklyCurrent * c.khinkaliPrice} / ${c.weeklyGoal * c.khinkaliPrice} ₾`
-                            : `${c.weeklyCurrent} / ${c.weeklyGoal} ${c.goalUnit || 'ხინკალი'}`}
+                      <div className="flex items-center justify-between gap-[8px] text-[13px] font-bold">
+                        <span className="text-[#7a675b] truncate">{goalLabel}</span>
+                        <span className="text-[#2b1b14] whitespace-nowrap">
+                          {goalCurrent} / {goalTarget} {goalUnit}
                         </span>
                       </div>
                       <div className="bg-[#fbe9cf] h-[8px] rounded-[999px] w-full overflow-hidden">

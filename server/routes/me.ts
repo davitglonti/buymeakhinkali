@@ -15,6 +15,8 @@ import {
 import {
   bankDetailsSchema,
   extrasUpdateSchema,
+  goalCreateSchema,
+  goalUpdateSchema,
   mediaSettingsSchema,
   membershipSettingsSchema,
   normalizeSlug,
@@ -24,6 +26,12 @@ import {
   RESERVED_SLUGS,
   settingsUpdateSchema,
 } from '../validation';
+import {
+  emitGoalsUpdated,
+  listCreatorGoals,
+  syncLegacyGoalFields,
+  type GoalRow,
+} from '../goals';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -386,6 +394,8 @@ meRoutes.post('/overlay/test', async (c) => {
   }
 
   const stats = await computeCreatorStats(creator);
+  const activeGoals = await listCreatorGoals(creator.id, { includeInactive: false });
+  const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
   emitDonationAlert(creator.slug, {
     type: 'donation',
     id: `test-${Date.now()}`,
@@ -393,11 +403,12 @@ meRoutes.post('/overlay/test', async (c) => {
     khinkaliCount: 5,
     amountGel: 5 * creator.khinkali_price,
     message: 'მაგარი სტრიმია! ხინკალი ჩემგან!',
-    weeklyCurrent: stats.weeklyCurrent,
-    weeklyGoal: creator.weekly_goal,
+    weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
+    weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,
-    goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
-    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
+    goalTitle: primaryGoal ? primaryGoal.title : creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: primaryGoal ? primaryGoal.unit : creator.goal_unit?.trim() || 'ხინკალი',
+    goals: activeGoals,
     ttsEnabled: creator.tts_enabled !== false,
     isTest: true,
     timestamp: new Date().toISOString(),
@@ -776,4 +787,188 @@ meRoutes.post('/memberships/:id/cancel', async (c) => {
     return c.json({ error: 'წევრობა ვერ მოიძებნა' }, 404);
   }
   return c.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Multi-Goal Management (Kisa.ge style)
+// ---------------------------------------------------------------------------
+
+meRoutes.get('/goals', async (c) => {
+  const user = c.get('user');
+  const creator = await getCreatorForUser(user.id);
+  if (!creator) {
+    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+  const goals = await listCreatorGoals(creator.id, { includeInactive: true });
+  return c.json({ goals });
+});
+
+meRoutes.post('/goals', async (c) => {
+  const user = c.get('user');
+  const creator = await getCreatorForUser(user.id);
+  if (!creator) {
+    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+
+  const body = await c.req.json().catch(() => null);
+  const parsed = goalCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'არასწორი მონაცემები' }, 400);
+  }
+
+  const existing = await listCreatorGoals(creator.id, { includeInactive: true });
+  if (existing.length >= 20) {
+    return c.json({ error: 'მაქსიმუმ 20 მიზნის შენახვა შეიძლება' }, 400);
+  }
+  const hasActivePrimary = existing.some((g) => g.isActive && g.isPrimary);
+  const isPrimary = parsed.data.isPrimary === true || !hasActivePrimary;
+  const id = crypto.randomUUID();
+
+  await withTransaction(async (tx) => {
+    if (isPrimary) {
+      await tx.query('UPDATE goals SET is_primary = FALSE WHERE creator_id = $1', [creator.id]);
+    }
+    await tx.query(
+      `INSERT INTO goals (
+         id, creator_id, title, target_amount, unit, theme, starting_amount, is_primary, is_active, started_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, NOW())`,
+      [
+        id,
+        creator.id,
+        parsed.data.title,
+        parsed.data.targetAmount,
+        parsed.data.unit,
+        parsed.data.theme,
+        parsed.data.startingAmount,
+        isPrimary,
+      ]
+    );
+    await syncLegacyGoalFields(creator.id, tx);
+  });
+
+  await emitGoalsUpdated(creator);
+  const goals = await listCreatorGoals(creator.id, { includeInactive: true });
+  const goal = goals.find((g) => g.id === id) ?? null;
+  return c.json({ goal, goals }, 201);
+});
+
+meRoutes.patch('/goals/:id', async (c) => {
+  const user = c.get('user');
+  const creator = await getCreatorForUser(user.id);
+  if (!creator) {
+    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => null);
+  const parsed = goalUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'არასწორი მონაცემები' }, 400);
+  }
+
+  const check = await query<GoalRow>('SELECT * FROM goals WHERE id = $1 AND creator_id = $2', [
+    id,
+    creator.id,
+  ]);
+  const existing = check.rows[0];
+  if (!existing) {
+    return c.json({ error: 'მიზანი ვერ მოიძებნა' }, 404);
+  }
+
+  const nextActive = parsed.data.isActive ?? existing.is_active;
+  const nextPrimary =
+    nextActive === false ? false : (parsed.data.isPrimary ?? existing.is_primary);
+  const nextCompletedAt =
+    nextActive === false
+      ? existing.completed_at || new Date().toISOString()
+      : null;
+
+  await withTransaction(async (tx) => {
+    if (nextPrimary) {
+      await tx.query('UPDATE goals SET is_primary = FALSE WHERE creator_id = $1', [creator.id]);
+    }
+    await tx.query(
+      `UPDATE goals
+       SET title = $1,
+           target_amount = $2,
+           unit = $3,
+           theme = $4,
+           starting_amount = $5,
+           is_primary = $6,
+           is_active = $7,
+           completed_at = $8,
+           updated_at = NOW()
+       WHERE id = $9 AND creator_id = $10`,
+      [
+        parsed.data.title ?? existing.title,
+        parsed.data.targetAmount ?? existing.target_amount,
+        parsed.data.unit ?? existing.unit,
+        parsed.data.theme ?? existing.theme,
+        parsed.data.startingAmount ?? existing.starting_amount,
+        nextPrimary,
+        nextActive,
+        nextCompletedAt,
+        id,
+        creator.id,
+      ]
+    );
+    await syncLegacyGoalFields(creator.id, tx);
+  });
+
+  await emitGoalsUpdated(creator);
+  const goals = await listCreatorGoals(creator.id, { includeInactive: true });
+  const goal = goals.find((g) => g.id === id) ?? null;
+  return c.json({ goal, goals });
+});
+
+meRoutes.post('/goals/:id/reset', async (c) => {
+  const user = c.get('user');
+  const creator = await getCreatorForUser(user.id);
+  if (!creator) {
+    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+  const id = c.req.param('id');
+  const res = await query(
+    `UPDATE goals
+     SET starting_amount = 0,
+         started_at = NOW(),
+         is_active = TRUE,
+         completed_at = NULL,
+         updated_at = NOW()
+     WHERE id = $1 AND creator_id = $2
+     RETURNING id`,
+    [id, creator.id]
+  );
+  if (res.rows.length === 0) {
+    return c.json({ error: 'მიზანი ვერ მოიძებნა' }, 404);
+  }
+  await syncLegacyGoalFields(creator.id);
+  await emitGoalsUpdated(creator);
+  const goals = await listCreatorGoals(creator.id, { includeInactive: true });
+  return c.json({ goals });
+});
+
+meRoutes.delete('/goals/:id', async (c) => {
+  const user = c.get('user');
+  const creator = await getCreatorForUser(user.id);
+  if (!creator) {
+    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+  const id = c.req.param('id');
+  let deleted = false;
+  await withTransaction(async (tx) => {
+    const res = await tx.query('DELETE FROM goals WHERE id = $1 AND creator_id = $2 RETURNING id', [
+      id,
+      creator.id,
+    ]);
+    deleted = res.rows.length > 0;
+    if (deleted) {
+      await syncLegacyGoalFields(creator.id, tx);
+    }
+  });
+  if (!deleted) {
+    return c.json({ error: 'მიზანი ვერ მოიძებნა' }, 404);
+  }
+  await emitGoalsUpdated(creator);
+  const goals = await listCreatorGoals(creator.id, { includeInactive: true });
+  return c.json({ goals });
 });

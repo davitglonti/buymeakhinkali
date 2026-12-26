@@ -9,6 +9,7 @@ import {
   webhookSchema,
 } from '../validation';
 import { computeCreatorStats, parseMembershipTiers, type CreatorRow } from '../ledger';
+import { listCreatorGoals } from '../goals';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -190,6 +191,9 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         (row.tier_label || '').toLowerCase().includes('tamada') ||
         row.amount_gel >= 250;
 
+      const activeGoals = await listCreatorGoals(creator.id, { includeInactive: false });
+      const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
+
       // 1. Live SSE Alert to OBS Overlay & Goal Bar
       emitDonationAlert(creator.slug, {
         type: 'donation',
@@ -199,11 +203,12 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         amountGel: row.amount_gel,
         message: row.message,
         tierLabel: row.tier_label || undefined,
-        weeklyCurrent: stats.weeklyCurrent,
-        weeklyGoal: creator.weekly_goal,
+        weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
+        weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
         khinkaliPrice: creator.khinkali_price,
-        goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
-        goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
+        goalTitle: primaryGoal ? primaryGoal.title : creator.goal_title || 'ამ კვირის მიზანი',
+        goalUnit: primaryGoal ? primaryGoal.unit : creator.goal_unit?.trim() || 'ხინკალი',
+        goals: activeGoals,
         ttsEnabled: isVip ? true : creator.tts_enabled !== false,
         isVip,
         timestamp: new Date().toISOString(),
@@ -391,6 +396,8 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   );
 
   const stats = await computeCreatorStats(creator);
+  const activeGoals = await listCreatorGoals(creator.id, { includeInactive: false });
+  const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
   emitDonationAlert(creator.slug, {
     type: 'donation',
     id: supportId,
@@ -399,11 +406,12 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     amountGel: tier.monthlyGel,
     message,
     tierLabel,
-    weeklyCurrent: stats.weeklyCurrent,
-    weeklyGoal: creator.weekly_goal,
+    weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
+    weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,
-    goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
-    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
+    goalTitle: primaryGoal ? primaryGoal.title : creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: primaryGoal ? primaryGoal.unit : creator.goal_unit?.trim() || 'ხინკალი',
+    goals: activeGoals,
     ttsEnabled: creator.tts_enabled !== false,
     timestamp: new Date().toISOString(),
   });

@@ -38,6 +38,35 @@ export interface ApiCustomTier {
   khinkaliCount: number;
 }
 
+export type GoalTheme = 'classic' | 'dark' | 'gold' | 'minimal';
+
+export interface ApiGoal {
+  id: string;
+  creatorId: string;
+  title: string;
+  targetAmount: number;
+  currentAmount: number;
+  unit: string;
+  theme: GoalTheme;
+  startingAmount: number;
+  isPrimary: boolean;
+  isActive: boolean;
+  progressPct: number;
+  startedAt: string;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface ApiGoalWallItem extends ApiGoal {
+  creatorSlug: string;
+  creatorName: string;
+  creatorInitial: string;
+  creatorAvatarUrl: string | null;
+  creatorVerified: boolean;
+  creatorTagline: string;
+  khinkaliPrice: number;
+}
+
 export interface ApiCreator {
   id: string;
   slug: string;
@@ -53,6 +82,8 @@ export interface ApiCreator {
   weeklyCurrent: number;
   goalTitle: string;
   goalUnit?: string;
+  primaryGoal?: ApiGoal | null;
+  activeGoalsCount?: number;
   verified: boolean;
   customTiers: ApiCustomTier[];
   rewardTitle: string;
@@ -343,7 +374,8 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  // Public creators
+  // Public creators & goals
+  getGoalWall: () => request<{ goals: ApiGoalWallItem[] }>('/api/creators/goals/wall'),
   listCreators: () =>
     request<{
       creators: ApiDirectoryCreator[];
@@ -353,6 +385,7 @@ export const api = {
   getCreatorBySlug: (slug: string) =>
     request<{
       creator: ApiCreator;
+      goals?: ApiGoal[];
       supporters: ApiSupporter[];
       topDonors: ApiTopDonor[];
       members?: ApiPublicMember[];
@@ -481,6 +514,43 @@ export const api = {
     request<{ creator: ApiCreator }>('/api/me/extras', {
       method: 'PATCH',
       body: JSON.stringify(payload),
+    }),
+  getMyGoals: () => request<{ goals: ApiGoal[] }>('/api/me/goals'),
+  createGoal: (payload: {
+    title: string;
+    targetAmount: number;
+    unit: string;
+    theme: GoalTheme;
+    startingAmount?: number;
+    isPrimary?: boolean;
+  }) =>
+    request<{ goal: ApiGoal; goals: ApiGoal[] }>('/api/me/goals', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateGoal: (
+    id: string,
+    payload: {
+      title?: string;
+      targetAmount?: number;
+      unit?: string;
+      theme?: GoalTheme;
+      startingAmount?: number;
+      isPrimary?: boolean;
+      isActive?: boolean;
+    }
+  ) =>
+    request<{ goal: ApiGoal; goals: ApiGoal[] }>(`/api/me/goals/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  resetGoal: (id: string) =>
+    request<{ goals: ApiGoal[] }>(`/api/me/goals/${encodeURIComponent(id)}/reset`, {
+      method: 'POST',
+    }),
+  deleteGoal: (id: string) =>
+    request<{ goals: ApiGoal[] }>(`/api/me/goals/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
   triggerTestAlert: () =>
     request<{ ok: boolean }>('/api/me/overlay/test', {

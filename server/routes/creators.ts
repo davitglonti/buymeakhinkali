@@ -7,9 +7,16 @@ import {
   serializeCreator,
   type CreatorRow,
 } from '../ledger';
+import { listCreatorGoals, listPublicGoalWall } from '../goals';
 import type { AppEnv } from '../types';
 
 export const creatorRoutes = new Hono<AppEnv>();
+
+// Public Goal Wall (Kisa.ge style)
+creatorRoutes.get('/goals/wall', async (c) => {
+  const goals = await listPublicGoalWall(80);
+  return c.json({ goals });
+});
 
 // Public directory of creators: returns both topCreators and newestCreators
 creatorRoutes.get('/', async (c) => {
@@ -20,9 +27,15 @@ creatorRoutes.get('/', async (c) => {
 
   const enriched = await Promise.all(
     res.rows.map(async (row) => {
-      const stats = await computeCreatorStats(row, undefined, { skipAutoConfirm: true });
+      const [stats, activeGoals] = await Promise.all([
+        computeCreatorStats(row, undefined, { skipAutoConfirm: true }),
+        listCreatorGoals(row.id, { includeInactive: false }),
+      ]);
+      const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
       return {
         ...serializeCreator(row, stats),
+        primaryGoal,
+        activeGoalsCount: activeGoals.length,
         monthlyKhinkali: stats.monthlyKhinkali,
         totalReceivedGel: stats.totalReceivedGel,
         createdAt: row.created_at,
@@ -88,7 +101,10 @@ creatorRoutes.get('/:slug', async (c) => {
     [creator.id]
   );
 
-  const topDonors = await computeTopDonors(creator.id, { includeHidden: false, limit: 5 });
+  const [topDonors, activeGoals] = await Promise.all([
+    computeTopDonors(creator.id, { includeHidden: false, limit: 5 }),
+    listCreatorGoals(creator.id, { includeInactive: false }),
+  ]);
 
   const tamadaRes = await query<{
     id: string;
@@ -120,8 +136,15 @@ creatorRoutes.get('/:slug', async (c) => {
       }
     : null;
 
+  const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
+
   return c.json({
-    creator: serializeCreator(creator, stats),
+    creator: {
+      ...serializeCreator(creator, stats),
+      primaryGoal,
+      activeGoalsCount: activeGoals.length,
+    },
+    goals: activeGoals,
     supporters: supportsRes.rows.map((s) => ({
       id: s.id,
       name: s.supporter_name,
