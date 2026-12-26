@@ -50,6 +50,14 @@ export function CreatorPage() {
   const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
   const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
   const [members, setMembers] = useState<ApiPublicMember[]>([]);
+  const [activeTamada, setActiveTamada] = useState<{
+    id: string;
+    name: string;
+    amountGel: number;
+    message: string;
+    tierLabel: string;
+    createdAt: string;
+  } | null>(null);
   const [notFound, setNotFound] = useState(false);
 
   const [supportMode, setSupportMode] = useState<'once' | 'qeifi' | 'greeting' | 'club'>(
@@ -93,6 +101,7 @@ export function CreatorPage() {
         setSupporters(res.supporters);
         setTopDonors(res.topDonors ?? []);
         setMembers(res.members ?? []);
+        setActiveTamada(res.activeTamada ?? null);
         if (res.creator.membershipTiers?.length) {
           setSelectedClubTierId(
             res.creator.membershipTiers[1]?.id || res.creator.membershipTiers[0].id
@@ -535,6 +544,33 @@ export function CreatorPage() {
               </div>
             </div>
           </div>
+
+          {/* Pinned Stream Tamada (VIP) */}
+          {activeTamada && (
+            <div className="relative overflow-hidden w-full rounded-[24px] p-[20px] md:px-[28px] md:py-[22px] bg-gradient-to-r from-[#fffaf0] via-[#fff2d6] to-[#fde8b6] border-2 border-[#d49617] shadow-[0_12px_32px_rgba(212,150,23,0.2)] flex flex-col sm:flex-row sm:items-center gap-[16px]">
+              <div className="size-[68px] rounded-[20px] bg-white/90 border border-[#d49617]/50 flex items-center justify-center shrink-0">
+                <SupraIllustration id="tamada" size={58} />
+              </div>
+              <div className="flex flex-col gap-[4px] min-w-0 flex-1">
+                <div className="flex items-center gap-[8px] flex-wrap">
+                  <span className="inline-flex items-center rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[10px] py-[2px] text-[11px] font-black tracking-wide">
+                    👑 სტრიმის თამადა
+                  </span>
+                  <span className="text-[12px] font-black text-[#b57909]">
+                    {activeTamada.amountGel} ₾
+                  </span>
+                </div>
+                <p className="m-0 font-black text-[#2b1b14] text-[18px] leading-snug truncate">
+                  {activeTamada.name}
+                </p>
+                {activeTamada.message && (
+                  <p className="m-0 text-[14px] font-semibold text-[#5b3d18] leading-snug">
+                    „{activeTamada.message}“
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Top Donors Leaderboard */}
           <TopDonorsCard donors={topDonors} limit={5} />
@@ -1162,13 +1198,26 @@ export function CreatorPage() {
                       setSelectedPreset('supra');
                       setSelectedDishId(dish.id);
                     }}
-                    className={`flex flex-col items-center gap-[5px] p-[8px] rounded-[16px] transition-all text-center ${
-                      active
-                        ? 'bg-[#fdecea] border-2 border-[#c8312b]'
-                        : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                    className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[16px] transition-all text-center ${
+                      dish.isVip
+                        ? active
+                          ? 'bg-gradient-to-b from-[#fffaf0] to-[#fde4b0] border-2 border-[#d49617] shadow-[0_6px_16px_rgba(212,150,23,0.22)]'
+                          : 'bg-gradient-to-b from-[#fffdf7] to-[#fef3da] border border-[#d49617]/70 hover:border-[#d49617]'
+                        : active
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
                     }`}
                   >
-                    <div className="bg-[#fbe9cf] rounded-[12px] size-[64px] flex items-center justify-center shrink-0">
+                    {dish.badge && (
+                      <span className="absolute -top-[5px] right-[4px] rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[6px] py-[1px] text-[9px] font-black z-10">
+                        VIP
+                      </span>
+                    )}
+                    <div
+                      className={`rounded-[12px] size-[64px] flex items-center justify-center shrink-0 ${
+                        dish.isVip ? 'bg-white/85' : 'bg-[#fbe9cf]'
+                      }`}
+                    >
                       <SupraIllustration id={dish.id} size={56} />
                     </div>
                     <span className="font-bold text-[#2b1b14] text-[12px] leading-tight line-clamp-2 min-h-[28px] flex items-center">
@@ -1176,7 +1225,7 @@ export function CreatorPage() {
                     </span>
                     <span
                       className={`text-[12px] font-black ${
-                        active ? 'text-[#c8312b]' : 'text-[#7a675b]'
+                        dish.isVip ? 'text-[#b57909]' : active ? 'text-[#c8312b]' : 'text-[#7a675b]'
                       }`}
                     >
                       {dishPrice} ₾
@@ -1185,6 +1234,24 @@ export function CreatorPage() {
                 );
               })}
             </div>
+
+            {selectedPreset === 'supra' && selectedDish.isVip && selectedDish.benefits && (
+              <div className="rounded-[16px] bg-gradient-to-br from-[#fffaf0] via-[#fff2d6] to-[#fde8b6] border-2 border-[#d49617]/80 px-[14px] py-[12px] flex flex-col gap-[8px]">
+                <div className="flex items-center justify-between gap-[8px]">
+                  <span className="inline-flex items-center gap-[5px] rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[10px] py-[2px] text-[11px] font-black">
+                    👑 VIP პაკეტის ბენეფიტები
+                  </span>
+                  <span className="text-[12px] font-black text-[#b57909]">
+                    {selectedDish.defaultKhinkali * creator.khinkaliPrice} ₾
+                  </span>
+                </div>
+                <ul className="m-0 pl-[18px] flex flex-col gap-[4px] text-[12px] font-semibold text-[#4e3415] leading-snug">
+                  {selectedDish.benefits.map((benefit, idx) => (
+                    <li key={idx}>{benefit}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {selectedPreset === 'supra' && (
               <div className="flex items-center justify-between gap-[10px] rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[10px]">

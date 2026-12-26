@@ -1,3 +1,5 @@
+import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
+
 function fitFontSize(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -38,25 +40,33 @@ export async function downloadStoryCardPng(params: {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Background gradient (warm cream -> soft peach)
+  const isVip = isTamadaVip(params.tierLabel, params.totalGel);
+  const dish = findSupraDish(params.tierLabel);
+
+  // Background gradient (royal gold for VIP, warm cream otherwise)
   const bg = ctx.createLinearGradient(0, 0, 0, height);
-  bg.addColorStop(0, '#fff6e9');
-  bg.addColorStop(1, '#fbe9cf');
+  if (isVip) {
+    bg.addColorStop(0, '#fffaf0');
+    bg.addColorStop(1, '#f7d894');
+  } else {
+    bg.addColorStop(0, '#fff6e9');
+    bg.addColorStop(1, '#fbe9cf');
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Decorative top red arc
-  ctx.fillStyle = '#c8312b';
+  // Decorative top arc
+  ctx.fillStyle = isVip ? '#2b1b14' : '#c8312b';
   ctx.beginPath();
   ctx.arc(width / 2, -160, 420, 0, Math.PI * 2);
   ctx.fill();
 
   // Brand header
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = isVip ? '#ffd166' : '#ffffff';
   ctx.font = '900 48px "Noto Sans Georgian", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('BuyMeAKhinkali', width / 2, 148);
+  ctx.fillText(isVip ? '👑 BuyMeAKhinkali VIP' : 'BuyMeAKhinkali', width / 2, 148);
 
   // White centered card
   const cardX = 80;
@@ -67,40 +77,42 @@ export async function downloadStoryCardPng(params: {
   const innerMaxW = cardW - 104; // 816px safe content width
 
   ctx.save();
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#e6d3b8';
-  ctx.lineWidth = 4;
+  ctx.fillStyle = isVip ? '#fffdf8' : '#ffffff';
+  ctx.strokeStyle = isVip ? '#d49617' : '#e6d3b8';
+  ctx.lineWidth = isVip ? 8 : 4;
   ctx.beginPath();
   ctx.roundRect(cardX, cardY, cardW, cardH, radius);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
 
-  // Soft peach illustration circle
-  ctx.fillStyle = '#fbe9cf';
+  // Soft illustration circle
+  ctx.fillStyle = isVip ? '#fdebc4' : '#fbe9cf';
   ctx.beginPath();
   ctx.arc(width / 2, cardY + 235, 145, 0, Math.PI * 2);
   ctx.fill();
 
-  // Draw khinkali SVG onto canvas
+  // Draw dish SVG (or khinkali fallback) onto canvas
+  const dishImgSrc = dish?.layers[0]?.src || '/assets/khinkali-hero-150.svg';
   await new Promise<void>((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      ctx.drawImage(img, width / 2 - 105, cardY + 130, 210, 210);
+      ctx.drawImage(img, width / 2 - 115, cardY + 120, 230, 230);
       resolve();
     };
     img.onerror = () => resolve();
-    img.src = '/assets/khinkali-hero-150.svg';
+    img.src = dishImgSrc;
   });
 
   // Headline
+  const headline = isVip ? '👑 მე ვარ სტრიმის თამადა!' : 'მე მხარი დავუჭირე!';
   ctx.fillStyle = '#2b1b14';
-  fitFontSize(ctx, 'მე მხარი დავუჭირე!', 900, 56, 36, innerMaxW);
-  ctx.fillText('მე მხარი დავუჭირე!', width / 2, cardY + 480);
+  fitFontSize(ctx, headline, 900, 56, 34, innerMaxW);
+  ctx.fillText(headline, width / 2, cardY + 480);
 
   // Creator name (auto-fit)
-  ctx.fillStyle = '#c8312b';
+  ctx.fillStyle = isVip ? '#b57909' : '#c8312b';
   fitFontSize(ctx, params.creatorName, 900, 62, 34, innerMaxW);
   ctx.fillText(params.creatorName, width / 2, cardY + 580);
 
@@ -117,12 +129,12 @@ export async function downloadStoryCardPng(params: {
   const pillX = (width - pillW) / 2;
   const pillY = cardY + 665;
 
-  ctx.fillStyle = '#fbe9cf';
+  ctx.fillStyle = isVip ? '#2b1b14' : '#fbe9cf';
   ctx.beginPath();
   ctx.roundRect(pillX, pillY, pillW, pillH, 32);
   ctx.fill();
 
-  ctx.fillStyle = '#2b1b14';
+  ctx.fillStyle = isVip ? '#ffd166' : '#2b1b14';
   ctx.fillText(amountText, width / 2, pillY + pillH / 2 + 2);
 
   // Supporter signature (auto-fit)

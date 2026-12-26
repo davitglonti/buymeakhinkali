@@ -348,15 +348,32 @@ export function LandingPage() {
             <Link
               key={dish.id}
               to={`/${profile.slug}?dish=${dish.id}`}
-              className="group bg-white border border-[#e6d3b8] rounded-[24px] p-[12px] flex flex-col items-center gap-[10px] no-underline hover:-translate-y-[2px] hover:border-[#c8312b]/60 transition-all"
+              className={`relative group rounded-[24px] p-[12px] flex flex-col items-center gap-[10px] no-underline hover:-translate-y-[2px] transition-all ${
+                dish.isVip
+                  ? 'bg-gradient-to-b from-[#fffaf0] to-[#fdeec8] border-2 border-[#d49617] shadow-[0_10px_28px_rgba(212,150,23,0.18)]'
+                  : 'bg-white border border-[#e6d3b8] hover:border-[#c8312b]/60'
+              }`}
             >
-              <div className="bg-[#fbe9cf] rounded-[20px] w-full aspect-square flex items-center justify-center p-[8px]">
+              {dish.badge && (
+                <span className="absolute top-[10px] right-[10px] rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[8px] py-[2px] text-[10px] font-black z-10">
+                  {dish.badge}
+                </span>
+              )}
+              <div
+                className={`rounded-[20px] w-full aspect-square flex items-center justify-center p-[8px] ${
+                  dish.isVip ? 'bg-white/80' : 'bg-[#fbe9cf]'
+                }`}
+              >
                 <SupraIllustration id={dish.id} size={136} className="max-w-full max-h-full" />
               </div>
               <span className="font-bold text-[#2b1b14] text-[15px] text-center leading-snug">
                 {dish.name}
               </span>
-              <span className="text-[13px] font-black text-[#c8312b]">
+              <span
+                className={`text-[13px] font-black ${
+                  dish.isVip ? 'text-[#b57909]' : 'text-[#c8312b]'
+                }`}
+              >
                 {dish.defaultKhinkali} ₾
               </span>
             </Link>

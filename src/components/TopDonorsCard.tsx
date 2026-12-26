@@ -1,6 +1,6 @@
 import type { ApiTopDonor } from '../lib/api';
 import { SupraIllustration } from './SupraIllustration';
-import { findSupraDish } from '../data/supraCatalog';
+import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
 
 interface TopDonorsCardProps {
   donors: ApiTopDonor[];
@@ -11,7 +11,8 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
   const list = donors.slice(0, limit);
   if (list.length === 0) return null;
 
-  const badgeStyle = (index: number) => {
+  const badgeStyle = (index: number, isVip: boolean) => {
+    if (isVip) return 'bg-gradient-to-br from-[#e2a92c] to-[#b57909] text-white ring-2 ring-[#ffd166]';
     if (index === 0) return 'bg-[#f2a93b] text-white';
     if (index === 1) return 'bg-[#fbe9cf] text-[#2b1b14] border border-[#e6d3b8]';
     if (index === 2) return 'bg-[#fdecea] text-[#c8312b]';
@@ -30,24 +31,38 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
       <div className="flex flex-col gap-[12px] w-full">
         {list.map((donor, idx) => {
           const items = donor.items && donor.items.length > 0 ? donor.items : null;
+          const isVip = Boolean(
+            donor.totalGel >= 250 ||
+              items?.some((it) => isTamadaVip(it.label))
+          );
           return (
             <div
               key={`${donor.name}-${idx}`}
-              className="flex items-center justify-between gap-[12px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8]/70 px-[16px] py-[12px] w-full"
+              className={`flex items-center justify-between gap-[12px] rounded-[16px] px-[16px] py-[12px] w-full ${
+                isVip
+                  ? 'bg-gradient-to-r from-[#fffaf0] to-[#fdeec8] border-2 border-[#d49617]/75 shadow-[0_6px_18px_rgba(212,150,23,0.12)]'
+                  : 'bg-[#fffdf9] border border-[#e6d3b8]/70'
+              }`}
             >
               <div className="flex items-center gap-[12px] min-w-0">
                 <div
                   className={`size-[34px] rounded-full flex items-center justify-center shrink-0 font-black text-[14px] ${badgeStyle(
-                    idx
+                    idx,
+                    isVip
                   )}`}
                 >
-                  {idx + 1}
+                  {isVip ? '👑' : idx + 1}
                 </div>
                 <div className="flex flex-col gap-[4px] min-w-0">
                   <div className="flex items-center gap-[8px] flex-wrap">
                     <span className="font-bold text-[#2b1b14] text-[15px] md:text-[16px] truncate">
                       {donor.name}
                     </span>
+                    {isVip && (
+                      <span className="inline-flex items-center rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[8px] py-[2px] text-[10px] font-black tracking-wide">
+                        თამადა
+                      </span>
+                    )}
                     {donor.donationsCount > 1 && (
                       <span className="text-[11px] font-bold text-[#7a675b]">
                         · {donor.donationsCount} მხარდაჭერა

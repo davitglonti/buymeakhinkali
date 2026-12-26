@@ -11,6 +11,7 @@ export interface DonationAlertEvent {
   goalTitle: string;
   ttsEnabled: boolean;
   isTest?: boolean;
+  isVip?: boolean;
   timestamp: string;
 }
 

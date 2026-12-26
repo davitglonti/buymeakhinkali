@@ -88,6 +88,36 @@ creatorRoutes.get('/:slug', async (c) => {
 
   const topDonors = await computeTopDonors(creator.id, { includeHidden: false, limit: 5 });
 
+  const tamadaRes = await query<{
+    id: string;
+    supporter_name: string;
+    amount_gel: number;
+    message: string;
+    tier_label: string;
+    created_at: string;
+  }>(
+    `SELECT id, supporter_name, amount_gel, message, tier_label, created_at
+     FROM supports
+     WHERE creator_id = $1
+       AND payment_status = 'paid'
+       AND hidden = FALSE
+       AND (tier_label ILIKE '%თამად%' OR tier_label ILIKE '%tamada%' OR amount_gel >= 250)
+     ORDER BY paid_at DESC NULLS LAST, created_at DESC
+     LIMIT 1`,
+    [creator.id]
+  );
+
+  const activeTamada = tamadaRes.rows[0]
+    ? {
+        id: tamadaRes.rows[0].id,
+        name: tamadaRes.rows[0].supporter_name,
+        amountGel: tamadaRes.rows[0].amount_gel,
+        message: tamadaRes.rows[0].message,
+        tierLabel: tamadaRes.rows[0].tier_label || 'თამადის სადღეგრძელო',
+        createdAt: tamadaRes.rows[0].created_at,
+      }
+    : null;
+
   return c.json({
     creator: serializeCreator(creator, stats),
     supporters: supportsRes.rows.map((s) => ({
@@ -110,5 +140,6 @@ creatorRoutes.get('/:slug', async (c) => {
       createdAt: m.created_at,
     })),
     topDonors,
+    activeTamada,
   });
 });

@@ -34,6 +34,9 @@ export interface SupraDish {
   category: SupraCategory;
   defaultKhinkali: number;
   aliases?: string[];
+  isVip?: boolean;
+  badge?: string;
+  benefits?: string[];
   layers: SupraLayer[];
 }
 
@@ -197,8 +200,18 @@ export const SUPRA_DISHES: SupraDish[] = [
     id: 'tamada',
     name: 'თამადის სადღეგრძელო',
     category: 'ritual',
-    defaultKhinkali: 50,
+    defaultKhinkali: 250,
+    isVip: true,
+    badge: '👑 VIP',
     aliases: ['თამადა', 'სადღეგრძელო', 'საფერავი', 'ღვინო', 'wine'],
+    benefits: [
+      '15-წამიანი ოქროსფერი VIP ალერტი კონფეტით და ფანფარით OBS-ში',
+      'რიგის გადახტომა (Priority Queue) + გარანტირებული TTS ხმით წაკითხვა',
+      'YouTube „ქეიფი“ მაქსიმალური 5 წუთიანი დროით',
+      '👑 „სტრიმის თამადა“ ოქროსფერი ბეჯი ავტორის გვერდზე და ტოპ დონატორებში',
+      'ოქროსფერი VIP Story ბარათი Instagram-ისთვის',
+      'ყველა დახურული ბონუსის ავტომატური გახსნა და ცოცხალი Shoutout',
+    ],
     layers: [{ src: '/assets/dishes/tamada.svg', outerClass: 'inset-0' }],
   },
 ];
@@ -206,6 +219,14 @@ export const SUPRA_DISHES: SupraDish[] = [
 export const SUPRA_BY_ID: Record<SupraDishId, SupraDish> = Object.fromEntries(
   SUPRA_DISHES.map((dish) => [dish.id, dish])
 ) as Record<SupraDishId, SupraDish>;
+
+export function isTamadaVip(label?: string | null, amountGel?: number): boolean {
+  const normalized = (label || '').trim().toLowerCase();
+  if (normalized.includes('თამად') || normalized.includes('tamada')) {
+    return true;
+  }
+  return Boolean(amountGel && amountGel >= 250);
+}
 
 export function findSupraDish(label?: string | null): SupraDish | undefined {
   if (!label) return undefined;

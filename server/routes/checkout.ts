@@ -185,6 +185,11 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     if (creator) {
       const stats = await computeCreatorStats(creator);
 
+      const isVip =
+        (row.tier_label || '').toLowerCase().includes('თამად') ||
+        (row.tier_label || '').toLowerCase().includes('tamada') ||
+        row.amount_gel >= 250;
+
       // 1. Live SSE Alert to OBS Overlay & Goal Bar
       emitDonationAlert(creator.slug, {
         type: 'donation',
@@ -197,7 +202,8 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         weeklyCurrent: stats.weeklyCurrent,
         weeklyGoal: creator.weekly_goal,
         goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
-        ttsEnabled: creator.tts_enabled !== false,
+        ttsEnabled: isVip ? true : creator.tts_enabled !== false,
+        isVip,
         timestamp: new Date().toISOString(),
       });
 
@@ -206,7 +212,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         void sendTelegramDonationNotice({
           chatId: creator.telegram_chat_id,
           creatorName: creator.name,
-          supporterName: row.supporter_name,
+          supporterName: isVip ? `👑 VIP თამადა: ${row.supporter_name}` : row.supporter_name,
           khinkaliCount: row.khinkali_count,
           amountGel: row.amount_gel,
           message: row.message,
@@ -214,9 +220,9 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         });
       }
 
-      // 3. Digital Reward unlock when threshold is met
+      // 3. Digital Reward unlock when threshold is met (always unlocked for VIP)
       const minCount = creator.reward_min_khinkali ?? 3;
-      if (creator.reward_title && creator.reward_url && row.khinkali_count >= minCount) {
+      if (creator.reward_title && creator.reward_url && (isVip || row.khinkali_count >= minCount)) {
         unlockedReward = {
           title: creator.reward_title,
           url: creator.reward_url,
@@ -230,8 +236,8 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         const baseSeconds = creator.media_max_seconds ?? 30;
         const durationMultiplier =
           row.amount_gel >= minGel * 4 ? 4 : row.amount_gel >= minGel * 2 ? 2 : 1;
-        const durationSeconds = Math.min(300, baseSeconds * durationMultiplier);
-        const autoApprove = Boolean(creator.media_auto_approve);
+        const durationSeconds = isVip ? 300 : Math.min(300, baseSeconds * durationMultiplier);
+        const autoApprove = isVip ? true : Boolean(creator.media_auto_approve);
 
         if (autoApprove) {
           await query(

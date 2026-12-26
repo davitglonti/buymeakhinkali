@@ -354,6 +354,14 @@ export const api = {
       supporters: ApiSupporter[];
       topDonors: ApiTopDonor[];
       members?: ApiPublicMember[];
+      activeTamada?: {
+        id: string;
+        name: string;
+        amountGel: number;
+        message: string;
+        tierLabel: string;
+        createdAt: string;
+      } | null;
     }>(`/api/creators/${encodeURIComponent(slug)}`),
   subscribeMembership: (
     slug: string,
