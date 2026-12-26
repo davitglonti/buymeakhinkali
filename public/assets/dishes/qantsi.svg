@@ -1,0 +1,46 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ground shadow -->
+  <ellipse cx="114" cy="184" rx="54" ry="10" fill="#E3CEB1" opacity="0.78"/>
+
+  <!-- Wooden A-frame horn stand (back leg) -->
+  <path d="M84 182L98 124H106L94 182Z" fill="#9E683B" stroke="#593525" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Stand right leg -->
+  <path d="M126 126L146 182H134L117 128Z" fill="#B87E4B" stroke="#593525" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Stand horizontal brace -->
+  <rect x="88" y="168" width="52" height="10" rx="3" fill="#C48954" stroke="#593525" stroke-width="2.3"/>
+  <!-- Base shadow feet -->
+  <path d="M76 181H152" stroke="#593525" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Drinking horn (Qantsi) curving from bottom-left tip up to wide mouth -->
+  <path d="M38 145C68 146 92 126 98 86C101 66 105 56 121 50C141 42 162 49 167 62C171 74 162 96 146 120C125 152 94 168 58 164C47 162 39 154 38 145Z" fill="#ECD4AE" stroke="#593525" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Warm horn underside shading -->
+  <path d="M40 150C68 164 110 156 138 122C152 104 162 84 164 68C166 78 158 100 144 121C124 151 94 167 58 163C47 161 42 156 40 150Z" fill="#C79F6C"/>
+  <!-- Subtle natural horn ridges -->
+  <path d="M84 148C81 138 80 129 82 119M114 143C105 130 98 117 97 104M135 123C124 109 115 95 113 82" stroke="#B68B5A" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Silver pointed tip finial -->
+  <path d="M36 144C44 147 52 153 55 162C44 160 36 153 36 144Z" fill="#C7C5BD" stroke="#593525" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M40 149C45 152 48 155 50 159" stroke="#F4F3EE" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Lower decorative silver band -->
+  <path d="M77 125C86 131 93 142 94 155L108 147C106 134 98 121 88 113Z" fill="#CBC8BF" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M84 122C91 128 96 136 99 148M91 118C97 125 102 133 104 144" stroke="#7A7870" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <path d="M82 126C87 131 91 138 93 148" stroke="#F7F6F1" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Upper decorative silver band -->
+  <path d="M100 84C116 94 134 99 156 97L159 86C137 88 119 82 103 73Z" fill="#CFCBC2" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M107 79C121 87 136 91 153 90" stroke="#7A7870" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <path d="M105 83C117 90 130 94 145 94" stroke="#F7F6F1" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Wide silver-rimmed horn opening -->
+  <ellipse cx="137" cy="63" rx="31" ry="17" transform="rotate(14 137 63)" fill="#D6D3C9" stroke="#593525" stroke-width="2.6"/>
+  <!-- Deep Saperavi wine fill inside horn -->
+  <ellipse cx="137" cy="63" rx="25" ry="12.5" transform="rotate(14 137 63)" fill="#8F2135" stroke="#593525" stroke-width="1.8"/>
+  <!-- Glossy wine meniscus highlight -->
+  <path d="M120 57C128 53 140 53 149 58" stroke="#D14A60" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+  <ellipse cx="148" cy="66" rx="5" ry="2.2" transform="rotate(14 148 66)" fill="#F3B8C1" opacity="0.55"/>
+
+  <!-- Front wood cradle lip holding the horn -->
+  <path d="M92 124L104 128C110 130 116 128 122 124L125 133C115 139 102 140 90 134Z" fill="#C48954" stroke="#593525" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

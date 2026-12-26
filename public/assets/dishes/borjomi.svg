@@ -1,0 +1,53 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shadows -->
+  <ellipse cx="86" cy="186" rx="36" ry="8" fill="#E3CEB1" opacity="0.75"/>
+  <ellipse cx="152" cy="186" rx="26" ry="6.5" fill="#E3CEB1" opacity="0.75"/>
+
+  <!-- Floating sparkling bubbles above glass -->
+  <circle cx="144" cy="54" r="5" fill="#EAF7F2" stroke="#593525" stroke-width="1.8"/>
+  <circle cx="159" cy="68" r="3.4" fill="#EAF7F2" stroke="#593525" stroke-width="1.6"/>
+  <circle cx="149" cy="83" r="4.2" fill="#EAF7F2" stroke="#593525" stroke-width="1.6"/>
+  <circle cx="163" cy="95" r="2.6" fill="#EAF7F2" stroke="#593525" stroke-width="1.5"/>
+  <circle cx="154" cy="108" r="2.1" fill="#FFFFFF" stroke="#593525" stroke-width="1.4"/>
+
+  <!-- Classic green Borjomi glass bottle -->
+  <path d="M72 48H100V72C100 84 118 92 118 108V177C118 182 112 186 86 186C60 186 54 182 54 177V108C54 92 72 84 72 72Z" fill="#2F7A4F" stroke="#4D2E20" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Lighter green left shading & darker right -->
+  <path d="M58 109C58 95 74 87 74 74V52H81V75C81 88 67 96 67 110V178C61 177 58 175 58 172Z" fill="#4C9D6D" opacity="0.72"/>
+  <path d="M100 52H95V74C95 87 110 95 110 109V179C114 178 115 176 115 174V108C115 94 100 86 100 72Z" fill="#1F5938" opacity="0.6"/>
+  <!-- Bottle bottom rim -->
+  <path d="M57 174C66 180 106 180 115 174" stroke="#18472C" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Neck & silver-aqua metallic cap -->
+  <rect x="69" y="42" width="34" height="10" rx="3.5" fill="#B8D2C6" stroke="#4D2E20" stroke-width="2.4"/>
+  <rect x="70" y="34" width="32" height="11" rx="3" fill="#DAEAE3" stroke="#4D2E20" stroke-width="2.4"/>
+  <path d="M74 37H98" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Signature cream & red Borjomi label -->
+  <path d="M54 118C68 124 104 124 118 118V154C104 160 68 160 54 154Z" fill="#F4E7CE" stroke="#4D2E20" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Thin green stripe top -->
+  <path d="M55 123C69 128 103 128 117 123V127C103 132 69 132 55 127Z" fill="#2F7A4F"/>
+  <!-- Bold red stripe bottom -->
+  <path d="M55 141C69 146 103 146 117 141V150C103 155 69 155 55 150Z" fill="#C8312B"/>
+  <!-- Glossy vertical highlight -->
+  <path d="M62 103V171" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" opacity="0.32"/>
+  <path d="M77 56V74" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- Sparkling water glass on right -->
+  <path d="M129 116L135 180C136 184 143 187 152 187C161 187 168 184 169 180L175 116Z" fill="#F1F9F6" stroke="#4D2E20" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Water level -->
+  <path d="M132 132C142 136 162 136 172 132L168 178C167 182 160 184 152 184C144 184 137 182 136 178Z" fill="#CFE8E0"/>
+  <path d="M134 156C144 160 160 160 170 156L168 178C167 182 160 184 152 184C144 184 137 182 136 178Z" fill="#B2D9CE"/>
+  <ellipse cx="152" cy="132" rx="20" ry="4.6" fill="#E3F4EE" stroke="#76A798" stroke-width="1.4"/>
+  <!-- Fine carbonation bubbles inside glass -->
+  <circle cx="144" cy="171" r="2" fill="#FFFFFF"/>
+  <circle cx="156" cy="166" r="2.4" fill="#FFFFFF"/>
+  <circle cx="148" cy="153" r="1.9" fill="#FFFFFF"/>
+  <circle cx="160" cy="147" r="2.2" fill="#FFFFFF"/>
+  <circle cx="143" cy="142" r="1.6" fill="#FFFFFF"/>
+  <circle cx="155" cy="176" r="1.5" fill="#FFFFFF"/>
+  <!-- Glass rim -->
+  <ellipse cx="152" cy="116" rx="23" ry="5.5" fill="#FFFFFF" fill-opacity="0.3" stroke="#4D2E20" stroke-width="2.3"/>
+  <!-- Reflection -->
+  <path d="M136 124L140 176" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+</svg>

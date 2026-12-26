@@ -1,0 +1,67 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Straw behind rim -->
+  <path d="M126 112L147 41C148.5 36.5 154 35.5 156 38L158 40L135 116Z" fill="#DFB889" stroke="#593525" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M139 68L147 71M143 55L151 58M135 81L143 84" stroke="#B4814C" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Emerging tarragon sprig right -->
+  <path d="M125 84C135 66 149 52 162 43" stroke="#3F6E24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M135 67C134 55 141 47 147 47C147 55 141 64 135 67Z" fill="#78B844" stroke="#425C26" stroke-width="2"/>
+  <path d="M141 62C150 58 159 60 163 65C154 69 145 68 141 62Z" fill="#63A336" stroke="#425C26" stroke-width="2"/>
+  <path d="M149 52C152 42 159 38 164 40C162 48 156 52 149 52Z" fill="#84C44F" stroke="#425C26" stroke-width="2"/>
+
+  <!-- Lemon slice resting on top-left rim -->
+  <g transform="translate(52,38) rotate(-22)">
+    <circle cx="24" cy="24" r="24" fill="#E8B92E" stroke="#593525" stroke-width="2.4"/>
+    <circle cx="24" cy="24" r="19" fill="#FFF3B3"/>
+    <path d="M24 9L28 21L40 24L28 28L24 39L20 28L8 24L20 21Z" fill="#F9DA56"/>
+    <path d="M24 6V42M6 24H42M11 11L37 37M37 11L11 37" stroke="#FFF6CF" stroke-width="2.5"/>
+    <circle cx="24" cy="24" r="2.6" fill="#FFF6CF"/>
+  </g>
+
+  <!-- Soft glass base shadow -->
+  <ellipse cx="110" cy="186" rx="37" ry="8" fill="#E3CEB1" opacity="0.75"/>
+
+  <!-- Glass outer body -->
+  <path d="M74 68L85 178C86 184 96 188 110 188C124 188 134 184 135 178L146 68Z" fill="#F4FBF2" stroke="#593525" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Vibrant green tarragon soda fill -->
+  <path d="M78 86C90 92 130 92 142 86L133 175C132 180 122 184 110 184C98 184 88 180 87 175Z" fill="#82D13E"/>
+  <path d="M79 114C94 120 126 120 140 114L133 175C132 180 122 184 110 184C98 184 88 180 87 175Z" fill="#68BC2B"/>
+  <path d="M87 166C97 172 123 172 133 166L132 175C131 180 122 184 110 184C98 184 89 180 88 175Z" fill="#4E991D"/>
+
+  <!-- Top liquid meniscus -->
+  <ellipse cx="110" cy="86" rx="32" ry="8" fill="#B2EB67" stroke="#558C26" stroke-width="1.6"/>
+
+  <!-- Submerged tarragon leaves -->
+  <path d="M111 168C107 148 112 120 119 96" stroke="#316117" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M110 156C97 148 92 136 94 128C103 132 109 144 110 156Z" fill="#458524" stroke="#2D5417" stroke-width="1.6"/>
+  <path d="M112 145C122 136 129 124 128 116C119 121 113 132 112 145Z" fill="#3D781F" stroke="#2D5417" stroke-width="1.6"/>
+  <path d="M115 124C103 116 99 104 102 96C111 101 116 112 115 124Z" fill="#4F9429" stroke="#2D5417" stroke-width="1.6"/>
+
+  <!-- Translucent ice cubes -->
+  <g transform="translate(88,88) rotate(-14)">
+    <rect width="23" height="21" rx="4" fill="#E3FBD2" fill-opacity="0.72" stroke="#538A2A" stroke-width="1.6"/>
+    <path d="M4 5H14M4 10H9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g transform="translate(115,98) rotate(12)">
+    <rect width="22" height="22" rx="4" fill="#E3FBD2" fill-opacity="0.72" stroke="#538A2A" stroke-width="1.6"/>
+    <path d="M4 5H13M4 9H8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g transform="translate(96,126) rotate(8)">
+    <rect width="20" height="19" rx="4" fill="#DCF8C7" fill-opacity="0.62" stroke="#4D8526" stroke-width="1.5"/>
+  </g>
+
+  <!-- Fizz bubbles -->
+  <circle cx="91" cy="148" r="2.6" fill="#E6FCD3" opacity="0.85"/>
+  <circle cx="126" cy="158" r="3" fill="#E6FCD3" opacity="0.85"/>
+  <circle cx="102" cy="166" r="2.2" fill="#E6FCD3" opacity="0.8"/>
+  <circle cx="121" cy="138" r="2" fill="#E6FCD3" opacity="0.8"/>
+  <circle cx="95" cy="116" r="2.2" fill="#E6FCD3" opacity="0.85"/>
+
+  <!-- Glass rim ellipse on top -->
+  <ellipse cx="110" cy="68" rx="36" ry="9" fill="#FFFFFF" fill-opacity="0.25" stroke="#593525" stroke-width="2.5"/>
+
+  <!-- Glass glossy vertical reflection -->
+  <path d="M84 82L91 168" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.52"/>
+  <path d="M137 84L130 164" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>
+</svg>

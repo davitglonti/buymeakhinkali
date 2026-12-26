@@ -1,0 +1,36 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="182" rx="68" ry="10" fill="#E3CEB1" opacity="0.6"/>
+
+  <!-- Left: Red Wine Glass tilted right so rim kisses the horn cleanly -->
+  <g transform="translate(-5,0) rotate(12 76 128)">
+    <ellipse cx="76" cy="173" rx="22" ry="6.5" fill="#EDEBE4" stroke="#593525" stroke-width="2.4"/>
+    <path d="M72 128H80V172H72Z" fill="#F2F0EA" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M62 170C68 167 84 167 90 170" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M45 68H107L103 102C100 122 90 132 76 132C62 132 52 122 49 102Z" fill="#F8F6F1" stroke="#593525" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M49 94C62 99 90 99 103 94L101 103C98 120 89 129 76 129C63 129 54 120 51 103Z" fill="#9E253B"/>
+    <ellipse cx="76" cy="94" rx="27" ry="6" fill="#CA445B" stroke="#6E1828" stroke-width="1.4"/>
+    <path d="M54 76L57 112" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" opacity="0.72"/>
+    <path d="M96 78L94 106" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.4"/>
+    <ellipse cx="76" cy="68" rx="31" ry="6.5" fill="#FFFFFF" fill-opacity="0.22" stroke="#593525" stroke-width="2.4"/>
+  </g>
+
+  <!-- Right: Georgian Horn (Qantsi) tilted left to kiss glass rim -->
+  <g transform="translate(8,2) rotate(-11 148 126)">
+    <path d="M122 68C126 54 148 47 168 56C186 65 188 86 179 110C168 138 146 162 120 173C113 176 107 173 108 167C122 154 130 134 129 108C128 88 119 79 122 68Z" fill="#ECD4AE" stroke="#593525" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M176 88C180 112 160 146 128 168C122 172 116 173 113 171C138 155 160 128 170 99Z" fill="#C69D6B"/>
+    <path d="M109 165C115 163 120 166 123 171C116 175 109 174 108 169Z" fill="#C9C7BE" stroke="#593525" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M127 97C144 103 162 103 179 95L181 84C163 92 145 92 127 86Z" fill="#D1CEC4" stroke="#593525" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M124 143C135 145 146 142 155 136L148 146C140 151 131 154 121 153Z" fill="#D1CEC4" stroke="#593525" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="153" cy="65" rx="30" ry="14" transform="rotate(14 153 65)" fill="#D6D3C9" stroke="#593525" stroke-width="2.5"/>
+    <ellipse cx="153" cy="65" rx="23" ry="10" transform="rotate(14 153 65)" fill="#8F2135" stroke="#593525" stroke-width="1.6"/>
+    <path d="M137 60C145 57 156 57 164 61" stroke="#D14A60" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cheerful golden toast sparkles around the clink -->
+  <path d="M111 28L115 41L128 45L115 49L111 62L107 49L94 45L107 41Z" fill="#F4B834" stroke="#593525" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M153 31L155.5 38L162 40.5L155.5 43L153 50L150.5 43L144 40.5L150.5 38Z" fill="#F9CE56" stroke="#593525" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M31 122L34 131L43 134L34 137L31 146L28 137L19 134L28 131Z" fill="#F4B834" stroke="#593525" stroke-width="1.9" stroke-linejoin="round"/>
+  <path d="M189 128L191.5 135L198 137.5L191.5 140L189 147L186.5 140L180 137.5L186.5 135Z" fill="#F4B834" stroke="#593525" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M37 66L39 71L44 73L39 75L37 80L35 75L30 73L35 71Z" fill="#FBE178" stroke="#593525" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M188 64L190 69L195 71L190 73L188 78L186 73L181 71L186 69Z" fill="#FBE178" stroke="#593525" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

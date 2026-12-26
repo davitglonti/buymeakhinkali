@@ -6,7 +6,13 @@ import { CheckoutModal } from '../components/CheckoutModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
-import { SUPRA_BY_ID, SUPRA_DISHES, type SupraDishId } from '../data/supraCatalog';
+import {
+  SUPRA_BY_ID,
+  SUPRA_CATEGORIES,
+  SUPRA_DISHES,
+  type SupraCategory,
+  type SupraDishId,
+} from '../data/supraCatalog';
 import { extractYouTubeId, getYouTubeThumb } from '../utils/youtube';
 import { useApp } from '../context/AppContext';
 import {
@@ -52,6 +58,7 @@ export function CreatorPage() {
   const [selectedDishId, setSelectedDishId] = useState<SupraDishId>(
     hasValidInitialDish && initialDishParam ? initialDishParam : 'mtsvadi'
   );
+  const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
   const [dishQty, setDishQty] = useState<number>(1);
   const [dishQtyInput, setDishQtyInput] = useState<string>('1');
   const [qeifiTier, setQeifiTier] = useState<1 | 2 | 4 | 'custom'>(1);
@@ -1120,8 +1127,31 @@ export function CreatorPage() {
           {/* Illustrated Georgian Supra Menu */}
           <div className="flex flex-col gap-[10px] w-full">
             <span className="font-bold text-[#7a675b] text-[13px]">ან აირჩიე სუფრიდან</span>
-            <div className="grid grid-cols-3 gap-[8px] max-h-[260px] overflow-y-auto pr-[2px]">
-              {SUPRA_DISHES.map((dish) => {
+            <div className="flex flex-wrap gap-[6px]">
+              {SUPRA_CATEGORIES.map((cat) => {
+                const active = supraCategory === cat.id;
+                const shortLabel = cat.id === 'ritual' ? 'რიტუალი' : cat.label;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSupraCategory(cat.id)}
+                    className={`rounded-[999px] px-[10px] py-[4px] text-[11px] font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#c8312b] text-white'
+                        : 'bg-[#fff6e9] text-[#7a675b] border border-[#e6d3b8] hover:border-[#c8312b]/50'
+                    }`}
+                  >
+                    {shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="grid grid-cols-3 gap-[8px] max-h-[280px] overflow-y-auto pr-[2px]">
+              {(supraCategory === 'all'
+                ? SUPRA_DISHES
+                : SUPRA_DISHES.filter((d) => d.category === supraCategory)
+              ).map((dish) => {
                 const active = selectedPreset === 'supra' && selectedDishId === dish.id;
                 const dishPrice = dish.defaultKhinkali * creator.khinkaliPrice;
                 return (

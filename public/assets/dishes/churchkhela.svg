@@ -1,19 +1,36 @@
-<svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <g id="churchkhela">
-    <!-- Left string loop -->
-    <path d="M54 32C46 18 62 12 60 28" stroke="#2B1B14" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <!-- Right string loop -->
-    <path d="M92 26C86 12 104 10 98 25" stroke="#2B1B14" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <!-- Left Churchkhela (deep grape burgundy) -->
-    <path d="M57 29C65 34 67 45 64 53C69 61 69 72 64 80C68 89 68 100 63 108C66 116 61 126 53 127C45 126 40 116 43 108C38 100 38 89 42 80C37 72 37 61 42 53C39 45 44 33 57 29Z" fill="#7D1D3F" stroke="#2B1B14" stroke-width="3.8" stroke-linejoin="round"/>
-    <!-- Left highlight -->
-    <path d="M49 42C47 47 48 51 49 55M48 66C46 72 47 76 48 80M48 92C46 98 47 103 48 107" stroke="#B5486A" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
-    <!-- Right Churchkhela (amber/pomegranate crimson) -->
-    <path d="M95 24C103 29 105 40 102 48C107 56 107 67 102 75C106 84 106 95 101 103C104 111 99 121 91 122C83 121 78 111 81 103C76 95 76 84 80 75C75 67 75 56 80 48C77 40 82 28 95 24Z" fill="#B83B2A" stroke="#2B1B14" stroke-width="3.8" stroke-linejoin="round"/>
-    <!-- Right highlight -->
-    <path d="M87 37C85 42 86 46 87 50M86 61C84 67 85 71 86 75M86 87C84 93 85 98 86 102" stroke="#E07B63" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
-    <!-- Loose walnut peeking near bottom -->
-    <ellipse cx="75" cy="128" rx="11" ry="8" fill="#C98A4B" stroke="#2B1B14" stroke-width="3"/>
-    <path d="M68 128H82M75 122V134" stroke="#7A4C22" stroke-width="2" stroke-linecap="round"/>
-  </g>
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hanging twine string -->
+  <path d="M22 46C68 50 152 50 198 44" stroke="#7E5738" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Left Churchkhela hanging string & bumpy dipped grape coating -->
+  <path d="M68 48V60" stroke="#7E5738" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M68 58C77 61 81 71 78 80C82 88 81 98 77 106C82 115 80 125 76 133C80 142 78 152 74 160C76 168 72 175 66 175C60 175 56 168 58 160C54 152 52 142 56 133C52 125 50 115 55 106C51 98 50 88 54 80C51 71 57 61 68 58Z" fill="#6D2A3C" stroke="#4D2228" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M61 68C58 76 59 83 61 90M60 104C57 112 58 120 60 127M61 140C59 148 60 156 62 162" stroke="#9C4B60" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/>
+  <path d="M74 66C77 74 75 82 73 90M74 106C76 114 75 123 73 130M72 142C74 150 73 158 71 165" stroke="#4B1824" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+  <!-- Cutaway walnut cross-section (left) -->
+  <ellipse cx="67" cy="116" rx="9" ry="11" fill="#F2D7AA" stroke="#4D2228" stroke-width="1.9"/>
+  <path d="M67 108V124M61 116H73M63 111C66 114 66 118 63 121M71 111C68 114 68 118 71 121" stroke="#A6723B" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Middle Churchkhela (longest) -->
+  <path d="M110 49V62" stroke="#7E5738" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M110 60C120 63 124 73 121 82C125 91 124 102 120 111C125 120 123 131 119 140C123 149 122 160 118 169C120 179 116 187 109 187C102 187 98 179 100 169C96 160 95 149 99 140C95 131 93 120 98 111C94 102 93 91 97 82C94 73 99 63 110 60Z" fill="#772E42" stroke="#4D2228" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M103 72C100 80 101 88 103 95M102 110C99 118 100 126 102 134M103 148C101 157 102 166 104 174" stroke="#A65369" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+  <path d="M116 70C119 79 118 87 115 95M116 112C119 121 118 130 115 138M114 152C117 160 116 168 114 176" stroke="#4B1824" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+  <!-- Cutaway walnut cross-section (middle) -->
+  <ellipse cx="109" cy="103" rx="9.5" ry="11.5" fill="#F2D7AA" stroke="#4D2228" stroke-width="1.9"/>
+  <path d="M109 94V112M102 103H116M105 98C108 101 108 105 105 108M113 98C110 101 110 105 113 108" stroke="#A6723B" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Right Churchkhela -->
+  <path d="M151 48V60" stroke="#7E5738" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M151 58C160 61 164 71 161 80C165 88 164 98 160 106C165 115 163 125 159 133C163 142 161 152 157 160C159 169 155 176 149 176C143 176 139 169 141 160C137 152 135 142 139 133C135 125 133 115 138 106C134 98 133 88 137 80C134 71 140 61 151 58Z" fill="#692638" stroke="#4D2228" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M144 68C141 76 142 83 144 90M143 104C140 112 141 120 143 127M144 140C142 148 143 156 145 162" stroke="#9B4A5F" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/>
+  <path d="M157 66C160 74 158 82 156 90M157 106C159 114 158 123 156 130M155 142C157 150 156 158 154 165" stroke="#4B1824" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+  <!-- Cutaway walnut cross-section (right) -->
+  <ellipse cx="150" cy="134" rx="9" ry="11" fill="#F2D7AA" stroke="#4D2228" stroke-width="1.9"/>
+  <path d="M150 126V142M144 134H156M146 129C149 132 149 136 146 139M154 129C151 132 151 136 154 139" stroke="#A6723B" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Small twine knots at top -->
+  <circle cx="68" cy="58" r="2.6" fill="#B28151" stroke="#4D2228" stroke-width="1.4"/>
+  <circle cx="110" cy="60" r="2.6" fill="#B28151" stroke="#4D2228" stroke-width="1.4"/>
+  <circle cx="151" cy="58" r="2.6" fill="#B28151" stroke="#4D2228" stroke-width="1.4"/>
 </svg>

@@ -1,0 +1,57 @@
+<svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="110" cy="172" rx="82" ry="19" fill="#E3CEB1" opacity="0.72"/>
+
+  <!-- Back-left Gozinayi diamond piece -->
+  <g transform="translate(18,58) scale(1.06)">
+    <polygon points="48,2 96,26 48,52 2,26" fill="#F2BE53" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <polygon points="2,26 48,52 48,65 2,39" fill="#C9832B" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <polygon points="48,52 96,26 96,39 48,65" fill="#B36D20" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Organic chopped walnut chunks -->
+    <path d="M26 24C28 19 35 19 38 23C40 27 33 30 28 28Z" fill="#F6E0B4" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M46 14C49 10 56 10 59 15C58 19 50 20 46 17Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M58 29C61 24 68 25 71 29C69 34 62 34 58 32Z" fill="#F6E0B4" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M40 36C43 32 50 32 52 36C51 40 43 41 40 38Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M18 30L23 28L25 32L20 33Z" fill="#FBEAC7"/>
+    <path d="M68 20L74 18L76 22L70 23Z" fill="#FBEAC7"/>
+  </g>
+
+  <!-- Back-right Gozinayi diamond piece -->
+  <g transform="translate(100,58) scale(1.06)">
+    <polygon points="48,2 96,26 48,52 2,26" fill="#F5C761" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <polygon points="2,26 48,52 48,65 2,39" fill="#C9832B" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <polygon points="48,52 96,26 96,39 48,65" fill="#B36D20" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Organic chopped walnut chunks -->
+    <path d="M38 18C41 13 48 13 51 17C50 22 42 23 38 20Z" fill="#F6E0B4" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M60 25C64 21 71 22 73 27C71 31 63 31 60 28Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M27 31C30 27 37 27 40 32C38 36 31 36 27 34Z" fill="#F6E0B4" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M46 37C49 33 56 33 58 38C56 42 49 42 46 39Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M76 23L81 22L82 26L77 27Z" fill="#FBEAC7"/>
+    <path d="M18 24L24 23L25 27L19 28Z" fill="#FBEAC7"/>
+  </g>
+
+  <!-- Front-center hero Gozinayi diamond piece -->
+  <g transform="translate(49,96) scale(1.13)">
+    <polygon points="2,28 54,58 54,73 2,42" fill="#D59134" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <polygon points="54,58 106,28 106,42 54,73" fill="#B97324" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M18 47L26 45L28 51L19 52Z" fill="#F2D49C"/>
+    <path d="M35 56L43 55L44 60L36 61Z" fill="#E8C280"/>
+    <path d="M71 54L79 51L81 56L72 58Z" fill="#E8C280"/>
+    <path d="M88 43L95 41L97 46L89 48Z" fill="#F2D49C"/>
+    <polygon points="54,0 106,28 54,58 2,28" fill="#F6CB65" stroke="#593525" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M18 28L54 9L78 21" stroke="#FFF2B8" stroke-width="2.8" stroke-linecap="round" opacity="0.65"/>
+    <!-- Organic chopped walnut halves embedded in honey -->
+    <path d="M44 15C47 10 55 10 60 15C58 20 49 21 44 17Z" fill="#F8E4BB" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M49 14C52 13 54 15 55 17" stroke="#A6723B" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M22 26C25 21 34 21 39 26C37 31 27 32 22 29Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M28 24C31 24 33 26 33 28" stroke="#A6723B" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M66 25C70 20 79 20 82 25C80 30 71 31 66 28Z" fill="#F8E4BB" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M72 23C75 23 76 25 77 28" stroke="#A6723B" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M45 31C49 26 57 26 61 31C59 36 50 36 45 33Z" fill="#F4DCAC" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M51 30C53 30 55 31 56 33" stroke="#A6723B" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M32 40C35 36 43 36 46 40C44 45 36 45 32 42Z" fill="#F8E4BB" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M61 39C64 35 73 35 76 39C74 44 65 44 61 41Z" fill="#EED29A" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M47 46C50 42 57 42 60 46C58 50 51 50 47 48Z" fill="#F8E4BB" stroke="#8F5D28" stroke-width="1.3"/>
+    <path d="M16 28L21 27L22 31L17 31Z" fill="#FFF0C9"/>
+    <path d="M86 28L91 27L92 31L87 31Z" fill="#FFF0C9"/>
+  </g>
+</svg>

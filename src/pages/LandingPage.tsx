@@ -4,7 +4,11 @@ import { Logo } from '../components/Logo';
 import { LinkButton } from '../components/Button';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
-import { SUPRA_DISHES } from '../data/supraCatalog';
+import {
+  SUPRA_CATEGORIES,
+  SUPRA_DISHES,
+  type SupraCategory,
+} from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
 import { api, type ApiCreator } from '../lib/api';
 
@@ -13,7 +17,7 @@ const PLATFORM_FEATURES = [
     icon: '🥟',
     tag: 'მხარდაჭერა',
     title: 'ხინკალი და ქართული სუფრა',
-    desc: 'მხარდამჭერი რეგისტრაციის გარეშე, 15 წამში აგზავნის ხინკალს ან ირჩევს 13 ილუსტრირებული კერძიდან — მწვადი, ხაჭაპური, ლობიო, ჭაჭა და სხვა.',
+    desc: 'მხარდამჭერი რეგისტრაციის გარეშე, 15 წამში აგზავნის ხინკალს ან ირჩევს 20 ილუსტრირებული კერძიდან — მწვადი, ხაჭაპური, ლობიო, ჭაჭა, ყანწი და სხვა.',
   },
   {
     icon: '🥂',
@@ -63,7 +67,12 @@ const FAQ_ITEMS = [
 export function LandingPage() {
   const { featuredCreator: profile, user, logout } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
+  const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
   const progressPct = Math.round((profile.weeklyCurrent / profile.weeklyGoal) * 100);
+  const filteredSupra =
+    supraCategory === 'all'
+      ? SUPRA_DISHES
+      : SUPRA_DISHES.filter((d) => d.category === supraCategory);
 
   useEffect(() => {
     api
@@ -310,8 +319,32 @@ export function LandingPage() {
           </Link>
         </div>
 
+        <div className="flex flex-wrap items-center gap-[8px] w-full">
+          {SUPRA_CATEGORIES.map((cat) => {
+            const active = supraCategory === cat.id;
+            const count =
+              cat.id === 'all'
+                ? SUPRA_DISHES.length
+                : SUPRA_DISHES.filter((d) => d.category === cat.id).length;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSupraCategory(cat.id)}
+                className={`rounded-[999px] px-[14px] py-[7px] text-[13px] font-bold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#c8312b] text-white border border-[#c8312b]'
+                    : 'bg-white text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
+                }`}
+              >
+                {cat.label} <span className={active ? 'text-white/80' : 'text-[#7a675b]'}>({count})</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-[16px]">
-          {SUPRA_DISHES.map((dish) => (
+          {filteredSupra.map((dish) => (
             <Link
               key={dish.id}
               to={`/${profile.slug}?dish=${dish.id}`}
