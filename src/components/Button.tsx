@@ -15,6 +15,8 @@ const variantClasses: Record<Variant, string> = {
   white: 'bg-white text-[#c8312b] hover:bg-[#fff6e9]',
 };
 
+const DISPLAY_CLASS_RE = /(?:^|\s)(?:hidden|block|inline-block|flex|inline-flex|grid|inline-grid)(?:\s|$)/;
+
 export function Button({
   variant = 'primary',
   fullWidth = false,
@@ -22,9 +24,10 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
+  const displayClass = DISPLAY_CLASS_RE.test(className) ? '' : 'inline-flex';
   return (
     <button
-      className={`inline-flex items-center justify-center rounded-[999px] px-[28px] py-[14px] text-[16px] font-bold leading-normal whitespace-nowrap transition-colors ${variantClasses[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`${displayClass} items-center justify-center rounded-[999px] px-[24px] sm:px-[28px] py-[13px] sm:py-[14px] text-[15px] sm:text-[16px] font-bold leading-normal whitespace-nowrap transition-colors ${variantClasses[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {children}
@@ -47,10 +50,11 @@ export function LinkButton({
   className = '',
   children,
 }: LinkButtonProps) {
+  const displayClass = DISPLAY_CLASS_RE.test(className) ? '' : 'inline-flex';
   return (
     <Link
       to={to}
-      className={`inline-flex items-center justify-center rounded-[999px] px-[28px] py-[14px] text-[16px] font-bold leading-normal whitespace-nowrap transition-colors no-underline ${variantClasses[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`${displayClass} items-center justify-center rounded-[999px] px-[24px] sm:px-[28px] py-[13px] sm:py-[14px] text-[15px] sm:text-[16px] font-bold leading-normal whitespace-nowrap transition-colors no-underline ${variantClasses[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       {children}
     </Link>

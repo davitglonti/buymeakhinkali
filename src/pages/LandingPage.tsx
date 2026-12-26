@@ -83,9 +83,9 @@ export function LandingPage() {
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
       {/* Nav */}
-      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between px-[20px] md:px-[48px] lg:px-[80px] py-[20px] lg:py-[24px]">
+      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-[12px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[16px] sm:py-[20px] lg:py-[24px]">
         <Logo size="lg" />
-        <nav className="flex items-center gap-[16px] md:gap-[24px] lg:gap-[32px]">
+        <nav className="flex items-center gap-[12px] sm:gap-[20px] md:gap-[24px] lg:gap-[32px] shrink-0">
           <a
             href="#features"
             className="hidden lg:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
@@ -100,7 +100,7 @@ export function LandingPage() {
           </a>
           <Link
             to="/authors"
-            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
+            className="text-[14px] sm:text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
           >
             ავტორები
           </Link>
@@ -109,7 +109,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => logout()}
-                className="text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0 transition-colors"
+                className="hidden sm:inline text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0 transition-colors"
               >
                 გამოსვლა
               </button>
@@ -119,12 +119,18 @@ export function LandingPage() {
               >
                 დეშბორდი
               </LinkButton>
+              <Link
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="sm:hidden rounded-[999px] bg-[#c8312b] px-[14px] py-[7px] text-[13px] font-bold text-white whitespace-nowrap no-underline"
+              >
+                დეშბორდი
+              </Link>
             </>
           ) : (
             <>
               <Link
                 to="/auth?mode=login"
-                className="text-[15px] md:text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
+                className="text-[14px] sm:text-[16px] font-bold sm:font-normal text-[#c8312b] sm:text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
               >
                 შესვლა
               </Link>
@@ -137,25 +143,34 @@ export function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center gap-[40px] lg:gap-[64px] px-[20px] md:px-[48px] lg:px-[80px] py-[40px] lg:py-[64px]">
-        <div className="flex-1 flex flex-col gap-[24px] lg:gap-[28px] items-start min-w-0">
-          <h1 className="m-0 font-black text-[#2b1b14] text-[36px] leading-[46px] md:text-[48px] md:leading-[60px] lg:text-[56px] lg:leading-[70px]">
+      <section className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center gap-[32px] lg:gap-[64px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[28px] sm:py-[40px] lg:py-[64px]">
+        <div className="flex-1 flex flex-col gap-[20px] lg:gap-[28px] items-start min-w-0 w-full">
+          <h1 className="m-0 font-black text-[#2b1b14] text-[30px] leading-[40px] sm:text-[36px] sm:leading-[46px] md:text-[48px] md:leading-[60px] lg:text-[56px] lg:leading-[70px]">
             მხარი დაუჭირე ავტორს — ერთი ხინკლით
           </h1>
-          <p className="m-0 font-normal text-[#7a675b] text-[17px] leading-[28px] lg:text-[20px] lg:leading-[32px]">
+          <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-[25px] sm:text-[17px] sm:leading-[28px] lg:text-[20px] lg:leading-[32px]">
             შექმენი პირადი გვერდი და მიიღე მხარდაჭერა ხინკლით, ქართული სუფრით, პერსონალური
             ვიდეო-სადღეგრძელოებით, სტრიმ-ალერტებით და ყოველთვიური კლუბით — რეგისტრაციის გარეშე
             მხარდამჭერისთვის.
           </p>
-          <div className="flex flex-wrap items-start gap-[16px]">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-start gap-[12px] sm:gap-[16px] w-full sm:w-auto">
             {user ? (
-              <LinkButton to={user.role === 'admin' ? '/admin' : '/dashboard'}>
+              <LinkButton
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="w-full sm:w-auto"
+              >
                 დეშბორდზე გადასვლა
               </LinkButton>
             ) : (
-              <LinkButton to="/auth">შექმენი გვერდი უფასოდ</LinkButton>
+              <LinkButton to="/auth" className="w-full sm:w-auto">
+                შექმენი გვერდი უფასოდ
+              </LinkButton>
             )}
-            <LinkButton to={`/${profile.slug}`} variant="secondary">
+            <LinkButton
+              to={`/${profile.slug}`}
+              variant="secondary"
+              className="w-full sm:w-auto"
+            >
               ნახე მაგალითი
             </LinkButton>
           </div>

@@ -25,6 +25,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -34,6 +35,7 @@ body {
   font-family: "Noto Sans Georgian", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   font-variation-settings: "CTGR" 0, "wdth" 100;
+  overflow-x: clip;
 }
 
 * {

@@ -50,9 +50,9 @@ export function AuthorsPage() {
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
       {/* Nav */}
-      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between px-[20px] md:px-[48px] lg:px-[80px] py-[20px] lg:py-[24px]">
+      <header className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-[12px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[16px] sm:py-[20px] lg:py-[24px]">
         <Logo size="lg" />
-        <nav className="flex items-center gap-[16px] md:gap-[24px] lg:gap-[32px]">
+        <nav className="flex items-center gap-[12px] sm:gap-[20px] md:gap-[24px] lg:gap-[32px] shrink-0">
           <Link
             to="/#how-it-works"
             className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
@@ -61,7 +61,7 @@ export function AuthorsPage() {
           </Link>
           <Link
             to="/authors"
-            className="hidden md:inline text-[16px] font-bold text-[#c8312b] whitespace-nowrap no-underline"
+            className="hidden sm:inline text-[16px] font-bold text-[#c8312b] whitespace-nowrap no-underline"
           >
             ავტორები
           </Link>
@@ -70,7 +70,7 @@ export function AuthorsPage() {
               <button
                 type="button"
                 onClick={() => logout()}
-                className="text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
+                className="hidden sm:inline text-[15px] md:text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
               >
                 გამოსვლა
               </button>
@@ -80,12 +80,18 @@ export function AuthorsPage() {
               >
                 დეშბორდი
               </LinkButton>
+              <Link
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="sm:hidden rounded-[999px] bg-[#c8312b] px-[14px] py-[7px] text-[13px] font-bold text-white whitespace-nowrap no-underline"
+              >
+                დეშბორდი
+              </Link>
             </>
           ) : (
             <>
               <Link
                 to="/auth?mode=login"
-                className="text-[15px] md:text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
+                className="text-[14px] sm:text-[16px] font-bold sm:font-normal text-[#c8312b] sm:text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
               >
                 შესვლა
               </Link>

@@ -13,9 +13,19 @@ export function Logo({ size = 'lg', to = '/' }: LogoProps) {
         ? '/assets/khinkali-logo-32.svg'
         : '/assets/khinkali-logo-36.svg';
 
-  const iconSize = size === 'sm' ? 'size-[28px]' : size === 'md' ? 'size-[32px]' : 'size-[36px]';
-  const textSize = size === 'sm' ? 'text-[16px]' : size === 'md' ? 'text-[18px]' : 'text-[22px]';
-  const gap = size === 'sm' ? 'gap-[8px]' : 'gap-[10px]';
+  const iconSize =
+    size === 'sm'
+      ? 'size-[28px]'
+      : size === 'md'
+        ? 'size-[30px] sm:size-[32px]'
+        : 'size-[30px] sm:size-[36px]';
+  const textSize =
+    size === 'sm'
+      ? 'text-[16px]'
+      : size === 'md'
+        ? 'text-[17px] sm:text-[18px]'
+        : 'text-[17px] sm:text-[22px]';
+  const gap = size === 'sm' ? 'gap-[8px]' : 'gap-[8px] sm:gap-[10px]';
 
   return (
     <Link to={to} className={`inline-flex items-center ${gap} shrink-0 no-underline`}>
