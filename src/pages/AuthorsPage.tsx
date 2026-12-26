@@ -65,12 +65,6 @@ export function AuthorsPage() {
           >
             ავტორები
           </Link>
-          <Link
-            to="/goals"
-            className="hidden md:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-          >
-            მიზნების კედელი
-          </Link>
           {user ? (
             <>
               <button

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
 import {
@@ -249,12 +249,6 @@ export function GoalPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-[10px]">
-          <Link
-            to="/goals"
-            className="rounded-[999px] border border-[#e6d3b8] bg-white px-[16px] py-[10px] text-[14px] font-bold text-[#2b1b14] no-underline hover:border-[#c8312b] transition-colors"
-          >
-            მიზნების კედელი ↗
-          </Link>
           {!formOpen && (
             <Button type="button" onClick={openCreate}>
               + ახალი მიზანი
