@@ -25,6 +25,7 @@ overlayRoutes.get('/:slug/state', async (c) => {
     creatorName: creator.name,
     slug: creator.slug,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
     weeklyCurrent: stats.weeklyCurrent,
     weeklyGoal: creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,

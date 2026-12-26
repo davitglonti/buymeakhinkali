@@ -238,7 +238,9 @@ export function AuthorsPage() {
                     <div className="flex items-center justify-between text-[13px] font-bold">
                       <span className="text-[#7a675b]">კვირის მიზანი</span>
                       <span className="text-[#2b1b14]">
-                        {c.weeklyCurrent * c.khinkaliPrice} / {c.weeklyGoal * c.khinkaliPrice} ₾
+                        {c.goalUnit === '₾'
+                          ? `${c.weeklyCurrent * c.khinkaliPrice} / ${c.weeklyGoal * c.khinkaliPrice} ₾`
+                          : `${c.weeklyCurrent} / ${c.weeklyGoal} ${c.goalUnit || 'ხინკალი'}`}
                       </span>
                     </div>
                     <div className="bg-[#fbe9cf] h-[8px] rounded-[999px] w-full overflow-hidden">

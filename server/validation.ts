@@ -67,6 +67,7 @@ export const profileUpdateSchema = z.object({
 export const settingsUpdateSchema = z.object({
   slug: z.string().trim().min(2, 'პირადი ბმული ძალიან მოკლეა').max(60),
   weeklyGoal: z.coerce.number().int().min(1, 'მიზანი უნდა იყოს მინიმუმ 1').max(10000),
+  goalUnit: z.string().trim().min(1).max(30).optional().default('ხინკალი'),
   socialInstagram: z.string().trim().max(200).optional().default(''),
   socialYoutube: z.string().trim().max(200).optional().default(''),
   socialTiktok: z.string().trim().max(200).optional().default(''),

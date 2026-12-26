@@ -40,6 +40,7 @@ export interface CreatorRow {
   verified?: boolean;
   suspended?: boolean;
   goal_title?: string;
+  goal_unit?: string;
   overlay_key?: string;
   tts_enabled?: boolean;
   custom_tiers?: string;
@@ -263,6 +264,7 @@ export function serializeCreator(
     weeklyGoal: creator.weekly_goal,
     weeklyCurrent: stats?.weeklyCurrent ?? creator.opening_weekly_khinkali,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
     verified: Boolean(creator.verified),
     customTiers: parseCustomTiers(creator.custom_tiers),
     rewardTitle: creator.reward_title || '',

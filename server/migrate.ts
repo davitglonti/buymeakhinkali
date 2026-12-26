@@ -27,6 +27,7 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS verified BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS goal_title TEXT NOT NULL DEFAULT 'ამ კვირის მიზანი';
+    ALTER TABLE creators ADD COLUMN IF NOT EXISTS goal_unit TEXT NOT NULL DEFAULT 'ხინკალი';
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS overlay_key TEXT NOT NULL DEFAULT '';
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS tts_enabled BOOLEAN NOT NULL DEFAULT TRUE;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS custom_tiers TEXT NOT NULL DEFAULT '[]';

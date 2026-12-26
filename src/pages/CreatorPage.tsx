@@ -532,8 +532,9 @@ export function CreatorPage() {
               <div className="flex items-center justify-between text-[14px] font-bold">
                 <span className="text-[#2b1b14]">{creator.goalTitle || 'ამ კვირის მიზანი'}</span>
                 <span className="text-[#c8312b]">
-                  {creator.weeklyCurrent * creator.khinkaliPrice} /{' '}
-                  {creator.weeklyGoal * creator.khinkaliPrice} ₾
+                  {creator.goalUnit === '₾'
+                    ? `${creator.weeklyCurrent * creator.khinkaliPrice} / ${creator.weeklyGoal * creator.khinkaliPrice} ₾`
+                    : `${creator.weeklyCurrent} / ${creator.weeklyGoal} ${creator.goalUnit || 'ხინკალი'}`}
                 </span>
               </div>
               <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">

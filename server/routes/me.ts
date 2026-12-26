@@ -282,15 +282,17 @@ meRoutes.patch('/settings', async (c) => {
     `UPDATE creators
      SET slug = $1,
          weekly_goal = $2,
-         social_instagram = $3,
-         social_youtube = $4,
-         social_tiktok = $5,
+         goal_unit = $3,
+         social_instagram = $4,
+         social_youtube = $5,
+         social_tiktok = $6,
          updated_at = NOW()
-     WHERE user_id = $6
+     WHERE user_id = $7
      RETURNING *`,
     [
       slug,
       parsed.data.weeklyGoal,
+      parsed.data.goalUnit || 'ხინკალი',
       parsed.data.socialInstagram,
       parsed.data.socialYoutube,
       parsed.data.socialTiktok,
@@ -391,6 +393,7 @@ meRoutes.post('/overlay/test', async (c) => {
     weeklyGoal: creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
     ttsEnabled: creator.tts_enabled !== false,
     isTest: true,
     timestamp: new Date().toISOString(),

@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS creators (
   verified BOOLEAN NOT NULL DEFAULT FALSE,
   suspended BOOLEAN NOT NULL DEFAULT FALSE,
   goal_title TEXT NOT NULL DEFAULT 'ამ კვირის მიზანი',
+  goal_unit TEXT NOT NULL DEFAULT 'ხინკალი',
   overlay_key TEXT NOT NULL DEFAULT '',
   tts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   custom_tiers TEXT NOT NULL DEFAULT '[]',

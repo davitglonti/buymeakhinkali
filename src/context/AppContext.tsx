@@ -49,6 +49,7 @@ const fallbackCreator: ApiCreator = {
   weeklyGoal: 40,
   weeklyCurrent: 24,
   goalTitle: 'ამ კვირის მიზანი',
+  goalUnit: 'ხინკალი',
   verified: true,
   customTiers: [],
   rewardTitle: '',

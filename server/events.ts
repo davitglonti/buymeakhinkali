@@ -10,6 +10,7 @@ export interface DonationAlertEvent {
   weeklyGoal: number;
   khinkaliPrice?: number;
   goalTitle: string;
+  goalUnit?: string;
   ttsEnabled: boolean;
   isTest?: boolean;
   isVip?: boolean;

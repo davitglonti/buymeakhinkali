@@ -203,6 +203,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         weeklyGoal: creator.weekly_goal,
         khinkaliPrice: creator.khinkali_price,
         goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+        goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
         ttsEnabled: isVip ? true : creator.tts_enabled !== false,
         isVip,
         timestamp: new Date().toISOString(),
@@ -376,6 +377,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     weeklyGoal: creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',
+    goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
     ttsEnabled: creator.tts_enabled !== false,
     timestamp: new Date().toISOString(),
   });

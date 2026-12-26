@@ -12,6 +12,7 @@ export function SettingsPage() {
 
   const [slug, setSlug] = useState('');
   const [weeklyGoal, setWeeklyGoal] = useState('40');
+  const [goalUnit, setGoalUnit] = useState('ხინკალი');
   const [instagram, setInstagram] = useState('');
   const [youtube, setYoutube] = useState('');
   const [tiktok, setTiktok] = useState('');
@@ -37,6 +38,7 @@ export function SettingsPage() {
     if (!dashboard?.creator) return;
     setSlug(dashboard.creator.slug);
     setWeeklyGoal(String(dashboard.creator.weeklyGoal));
+    setGoalUnit(dashboard.creator.goalUnit || 'ხინკალი');
     setInstagram(dashboard.creator.socialInstagram || '');
     setYoutube(dashboard.creator.socialYoutube || '');
     setTiktok(dashboard.creator.socialTiktok || '');
@@ -50,6 +52,7 @@ export function SettingsPage() {
       await api.updateSettings({
         slug,
         weeklyGoal: Math.max(1, parseInt(weeklyGoal, 10) || 40),
+        goalUnit: goalUnit.trim() || 'ხინკალი',
         socialInstagram: instagram.trim(),
         socialYoutube: youtube.trim(),
         socialTiktok: tiktok.trim(),
@@ -139,7 +142,7 @@ export function SettingsPage() {
 
           <div className="flex flex-col gap-[8px]">
             <label htmlFor="settings-goal" className="font-bold text-[#2b1b14] text-[14px]">
-              კვირის მიზანი (ხინკალი)
+              კვირის მიზანი ({goalUnit.trim() || 'ხინკალი'})
             </label>
             <input
               id="settings-goal"
@@ -149,6 +152,40 @@ export function SettingsPage() {
               onChange={(e) => setWeeklyGoal(e.target.value)}
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
+          </div>
+
+          <div className="flex flex-col gap-[8px]">
+            <label htmlFor="settings-goal-unit" className="font-bold text-[#2b1b14] text-[14px]">
+              მიზნის ერთეული
+            </label>
+            <input
+              id="settings-goal-unit"
+              type="text"
+              maxLength={30}
+              value={goalUnit}
+              onChange={(e) => setGoalUnit(e.target.value)}
+              placeholder="ხინკალი"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+            />
+            <div className="flex flex-wrap gap-[6px]">
+              {['ხინკალი', 'ხაჭაპური', 'ლობიანი', 'მწვადი', 'ჭაჭა', '₾'].map((unit) => {
+                const active = goalUnit.trim() === unit;
+                return (
+                  <button
+                    key={unit}
+                    type="button"
+                    onClick={() => setGoalUnit(unit)}
+                    className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#c8312b] text-white'
+                        : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
+                    }`}
+                  >
+                    {unit}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex flex-col gap-[8px]">

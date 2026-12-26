@@ -52,6 +52,7 @@ export interface ApiCreator {
   weeklyGoal: number;
   weeklyCurrent: number;
   goalTitle: string;
+  goalUnit?: string;
   verified: boolean;
   customTiers: ApiCustomTier[];
   rewardTitle: string;
@@ -435,6 +436,7 @@ export const api = {
   updateSettings: (payload: {
     slug: string;
     weeklyGoal: number;
+    goalUnit?: string;
     socialInstagram: string;
     socialYoutube: string;
     socialTiktok: string;
