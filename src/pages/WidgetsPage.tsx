@@ -2,36 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
-import { SupraIllustration } from '../components/SupraIllustration';
-import { findSupraDish, SUPRA_DISHES } from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
 import { api, type ApiCustomTier, type ApiMediaQueueItem, type ApiMembershipTier } from '../lib/api';
 import { getYouTubeThumb } from '../utils/youtube';
-
-const MAX_CUSTOM_TIERS = 20;
-
-const PRESET_EMOJIS: Record<string, string> = {
-  tamada: '👑',
-  mtsvadi: '🍢',
-  khachapuri: '🧀',
-  lobiani: '🥧',
-  lobio: '🫘',
-  badrijani: '🍆',
-  pkhali: '🥗',
-  chakhokhbili: '🍲',
-  tabaka: '🍗',
-  kharcho: '🍜',
-  sulguni: '🧀',
-  'shotis-puri': '🥖',
-  mchadi: '🫓',
-  chacha: '🥃',
-  tarkhuna: '🥤',
-  borjomi: '💧',
-  qantsi: '📯',
-  churchkhela: '🍇',
-  gozinayi: '🍯',
-  nazuqi: '🥐',
-};
 
 export function WidgetsPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
@@ -40,9 +13,6 @@ export function WidgetsPage() {
   const [goalTitle, setGoalTitle] = useState('ამ კვირის მიზანი');
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [customTiers, setCustomTiers] = useState<ApiCustomTier[]>([]);
-  const [newEmoji, setNewEmoji] = useState('🥟');
-  const [newTitle, setNewTitle] = useState('');
-  const [newCount, setNewCount] = useState('10');
 
   const [rewardTitle, setRewardTitle] = useState('');
   const [rewardUrl, setRewardUrl] = useState('');
@@ -126,23 +96,6 @@ export function WidgetsPage() {
     }
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  const addTier = (emoji: string, title: string, khinkaliCount: number) => {
-    if (!title.trim() || customTiers.length >= MAX_CUSTOM_TIERS) return;
-    setCustomTiers((prev) => [
-      ...prev,
-      {
-        id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        emoji: emoji.trim() || '🥟',
-        title: title.trim(),
-        khinkaliCount: Math.max(1, khinkaliCount),
-      },
-    ]);
-  };
-
-  const removeTier = (id: string) => {
-    setCustomTiers((prev) => prev.filter((t) => t.id !== id));
   };
 
   const handleSave = async (e?: React.FormEvent) => {
@@ -268,7 +221,7 @@ export function WidgetsPage() {
             სტრიმი და ბონუსები
           </h1>
           <p className="m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
-            OBS ალერტები, მიზნის ზოლი, ქართული მენიუ, ციფრული ბონუსი და Telegram.
+            OBS ალერტები, მიზნის ზოლი, ციფრული ბონუსი და Telegram.
           </p>
         </div>
 
@@ -635,128 +588,6 @@ export function WidgetsPage() {
               ))}
             </div>
           )}
-        </div>
-      </div>
-
-      {/* 2. Custom Georgian Menu Tiers */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[18px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[8px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">ქართული მენიუ (Custom Tiers)</h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              დაამატე სპეციალური „კერძები“ — დონატორი 1 კლიკით აირჩევს შენს გვერდზე.
-            </p>
-          </div>
-          <span className="text-[13px] font-bold text-[#7a675b] whitespace-nowrap">
-            {customTiers.length} / {MAX_CUSTOM_TIERS}
-          </span>
-        </div>
-
-        {/* All 20 Figma Supra Quick Presets */}
-        <div className="flex flex-wrap gap-[8px]">
-          {SUPRA_DISHES.map((dish) => {
-            const alreadyAdded = customTiers.some(
-              (t) => t.title.trim().toLowerCase() === dish.name.toLowerCase()
-            );
-            const emoji = PRESET_EMOJIS[dish.id] || '🥟';
-            const price = dish.defaultKhinkali * (dashboard?.creator.khinkaliPrice ?? 1);
-            return (
-              <button
-                key={dish.id}
-                type="button"
-                disabled={alreadyAdded || customTiers.length >= MAX_CUSTOM_TIERS}
-                onClick={() => addTier(emoji, dish.name, dish.defaultKhinkali)}
-                className={`inline-flex items-center gap-[6px] rounded-[999px] px-[12px] py-[6px] text-[12px] font-bold transition-colors ${
-                  alreadyAdded
-                    ? 'bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] cursor-default'
-                    : dish.isVip
-                      ? 'bg-[#fffaf0] border border-[#d49617] text-[#2b1b14] hover:bg-[#fdeec8] cursor-pointer disabled:opacity-50'
-                      : 'bg-[#fff6e9] border border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b] cursor-pointer disabled:opacity-50'
-                }`}
-              >
-                <SupraIllustration id={dish.id} size={18} />
-                <span>
-                  {alreadyAdded ? '✓ ' : '+ '}
-                  {dish.name} ({price} ₾)
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active tiers */}
-        {customTiers.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[12px]">
-            {customTiers.map((t) => {
-              const matchedDish = findSupraDish(t.title);
-              return (
-                <div
-                  key={t.id}
-                  className="flex items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[16px] px-[16px] py-[12px]"
-                >
-                  <div className="flex items-center gap-[10px] min-w-0">
-                    {matchedDish ? (
-                      <SupraIllustration id={matchedDish.id} size={32} />
-                    ) : (
-                      <span className="text-[22px]">{t.emoji}</span>
-                    )}
-                    <div className="min-w-0">
-                      <p className="m-0 font-bold text-[#2b1b14] text-[15px] truncate">{t.title}</p>
-                      <p className="m-0 text-[#7a675b] text-[13px]">
-                        {t.khinkaliCount} ხინკალი ·{' '}
-                        {t.khinkaliCount * (dashboard?.creator.khinkaliPrice ?? 1)} ₾
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeTier(t.id)}
-                    className="text-[13px] font-bold text-[#c8312b] bg-[#fdecea] rounded-[999px] px-[12px] py-[5px] cursor-pointer"
-                  >
-                    წაშლა
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Add custom tier */}
-        <div className="flex flex-col sm:flex-row gap-[10px]">
-          <input
-            type="text"
-            value={newEmoji}
-            onChange={(e) => setNewEmoji(e.target.value)}
-            className="w-full sm:w-[70px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[12px] py-[12px] text-center text-[18px] outline-none"
-            aria-label="ემოჯი"
-          />
-          <input
-            type="text"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="მაგ. მეგრული ხაჭაპური"
-            className="flex-1 bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
-          />
-          <input
-            type="text"
-            inputMode="numeric"
-            value={newCount}
-            onChange={(e) => setNewCount(e.target.value.replace(/[^\d]/g, ''))}
-            placeholder="ხინკალი"
-            aria-label="ფასი ხინკლებში"
-            className="w-full sm:w-[110px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={customTiers.length >= MAX_CUSTOM_TIERS}
-            onClick={() => {
-              addTier(newEmoji, newTitle, parseInt(newCount, 10) || 10);
-              setNewTitle('');
-            }}
-          >
-            დამატება
-          </Button>
         </div>
       </div>
 
