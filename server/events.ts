@@ -1,3 +1,5 @@
+import type { AlertTier } from './ledger';
+
 export interface GoalProgressSnapshot {
   id: string;
   title: string;
@@ -18,6 +20,8 @@ export interface DonationAlertEvent {
   amountGel: number;
   message: string;
   tierLabel?: string;
+  gifUrl?: string;
+  alertTier?: AlertTier | null;
   weeklyCurrent: number;
   weeklyGoal: number;
   khinkaliPrice?: number;

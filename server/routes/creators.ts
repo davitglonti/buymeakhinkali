@@ -73,11 +73,12 @@ creatorRoutes.get('/:slug', async (c) => {
     amount_gel: number;
     message: string;
     tier_label: string;
+    gif_url: string;
     is_club_member: boolean;
     creator_reply: string;
     created_at: string;
   }>(
-    `SELECT id, supporter_name, khinkali_count, amount_gel, message, tier_label,
+    `SELECT id, supporter_name, khinkali_count, amount_gel, message, tier_label, gif_url,
             is_club_member, creator_reply, created_at
      FROM supports
      WHERE creator_id = $1 AND payment_status = 'paid' AND hidden = FALSE
@@ -152,6 +153,7 @@ creatorRoutes.get('/:slug', async (c) => {
       amountGel: s.amount_gel,
       message: s.message,
       tierLabel: s.tier_label || '',
+      gifUrl: s.gif_url || '',
       isClubMember: Boolean(s.is_club_member),
       creatorReply: s.creator_reply || '',
       status: 'გადახდილი' as const,

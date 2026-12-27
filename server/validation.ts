@@ -152,6 +152,16 @@ export const checkoutSchema = z.object({
   message: z.string().trim().max(300).optional().default(''),
   tierLabel: z.string().trim().max(80).optional().default(''),
   youtubeUrl: z.string().trim().max(300).optional().default(''),
+  gifUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .default('')
+    .refine(
+      (v) => !v || /^preset:[a-z0-9_-]{2,24}$/i.test(v) || /^https?:\/\//i.test(v),
+      'არასწორი GIF ბმული'
+    ),
   simulateOutcome: z.enum(['paid', 'failed']).optional().default('paid'),
 });
 
@@ -301,4 +311,21 @@ export const goalUpdateSchema = z.object({
   startingAmount: z.coerce.number().int().min(0).max(100000).optional(),
   isPrimary: z.boolean().optional(),
   isActive: z.boolean().optional(),
+});
+
+export const alertTiersUpdateSchema = z.object({
+  alertTiers: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        minGel: z.coerce.number().int().min(1).max(100000),
+        maxGel: z.union([z.coerce.number().int().min(1).max(100000), z.null()]),
+        label: z.string().trim().min(1).max(40),
+        style: z.enum(['classic', 'ember', 'emerald', 'purple', 'dark', 'gold']),
+        sound: z.enum(['soft', 'chime', 'fanfare', 'epic']),
+        durationSec: z.coerce.number().int().min(3).max(20),
+      })
+    )
+    .min(1)
+    .max(8),
 });

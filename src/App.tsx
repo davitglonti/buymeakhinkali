@@ -8,6 +8,7 @@ import { SupportersPage } from './pages/SupportersPage';
 import { GreetingsPage } from './pages/GreetingsPage';
 import { GreetingGiftPage } from './pages/GreetingGiftPage';
 import { GoalPage } from './pages/GoalPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { WidgetsPage } from './pages/WidgetsPage';
 import { ProfileEditPage } from './pages/ProfileEditPage';
 import { PaymentsPage } from './pages/PaymentsPage';
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
           <Route path="/dashboard/greetings" element={<GreetingsPage />} />
           <Route path="/dashboard/goal" element={<GoalPage />} />
+          <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
           <Route path="/dashboard/widgets" element={<WidgetsPage />} />
           <Route path="/dashboard/profile" element={<ProfileEditPage />} />
           <Route path="/dashboard/payments" element={<PaymentsPage />} />

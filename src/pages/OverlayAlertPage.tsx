@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { SupraIllustration } from '../components/SupraIllustration';
+import { GifBadge } from '../components/GifBadge';
 import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
+import type { AlertTier, AlertTierSound, AlertTierStyle } from '../lib/api';
 
 interface LiveAlert {
   id: string;
@@ -10,6 +12,8 @@ interface LiveAlert {
   amountGel: number;
   message: string;
   tierLabel?: string;
+  gifUrl?: string;
+  alertTier?: AlertTier | null;
   ttsEnabled: boolean;
   isVip?: boolean;
 }
@@ -25,25 +29,95 @@ const CONFETTI_PIECES = [
   { left: '92%', top: '24%', bg: '#c8312b', delay: '0.4s', size: '8px' },
 ];
 
-function playChime(isVip = false) {
+const TIER_THEME_CLASSES: Record<
+  AlertTierStyle,
+  {
+    card: string;
+    topBadge: string;
+    pill: string;
+    heading: string;
+    msg: string;
+    iconBox: string;
+  }
+> = {
+  classic: {
+    card: 'max-w-[540px] bg-white/95 border-2 border-[#c8312b] shadow-[0_20px_50px_rgba(43,27,20,0.28)]',
+    topBadge: 'bg-[#fbe9cf] text-[#c8312b]',
+    pill: 'bg-[#c8312b] text-white',
+    heading: 'text-[#2b1b14]',
+    msg: 'text-[#7a675b] bg-[#fff6e9] border border-[#e6d3b8]',
+    iconBox: 'bg-[#fbe9cf]',
+  },
+  emerald: {
+    card: 'max-w-[560px] bg-gradient-to-b from-[#f3fbf5] to-[#e1f5e6] border-2 border-[#3f7d4e] shadow-[0_20px_50px_rgba(63,125,78,0.32)]',
+    topBadge: 'bg-[#3f7d4e] text-white',
+    pill: 'bg-[#2f6e3f] text-white',
+    heading: 'text-[#1c3b24]',
+    msg: 'text-[#2d5236] bg-white/90 border border-[#3f7d4e]/30',
+    iconBox: 'bg-white/90',
+  },
+  ember: {
+    card: 'max-w-[560px] bg-gradient-to-b from-[#fff5ef] to-[#ffe1cf] border-2 border-[#e65c2f] shadow-[0_20px_50px_rgba(230,92,47,0.34)]',
+    topBadge: 'bg-[#e65c2f] text-white',
+    pill: 'bg-gradient-to-r from-[#c8312b] to-[#e65c2f] text-white',
+    heading: 'text-[#3b180d]',
+    msg: 'text-[#5c2c1b] bg-white/90 border border-[#e65c2f]/30',
+    iconBox: 'bg-white/90',
+  },
+  purple: {
+    card: 'max-w-[580px] bg-gradient-to-b from-[#f7f2ff] to-[#ebe0ff] border-2 border-[#7c3aed] shadow-[0_20px_55px_rgba(124,58,237,0.35)]',
+    topBadge: 'bg-[#7c3aed] text-white',
+    pill: 'bg-gradient-to-r from-[#6d28d9] to-[#a855f7] text-white',
+    heading: 'text-[#2e1065]',
+    msg: 'text-[#4c1d95] bg-white/90 border border-[#7c3aed]/30',
+    iconBox: 'bg-white/90',
+  },
+  dark: {
+    card: 'max-w-[560px] bg-[#1b1614]/95 border-2 border-[#f2a93b] shadow-[0_22px_55px_rgba(0,0,0,0.55)]',
+    topBadge: 'bg-[#f2a93b] text-[#2b1b14]',
+    pill: 'bg-gradient-to-r from-[#c8312b] to-[#f2a93b] text-white',
+    heading: 'text-[#fff6e9]',
+    msg: 'text-[#e8d9c8] bg-white/10 border border-white/15',
+    iconBox: 'bg-white/10',
+  },
+  gold: {
+    card: 'max-w-[620px] bg-gradient-to-b from-[#fffaf0] via-[#fff2d6] to-[#fde4b0] border-[3px] border-[#d49617] shadow-[0_24px_65px_rgba(212,150,23,0.45)]',
+    topBadge: 'bg-[#2b1b14] text-[#ffd166]',
+    pill: 'bg-gradient-to-r from-[#b87d0e] via-[#d49617] to-[#b87d0e] text-white shadow',
+    heading: 'text-[#2b1b14]',
+    msg: 'text-[#4e3415] bg-white/85 border border-[#d49617]/50',
+    iconBox: 'bg-white/85 ring-2 ring-[#d49617]/60',
+  },
+};
+
+function playChime(sound: AlertTierSound = 'chime', isVip = false) {
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
-    const notes = isVip
-      ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] // Royal fanfare C5->G6
-      : [523.25, 659.25, 783.99]; // Warm chime C5-E5-G5
-    const step = isVip ? 0.11 : 0.09;
-    const dur = isVip ? 0.65 : 0.35;
+    const effective: AlertTierSound = isVip ? 'epic' : sound;
+    const notes =
+      effective === 'epic'
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+        : effective === 'fanfare'
+          ? [440, 554.37, 659.25, 880]
+          : effective === 'soft'
+            ? [523.25, 659.25]
+            : [523.25, 659.25, 783.99];
+    const step = effective === 'epic' ? 0.11 : 0.09;
+    const dur = effective === 'epic' ? 0.65 : effective === 'fanfare' ? 0.5 : 0.35;
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = isVip ? 'triangle' : 'triangle';
+      osc.type = effective === 'soft' ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(freq, now + i * step);
       gain.gain.setValueAtTime(0.001, now + i * step);
-      gain.gain.exponentialRampToValueAtTime(isVip ? 0.2 : 0.14, now + i * step + 0.025);
+      gain.gain.exponentialRampToValueAtTime(
+        effective === 'epic' ? 0.2 : effective === 'soft' ? 0.09 : 0.14,
+        now + i * step + 0.025
+      );
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * step + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -91,6 +165,7 @@ export function OverlayAlertPage() {
           khinkaliCount: 5,
           amountGel: 5,
           message: 'მაგარი სტრიმია! ხინკალი ჩემგან!',
+          gifUrl: 'preset:party',
           ttsEnabled: false,
         }
       : null
@@ -98,7 +173,6 @@ export function OverlayAlertPage() {
   const queueRef = useRef<LiveAlert[]>([]);
   const showingRef = useRef(false);
 
-  // Transparent background for OBS Browser Source
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
     document.body.style.backgroundColor = 'transparent';
@@ -112,21 +186,21 @@ export function OverlayAlertPage() {
       if (showingRef.current || queueRef.current.length === 0) return;
       const next = queueRef.current.shift()!;
       const vip = Boolean(next.isVip || isTamadaVip(next.tierLabel, next.amountGel));
+      const durationMs = vip
+        ? 15000
+        : Math.max(3000, Math.min(20000, (next.alertTier?.durationSec || 6.5) * 1000));
       showingRef.current = true;
       setCurrentAlert({ ...next, isVip: vip });
-      playChime(vip);
+      playChime(next.alertTier?.sound || 'chime', vip);
       speakAlert(next, vip);
 
-      setTimeout(
-        () => {
-          setCurrentAlert(null);
-          setTimeout(() => {
-            showingRef.current = false;
-            processQueue();
-          }, 400);
-        },
-        vip ? 15000 : 6500
-      );
+      setTimeout(() => {
+        setCurrentAlert(null);
+        setTimeout(() => {
+          showingRef.current = false;
+          processQueue();
+        }, 400);
+      }, durationMs);
     };
 
     const url = `/api/overlay/${encodeURIComponent(slug)}/stream?key=${encodeURIComponent(key)}`;
@@ -137,7 +211,6 @@ export function OverlayAlertPage() {
         const parsed = JSON.parse((e as MessageEvent).data) as LiveAlert;
         const vip = Boolean(parsed.isVip || isTamadaVip(parsed.tierLabel, parsed.amountGel));
         if (vip) {
-          // Priority Queue: VIP Tamada jumps straight to the front
           queueRef.current.unshift({ ...parsed, isVip: true });
         } else {
           queueRef.current.push(parsed);
@@ -160,63 +233,72 @@ export function OverlayAlertPage() {
   const vip = Boolean(
     currentAlert.isVip || isTamadaVip(currentAlert.tierLabel, currentAlert.amountGel)
   );
+  const styleKey: AlertTierStyle = vip ? 'gold' : currentAlert.alertTier?.style || 'classic';
+  const theme = TIER_THEME_CLASSES[styleKey] || TIER_THEME_CLASSES.classic;
+  const showConfetti = vip || styleKey === 'gold' || styleKey === 'purple';
   const supraDish = findSupraDish(currentAlert.tierLabel);
 
   return (
     <div className="min-h-screen w-full bg-transparent flex items-center justify-center p-[24px]">
       <div
-        className={`relative overflow-hidden w-full rounded-[28px] p-[28px] flex flex-col items-center gap-[14px] text-center animate-[bounce_0.7s_ease-out_1] ${
-          vip
-            ? 'max-w-[620px] bg-gradient-to-b from-[#fffaf0] via-[#fff2d6] to-[#fde4b0] border-[3px] border-[#d49617] shadow-[0_24px_65px_rgba(212,150,23,0.45)]'
-            : 'max-w-[540px] bg-white/95 border-2 border-[#c8312b] shadow-[0_20px_50px_rgba(43,27,20,0.28)]'
-        }`}
+        className={`relative overflow-hidden w-full rounded-[28px] p-[28px] flex flex-col items-center gap-[14px] text-center animate-[bounce_0.7s_ease-out_1] ${theme.card}`}
       >
-        {vip && (
-          <>
-            {CONFETTI_PIECES.map((c, idx) => (
-              <span
-                key={idx}
-                className="pointer-events-none absolute rounded-full animate-ping"
-                style={{
-                  left: c.left,
-                  top: c.top,
-                  width: c.size,
-                  height: c.size,
-                  backgroundColor: c.bg,
-                  animationDelay: c.delay,
-                  animationDuration: '1.8s',
-                  opacity: 0.75,
-                }}
-              />
-            ))}
-            <div className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[16px] py-[4px] text-[13px] font-black tracking-wide uppercase">
-              👑 სტრიმის თამადა · VIP 15 წმ
+        {showConfetti &&
+          CONFETTI_PIECES.map((c, idx) => (
+            <span
+              key={idx}
+              className="pointer-events-none absolute rounded-full animate-ping"
+              style={{
+                left: c.left,
+                top: c.top,
+                width: c.size,
+                height: c.size,
+                backgroundColor: c.bg,
+                animationDelay: c.delay,
+                animationDuration: '1.8s',
+                opacity: 0.75,
+              }}
+            />
+          ))}
+
+        {vip ? (
+          <div
+            className={`inline-flex items-center gap-[6px] rounded-[999px] px-[16px] py-[4px] text-[13px] font-black tracking-wide uppercase ${theme.topBadge}`}
+          >
+            👑 სტრიმის თამადა · VIP 15 წმ
+          </div>
+        ) : (
+          currentAlert.alertTier?.label && (
+            <div
+              className={`inline-flex items-center gap-[6px] rounded-[999px] px-[14px] py-[3px] text-[12px] font-black tracking-wide ${theme.topBadge}`}
+            >
+              {currentAlert.alertTier.label}
             </div>
-          </>
+          )
         )}
 
-        <div
-          className={`rounded-[26px] flex items-center justify-center shadow-inner ${
-            vip ? 'size-[122px] bg-white/85 ring-2 ring-[#d49617]/60' : 'size-[104px] bg-[#fbe9cf]'
-          }`}
-        >
-          {supraDish ? (
-            <SupraIllustration id={supraDish.id} size={vip ? 106 : 90} />
-          ) : (
-            <img
-              src="/assets/khinkali-hero-150.svg"
-              alt="ხინკალი"
-              className="size-[72px] block"
-            />
-          )}
+        <div className="flex items-center justify-center gap-[14px] flex-wrap">
+          <div
+            className={`rounded-[26px] flex items-center justify-center shadow-inner ${
+              vip ? 'size-[116px]' : 'size-[100px]'
+            } ${theme.iconBox}`}
+          >
+            {supraDish ? (
+              <SupraIllustration id={supraDish.id} size={vip ? 100 : 86} />
+            ) : (
+              <img
+                src="/assets/khinkali-hero-150.svg"
+                alt="ხინკალი"
+                className="size-[70px] block"
+              />
+            )}
+          </div>
+
+          {currentAlert.gifUrl && <GifBadge gifUrl={currentAlert.gifUrl} size="lg" />}
         </div>
 
         <div
-          className={`inline-flex items-center gap-[8px] rounded-[999px] px-[18px] py-[6px] text-[16px] font-black ${
-            vip
-              ? 'bg-gradient-to-r from-[#b87d0e] via-[#d49617] to-[#b87d0e] text-white shadow'
-              : 'bg-[#c8312b] text-white'
-          }`}
+          className={`inline-flex items-center gap-[8px] rounded-[999px] px-[18px] py-[6px] text-[16px] font-black ${theme.pill}`}
         >
           <span>
             {currentAlert.tierLabel
@@ -227,24 +309,14 @@ export function OverlayAlertPage() {
           <span>{currentAlert.amountGel} ₾</span>
         </div>
 
-        <h1
-          className={`m-0 font-black leading-tight ${
-            vip ? 'text-[#2b1b14] text-[30px]' : 'text-[#2b1b14] text-[28px]'
-          }`}
-        >
+        <h1 className={`m-0 font-black leading-tight text-[28px] ${theme.heading}`}>
           {vip
             ? `${currentAlert.supporterName} გახდა სტრიმის თამადა!`
             : `${currentAlert.supporterName} გამოგიგზავნა მხარდაჭერა!`}
         </h1>
 
         {currentAlert.message && (
-          <p
-            className={`m-0 font-bold leading-snug rounded-[16px] px-[18px] py-[12px] w-full ${
-              vip
-                ? 'text-[#4e3415] text-[20px] bg-white/85 border border-[#d49617]/50'
-                : 'text-[#7a675b] text-[19px] bg-[#fff6e9] border border-[#e6d3b8]'
-            }`}
-          >
+          <p className={`m-0 font-bold leading-snug rounded-[16px] px-[18px] py-[12px] w-full text-[19px] ${theme.msg}`}>
             „{currentAlert.message}“
           </p>
         )}

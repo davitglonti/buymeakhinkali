@@ -67,6 +67,37 @@ export interface ApiGoalWallItem extends ApiGoal {
   khinkaliPrice: number;
 }
 
+export type AlertTierStyle = 'classic' | 'ember' | 'emerald' | 'purple' | 'dark' | 'gold';
+export type AlertTierSound = 'soft' | 'chime' | 'fanfare' | 'epic';
+
+export interface AlertTier {
+  id: string;
+  minGel: number;
+  maxGel: number | null;
+  label: string;
+  style: AlertTierStyle;
+  sound: AlertTierSound;
+  durationSec: number;
+}
+
+export interface ApiAnalytics {
+  period: 'day' | 'week' | 'month';
+  creatorName: string;
+  commissionPercent: number;
+  totals: {
+    grossGel: number;
+    netGel: number;
+    donationsCount: number;
+    khinkaliCount: number;
+    uniqueDonors: number;
+    avgGel: number;
+    topDish: string | null;
+  };
+  series: { key: string; label: string; amountGel: number; count: number }[];
+  dishes: { label: string; count: number; totalGel: number; pct: number }[];
+  topDonors: { name: string; totalGel: number; donations: number }[];
+}
+
 export interface ApiCreator {
   id: string;
   slug: string;
@@ -86,6 +117,7 @@ export interface ApiCreator {
   activeGoalsCount?: number;
   verified: boolean;
   customTiers: ApiCustomTier[];
+  alertTiers?: AlertTier[];
   rewardTitle: string;
   rewardMinKhinkali: number;
   hasReward: boolean;
@@ -183,6 +215,7 @@ export interface ApiSupporter {
   amountGel: number;
   message: string;
   tierLabel?: string;
+  gifUrl?: string;
   isClubMember?: boolean;
   creatorReply?: string;
   status: 'გადახდილი';
@@ -424,6 +457,7 @@ export const api = {
       message: string;
       tierLabel?: string;
       youtubeUrl?: string;
+      gifUrl?: string;
       simulateOutcome?: 'paid' | 'failed';
     }
   ) =>
@@ -552,9 +586,17 @@ export const api = {
     request<{ goals: ApiGoal[] }>(`/api/me/goals/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
-  triggerTestAlert: () =>
+  updateAlertTiers: (alertTiers: AlertTier[]) =>
+    request<{ alertTiers: AlertTier[] }>('/api/me/alert-tiers', {
+      method: 'PATCH',
+      body: JSON.stringify({ alertTiers }),
+    }),
+  getAnalytics: (period: 'day' | 'week' | 'month') =>
+    request<ApiAnalytics>(`/api/me/analytics?period=${encodeURIComponent(period)}`),
+  triggerTestAlert: (payload?: { amountGel?: number; gifUrl?: string }) =>
     request<{ ok: boolean }>('/api/me/overlay/test', {
       method: 'POST',
+      body: payload ? JSON.stringify(payload) : undefined,
     }),
   getMediaQueue: () =>
     request<{ settings: ApiMediaSettings; items: ApiMediaQueueItem[] }>('/api/me/media-queue'),

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { query } from '../db';
-import { computeCreatorStats, type CreatorRow } from '../ledger';
+import { computeCreatorStats, parseAlertTiers, type CreatorRow } from '../ledger';
 import { getGoalByIdForCreator, listCreatorGoals } from '../goals';
 import { subscribeToCreatorEvents } from '../events';
 import type { AppEnv } from '../types';
@@ -37,6 +37,7 @@ overlayRoutes.get('/:slug/state', async (c) => {
     weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
     primaryGoal,
     goals,
+    alertTiers: parseAlertTiers(creator.alert_tiers),
     khinkaliPrice: creator.khinkali_price,
     ttsEnabled: creator.tts_enabled !== false,
   });

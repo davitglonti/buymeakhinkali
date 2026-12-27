@@ -49,7 +49,9 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS greeting_price_gel INTEGER NOT NULL DEFAULT 50;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS greeting_turnaround_days INTEGER NOT NULL DEFAULT 3;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS greeting_rush_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE creators ADD COLUMN IF NOT EXISTS alert_tiers TEXT NOT NULL DEFAULT '[]';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS tier_label TEXT NOT NULL DEFAULT '';
+    ALTER TABLE supports ADD COLUMN IF NOT EXISTS gif_url TEXT NOT NULL DEFAULT '';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS youtube_video_id TEXT NOT NULL DEFAULT '';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS youtube_url TEXT NOT NULL DEFAULT '';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS youtube_start_seconds INTEGER NOT NULL DEFAULT 0;

@@ -21,6 +21,26 @@ export const DEFAULT_MEMBERSHIP_TIERS: MembershipTier[] = [
   { id: 'club-30', title: 'VIP სუფრის წევრი', monthlyGel: 30, perk: 'კლუბის წევრის ბეჯი + სახელი ტიტრებში და დახურული ბონუსები' },
 ];
 
+export type AlertTierStyle = 'classic' | 'ember' | 'emerald' | 'purple' | 'dark' | 'gold';
+export type AlertTierSound = 'soft' | 'chime' | 'fanfare' | 'epic';
+
+export interface AlertTier {
+  id: string;
+  minGel: number;
+  maxGel: number | null;
+  label: string;
+  style: AlertTierStyle;
+  sound: AlertTierSound;
+  durationSec: number;
+}
+
+export const DEFAULT_ALERT_TIERS: AlertTier[] = [
+  { id: 'tier-1', minGel: 1, maxGel: 4, label: 'მცირე მხარდაჭერა', style: 'classic', sound: 'soft', durationSec: 5 },
+  { id: 'tier-2', minGel: 5, maxGel: 19, label: 'კარგი გახარება', style: 'emerald', sound: 'chime', durationSec: 7 },
+  { id: 'tier-3', minGel: 20, maxGel: 49, label: 'სუფრის ვარსკვლავი', style: 'purple', sound: 'fanfare', durationSec: 9 },
+  { id: 'tier-4', minGel: 50, maxGel: null, label: 'დიდი ქეიფი', style: 'gold', sound: 'epic', durationSec: 12 },
+];
+
 export interface CreatorRow {
   id: string;
   user_id: string;
@@ -58,6 +78,7 @@ export interface CreatorRow {
   greeting_price_gel?: number;
   greeting_turnaround_days?: number;
   greeting_rush_enabled?: boolean;
+  alert_tiers?: string;
   opening_khinkali_month: number;
   opening_income_month_gel: number;
   opening_balance_gel: number;
@@ -244,6 +265,61 @@ export function parseMembershipTiers(raw?: string): MembershipTier[] {
   }
 }
 
+const VALID_ALERT_STYLES = new Set<AlertTierStyle>([
+  'classic',
+  'ember',
+  'emerald',
+  'purple',
+  'dark',
+  'gold',
+]);
+const VALID_ALERT_SOUNDS = new Set<AlertTierSound>(['soft', 'chime', 'fanfare', 'epic']);
+
+export function parseAlertTiers(raw?: string): AlertTier[] {
+  if (!raw) return DEFAULT_ALERT_TIERS;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_ALERT_TIERS;
+    const valid = parsed
+      .filter(
+        (t): t is AlertTier =>
+          t &&
+          typeof t.id === 'string' &&
+          typeof t.label === 'string' &&
+          typeof t.minGel === 'number' &&
+          t.minGel >= 1
+      )
+      .map((t) => ({
+        id: t.id,
+        minGel: Math.max(1, Math.floor(t.minGel)),
+        maxGel:
+          t.maxGel === null || t.maxGel === undefined || t.maxGel === 0
+            ? null
+            : Math.max(Math.floor(t.minGel), Math.floor(Number(t.maxGel))),
+        label: t.label.trim().slice(0, 40) || 'მხარდაჭერა',
+        style: VALID_ALERT_STYLES.has(t.style) ? t.style : 'classic',
+        sound: VALID_ALERT_SOUNDS.has(t.sound) ? t.sound : 'chime',
+        durationSec: Math.max(3, Math.min(20, Math.floor(Number(t.durationSec) || 6))),
+      }))
+      .sort((a, b) => a.minGel - b.minGel)
+      .slice(0, 8);
+    return valid.length > 0 ? valid : DEFAULT_ALERT_TIERS;
+  } catch {
+    return DEFAULT_ALERT_TIERS;
+  }
+}
+
+export function matchAlertTier(tiers: AlertTier[], amountGel: number): AlertTier | null {
+  if (!tiers.length) return null;
+  const sorted = [...tiers].sort((a, b) => b.minGel - a.minGel);
+  for (const tier of sorted) {
+    if (amountGel >= tier.minGel && (tier.maxGel === null || amountGel <= tier.maxGel)) {
+      return tier;
+    }
+  }
+  return null;
+}
+
 export function serializeCreator(
   creator: CreatorRow,
   stats?: CreatorStats,
@@ -267,6 +343,7 @@ export function serializeCreator(
     goalUnit: creator.goal_unit?.trim() || 'ხინკალი',
     verified: Boolean(creator.verified),
     customTiers: parseCustomTiers(creator.custom_tiers),
+    alertTiers: parseAlertTiers(creator.alert_tiers),
     rewardTitle: creator.reward_title || '',
     rewardMinKhinkali: creator.reward_min_khinkali ?? 3,
     hasReward: Boolean(creator.reward_title && creator.reward_url),

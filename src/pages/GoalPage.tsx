@@ -226,6 +226,7 @@ export function GoalPage() {
     { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
     { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
     { label: 'მიზნები', to: '/dashboard/goal', active: true },
+    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
     { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
     { label: 'გადახდები', to: '/dashboard/payments' },
     { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },

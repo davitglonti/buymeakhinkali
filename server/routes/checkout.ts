@@ -8,7 +8,13 @@ import {
   parseYouTubeUrl,
   webhookSchema,
 } from '../validation';
-import { computeCreatorStats, parseMembershipTiers, type CreatorRow } from '../ledger';
+import {
+  computeCreatorStats,
+  matchAlertTier,
+  parseAlertTiers,
+  parseMembershipTiers,
+  type CreatorRow,
+} from '../ledger';
 import { listCreatorGoals } from '../goals';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
@@ -65,12 +71,14 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     ytStartSeconds = yt.startSeconds;
   }
 
+  const gifUrl = parsed.data.gifUrl || '';
+
   await query(
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
-       message, tier_label, youtube_video_id, youtube_url, youtube_start_seconds,
+       message, tier_label, gif_url, youtube_video_id, youtube_url, youtube_start_seconds,
        payment_status, provider_tx_id
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12)`,
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13)`,
     [
       supportId,
       creator.id,
@@ -80,6 +88,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
       amountGel,
       message,
       tierLabel,
+      gifUrl,
       ytVideoId,
       ytUrl,
       ytStartSeconds,
@@ -144,6 +153,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     amount_gel: number;
     message: string;
     tier_label: string;
+    gif_url: string;
     youtube_video_id: string;
     youtube_url: string;
     youtube_start_seconds: number;
@@ -154,7 +164,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
          paid_at = CASE WHEN $1 = 'paid' THEN NOW() ELSE paid_at END
      WHERE id = $2 AND provider_tx_id = $3 AND payment_status = 'pending'
      RETURNING id, creator_id, supporter_name, khinkali_count, amount_gel, message, tier_label,
-               youtube_video_id, youtube_url, youtube_start_seconds, payment_status`,
+               gif_url, youtube_video_id, youtube_url, youtube_start_seconds, payment_status`,
     [status, supportId, providerTxId]
   );
 
@@ -193,6 +203,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
 
       const activeGoals = await listCreatorGoals(creator.id, { includeInactive: false });
       const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
+      const alertTier = matchAlertTier(parseAlertTiers(creator.alert_tiers), row.amount_gel);
 
       // 1. Live SSE Alert to OBS Overlay & Goal Bar
       emitDonationAlert(creator.slug, {
@@ -203,6 +214,8 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         amountGel: row.amount_gel,
         message: row.message,
         tierLabel: row.tier_label || undefined,
+        gifUrl: row.gif_url || undefined,
+        alertTier,
         weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
         weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
         khinkaliPrice: creator.khinkali_price,
