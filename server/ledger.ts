@@ -79,6 +79,11 @@ export interface CreatorRow {
   greeting_turnaround_days?: number;
   greeting_rush_enabled?: boolean;
   alert_tiers?: string;
+  profanity_filter_enabled?: boolean;
+  blocked_words?: string;
+  alert_moderation_enabled?: boolean;
+  allow_external_gifs?: boolean;
+  block_links_in_messages?: boolean;
   opening_khinkali_month: number;
   opening_income_month_gel: number;
   opening_balance_gel: number;
@@ -344,6 +349,7 @@ export function serializeCreator(
     verified: Boolean(creator.verified),
     customTiers: parseCustomTiers(creator.custom_tiers),
     alertTiers: parseAlertTiers(creator.alert_tiers),
+    allowExternalGifs: creator.allow_external_gifs !== false,
     rewardTitle: creator.reward_title || '',
     rewardMinKhinkali: creator.reward_min_khinkali ?? 3,
     hasReward: Boolean(creator.reward_title && creator.reward_url),
@@ -371,6 +377,10 @@ export function serializeCreator(
       ttsEnabled: creator.tts_enabled !== false,
       rewardUrl: creator.reward_url || '',
       telegramChatId: creator.telegram_chat_id || '',
+      profanityFilterEnabled: creator.profanity_filter_enabled !== false,
+      blockedWords: creator.blocked_words || '',
+      alertModerationEnabled: Boolean(creator.alert_moderation_enabled),
+      blockLinksInMessages: creator.block_links_in_messages !== false,
     };
   }
 

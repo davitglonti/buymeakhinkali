@@ -1530,19 +1530,29 @@ export function CreatorPage() {
                     );
                   })}
                 </div>
-                <input
-                  type="url"
-                  value={customGifUrl}
-                  onChange={(e) => {
-                    setCustomGifUrl(e.target.value);
-                    if (e.target.value.trim()) setSelectedGif('');
-                  }}
-                  placeholder="ან ჩასვი GIF ბმული (https://...giphy.com/...)"
-                  className="bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] text-[13px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
-                />
+                {creator.allowExternalGifs !== false ? (
+                  <input
+                    type="url"
+                    value={customGifUrl}
+                    onChange={(e) => {
+                      setCustomGifUrl(e.target.value);
+                      if (e.target.value.trim()) setSelectedGif('');
+                    }}
+                    placeholder="ან Giphy/Tenor GIF ბმული (https://media.giphy.com/...)"
+                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] text-[13px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                  />
+                ) : (
+                  <p className="m-0 text-[12px] text-[#7a675b]">
+                    🛡️ ამ ავტორთან დაშვებულია მხოლოდ უსაფრთხო ჩაშენებული სტიკერები.
+                  </p>
+                )}
               </div>
             )}
           </div>
+
+          <p className="m-0 text-[11px] text-[#7a675b] text-center">
+            🛡️ უზრდელობა, ბმულები და საავტორო უფლებებით დაცული მასალა ავტომატურად იფილტრება.
+          </p>
 
           {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 

@@ -329,3 +329,11 @@ export const alertTiersUpdateSchema = z.object({
     .min(1)
     .max(8),
 });
+
+export const moderationSettingsSchema = z.object({
+  profanityFilterEnabled: z.boolean(),
+  blockedWords: z.string().max(2000).optional().default(''),
+  alertModerationEnabled: z.boolean(),
+  allowExternalGifs: z.boolean(),
+  blockLinksInMessages: z.boolean(),
+});

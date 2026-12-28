@@ -58,11 +58,17 @@ export interface MediaSkipEvent {
   timestamp: string;
 }
 
+export interface AlertSkipEvent {
+  type: 'alert_skip';
+  timestamp: string;
+}
+
 export type CreatorStreamEvent =
   | DonationAlertEvent
   | GoalUpdateEvent
   | MediaPlayEvent
-  | MediaSkipEvent;
+  | MediaSkipEvent
+  | AlertSkipEvent;
 
 type Listener = (event: CreatorStreamEvent) => void;
 

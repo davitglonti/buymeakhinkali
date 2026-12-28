@@ -172,6 +172,8 @@ export function OverlayAlertPage() {
   );
   const queueRef = useRef<LiveAlert[]>([]);
   const showingRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const nextTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const prevBg = document.body.style.backgroundColor;
@@ -182,6 +184,17 @@ export function OverlayAlertPage() {
   }, []);
 
   useEffect(() => {
+    const clearTimers = () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (nextTimerRef.current !== null) {
+        window.clearTimeout(nextTimerRef.current);
+        nextTimerRef.current = null;
+      }
+    };
+
     const processQueue = () => {
       if (showingRef.current || queueRef.current.length === 0) return;
       const next = queueRef.current.shift()!;
@@ -194,9 +207,10 @@ export function OverlayAlertPage() {
       playChime(next.alertTier?.sound || 'chime', vip);
       speakAlert(next, vip);
 
-      setTimeout(() => {
+      clearTimers();
+      timerRef.current = window.setTimeout(() => {
         setCurrentAlert(null);
-        setTimeout(() => {
+        nextTimerRef.current = window.setTimeout(() => {
           showingRef.current = false;
           processQueue();
         }, 400);
@@ -221,7 +235,24 @@ export function OverlayAlertPage() {
       }
     });
 
+    es.addEventListener('alert_skip', () => {
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {
+        // Ignore TTS cancel errors
+      }
+      clearTimers();
+      setCurrentAlert(null);
+      nextTimerRef.current = window.setTimeout(() => {
+        showingRef.current = false;
+        processQueue();
+      }, 250);
+    });
+
     return () => {
+      clearTimers();
       es.close();
     };
   }, [slug, key]);

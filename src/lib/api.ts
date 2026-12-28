@@ -98,6 +98,25 @@ export interface ApiAnalytics {
   topDonors: { name: string; totalGel: number; donations: number }[];
 }
 
+export interface ApiModerationSettings {
+  profanityFilterEnabled: boolean;
+  blockedWords: string;
+  alertModerationEnabled: boolean;
+  allowExternalGifs: boolean;
+  blockLinksInMessages: boolean;
+}
+
+export interface ApiPendingAlert {
+  id: string;
+  supporterName: string;
+  khinkaliCount: number;
+  amountGel: number;
+  message: string;
+  tierLabel: string;
+  gifUrl: string;
+  createdAt: string;
+}
+
 export interface ApiCreator {
   id: string;
   slug: string;
@@ -118,6 +137,7 @@ export interface ApiCreator {
   verified: boolean;
   customTiers: ApiCustomTier[];
   alertTiers?: AlertTier[];
+  allowExternalGifs?: boolean;
   rewardTitle: string;
   rewardMinKhinkali: number;
   hasReward: boolean;
@@ -593,6 +613,27 @@ export const api = {
     }),
   getAnalytics: (period: 'day' | 'week' | 'month') =>
     request<ApiAnalytics>(`/api/me/analytics?period=${encodeURIComponent(period)}`),
+  getModeration: () =>
+    request<{ settings: ApiModerationSettings; pendingAlerts: ApiPendingAlert[] }>(
+      '/api/me/moderation'
+    ),
+  updateModeration: (payload: ApiModerationSettings) =>
+    request<{ ok: boolean; settings: ApiModerationSettings }>('/api/me/moderation', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  skipCurrentAlert: () =>
+    request<{ ok: boolean }>('/api/me/alerts/skip', {
+      method: 'POST',
+    }),
+  approveAlert: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/alerts/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+    }),
+  rejectAlert: (id: string) =>
+    request<{ ok: boolean }>(`/api/me/alerts/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+    }),
   triggerTestAlert: (payload?: { amountGel?: number; gifUrl?: string }) =>
     request<{ ok: boolean }>('/api/me/overlay/test', {
       method: 'POST',

@@ -16,6 +16,7 @@ import {
   type CreatorRow,
 } from '../ledger';
 import { listCreatorGoals } from '../goals';
+import { isAllowedGifUrl, parseBlockedWords, sanitizeDonationText } from '../moderation';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -41,11 +42,31 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
 
   const supportId = crypto.randomUUID();
   const providerTxId = `bmak_${crypto.randomBytes(8).toString('hex')}`;
-  const supporterName = parsed.data.supporterName || 'ანონიმური';
-  const message = parsed.data.message || 'მხარდაჭერა ავტორს!';
+  const customWords = parseBlockedWords(creator.blocked_words);
+  const sanitizedName = sanitizeDonationText(parsed.data.supporterName || 'ანონიმური', {
+    profanityFilterEnabled: creator.profanity_filter_enabled !== false,
+    customBlockedWords: customWords,
+    blockLinks: creator.block_links_in_messages !== false,
+    collapseSpam: true,
+  });
+  const sanitizedMsg = sanitizeDonationText(parsed.data.message || 'მხარდაჭერა ავტორს!', {
+    profanityFilterEnabled: creator.profanity_filter_enabled !== false,
+    customBlockedWords: customWords,
+    blockLinks: creator.block_links_in_messages !== false,
+    collapseSpam: true,
+  });
+  const supporterName = sanitizedName.text || 'ანონიმური';
+  const message = sanitizedMsg.text || 'მხარდაჭერა ავტორს!';
   const tierLabel = parsed.data.tierLabel || '';
   const unitPrice = creator.khinkali_price;
   const amountGel = parsed.data.khinkaliCount * unitPrice;
+
+  // Validate optional GIF against allowlist and creator setting
+  const gifUrl = parsed.data.gifUrl || '';
+  const gifCheck = isAllowedGifUrl(gifUrl, creator.allow_external_gifs !== false);
+  if (!gifCheck.ok) {
+    return c.json({ error: gifCheck.error || 'არასწორი GIF ბმული' }, 400);
+  }
 
   // Validate optional YouTube Media Share link
   let ytVideoId = '';
@@ -70,8 +91,6 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     ytUrl = yt.canonicalUrl;
     ytStartSeconds = yt.startSeconds;
   }
-
-  const gifUrl = parsed.data.gifUrl || '';
 
   await query(
     `INSERT INTO supports (
@@ -205,27 +224,39 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
       const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
       const alertTier = matchAlertTier(parseAlertTiers(creator.alert_tiers), row.amount_gel);
 
-      // 1. Live SSE Alert to OBS Overlay & Goal Bar
-      emitDonationAlert(creator.slug, {
-        type: 'donation',
-        id: row.id,
-        supporterName: row.supporter_name,
-        khinkaliCount: row.khinkali_count,
-        amountGel: row.amount_gel,
-        message: row.message,
-        tierLabel: row.tier_label || undefined,
-        gifUrl: row.gif_url || undefined,
-        alertTier,
-        weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
-        weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
-        khinkaliPrice: creator.khinkali_price,
-        goalTitle: primaryGoal ? primaryGoal.title : creator.goal_title || 'ამ კვირის მიზანი',
-        goalUnit: primaryGoal ? primaryGoal.unit : creator.goal_unit?.trim() || 'ხინკალი',
-        goals: activeGoals,
-        ttsEnabled: isVip ? true : creator.tts_enabled !== false,
-        isVip,
-        timestamp: new Date().toISOString(),
-      });
+      // 1. Live SSE Alert to OBS Overlay & Goal Bar (or hold in moderation queue)
+      if (creator.alert_moderation_enabled) {
+        await query(`UPDATE supports SET alert_status = 'pending' WHERE id = $1`, [row.id]);
+        // Still update live Goal Bar silently without showing unapproved message/alert
+        if (activeGoals.length > 0) {
+          emitCreatorEvent(creator.slug, {
+            type: 'goals_updated',
+            goals: activeGoals,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      } else {
+        emitDonationAlert(creator.slug, {
+          type: 'donation',
+          id: row.id,
+          supporterName: row.supporter_name,
+          khinkaliCount: row.khinkali_count,
+          amountGel: row.amount_gel,
+          message: row.message,
+          tierLabel: row.tier_label || undefined,
+          gifUrl: row.gif_url || undefined,
+          alertTier,
+          weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
+          weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
+          khinkaliPrice: creator.khinkali_price,
+          goalTitle: primaryGoal ? primaryGoal.title : creator.goal_title || 'ამ კვირის მიზანი',
+          goalUnit: primaryGoal ? primaryGoal.unit : creator.goal_unit?.trim() || 'ხინკალი',
+          goals: activeGoals,
+          ttsEnabled: isVip ? true : creator.tts_enabled !== false,
+          isVip,
+          timestamp: new Date().toISOString(),
+        });
+      }
 
       // 2. Instant Telegram notification (fire-and-forget)
       if (creator.telegram_chat_id) {
@@ -249,7 +280,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         };
       }
 
-      // 4. Media Share queue entry (and auto-play if enabled)
+      // 4. Media Share queue entry (strictly respect media_auto_approve to prevent DMCA/copyright strikes)
       if (row.youtube_video_id) {
         const mediaId = crypto.randomUUID();
         const minGel = Math.max(1, creator.media_min_gel ?? 25);
@@ -257,7 +288,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
         const durationMultiplier =
           row.amount_gel >= minGel * 4 ? 4 : row.amount_gel >= minGel * 2 ? 2 : 1;
         const durationSeconds = isVip ? 300 : Math.min(300, baseSeconds * durationMultiplier);
-        const autoApprove = isVip ? true : Boolean(creator.media_auto_approve);
+        const autoApprove = Boolean(creator.media_auto_approve);
 
         if (autoApprove) {
           await query(
