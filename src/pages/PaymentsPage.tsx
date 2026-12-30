@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
@@ -63,17 +64,7 @@ export function PaymentsPage() {
     }
   };
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments', active: true },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/payments');
 
   return (
     <SidebarShell items={sidebarItems}>

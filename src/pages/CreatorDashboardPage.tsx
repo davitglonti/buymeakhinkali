@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
 import { useApp } from '../context/AppContext';
@@ -53,17 +54,7 @@ export function CreatorDashboardPage() {
     }
   };
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard', active: true },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard');
 
   return (
     <SidebarShell items={sidebarItems}>

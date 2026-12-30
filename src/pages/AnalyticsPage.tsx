@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { findSupraDish } from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
@@ -44,17 +45,7 @@ export function AnalyticsPage() {
     load(period);
   }, [user, authLoading, navigate, period, load]);
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics', active: true },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/analytics');
 
   const series = data?.series || [];
   const maxVal = series.reduce((m, b) => Math.max(m, b.amountGel), 0);

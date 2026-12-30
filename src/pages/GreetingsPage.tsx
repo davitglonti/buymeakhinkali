@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
 import { useApp } from '../context/AppContext';
@@ -140,17 +141,7 @@ export function GreetingsPage() {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings', active: true },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/greetings');
 
   const rushPrice = Math.round(settings.greetingPriceGel * 1.5);
 

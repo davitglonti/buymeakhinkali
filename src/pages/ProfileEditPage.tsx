@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { QrCode, downloadQrSvg } from '../components/QrCode';
 import { QrPosterBuilder } from '../components/QrPosterBuilder';
@@ -74,17 +75,7 @@ export function ProfileEditPage() {
     }
   };
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile', active: true },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/profile');
 
   return (
     <SidebarShell items={sidebarItems}>

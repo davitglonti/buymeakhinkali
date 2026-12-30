@@ -1,36 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
-import { GifBadge } from '../components/GifBadge';
+import { ModerationCard } from '../components/widgets/ModerationCard';
+import { AlertTiersCard } from '../components/widgets/AlertTiersCard';
 import { useApp } from '../context/AppContext';
 import {
   api,
   type AlertTier,
-  type AlertTierSound,
-  type AlertTierStyle,
   type ApiCustomTier,
   type ApiMediaQueueItem,
   type ApiMembershipTier,
   type ApiPendingAlert,
 } from '../lib/api';
 import { getYouTubeThumb } from '../utils/youtube';
-
-const ALERT_STYLE_OPTIONS: { id: AlertTierStyle; label: string; swatch: string }[] = [
-  { id: 'classic', label: 'კლასიკური', swatch: 'bg-[#c8312b]' },
-  { id: 'emerald', label: 'მწვანე', swatch: 'bg-[#3f7d4e]' },
-  { id: 'ember', label: 'ცეცხლი', swatch: 'bg-[#e65c2f]' },
-  { id: 'purple', label: 'იისფერი', swatch: 'bg-[#7c3aed]' },
-  { id: 'dark', label: 'Dark', swatch: 'bg-[#1b1614]' },
-  { id: 'gold', label: 'ოქროსფერი', swatch: 'bg-[#d49617]' },
-];
-
-const ALERT_SOUND_OPTIONS: { id: AlertTierSound; label: string }[] = [
-  { id: 'soft', label: 'მშვიდი' },
-  { id: 'chime', label: 'ზარი' },
-  { id: 'fanfare', label: 'ფანფარა' },
-  { id: 'epic', label: 'ეპიკური' },
-];
 
 export function WidgetsPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
@@ -265,17 +249,7 @@ export function WidgetsPage() {
     }
   };
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters' },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets', active: true },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/widgets');
 
   return (
     <SidebarShell items={sidebarItems}>
@@ -656,379 +630,36 @@ export function WidgetsPage() {
       </div>
 
       {/* 1.8 Moderation, Anti-Troll & Copyright Protection */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] sm:p-[28px] flex flex-col gap-[18px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              🛡️ მოდერაცია და უსაფრთხოება
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              უზრდელობის, სპამ-ბმულების და ქოფირაითიანი კონტენტისგან სტრიმის დაცვა.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={async () => {
-              await api.skipCurrentAlert();
-              setToast('მიმდინარე ალერტი და ხმა (TTS) გაჩერდა!');
-              setTimeout(() => setToast(null), 2500);
-            }}
-            className="self-start rounded-[999px] bg-[#fdecea] border border-[#c8312b]/30 px-[16px] py-[9px] text-[13px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer hover:bg-[#fbd9d4] transition-colors"
-          >
-            🔇 ალერტის / TTS-ის გაჩერება
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-[12px]">
-          <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={profanityFilterEnabled}
-              onChange={(e) => setProfanityFilterEnabled(e.target.checked)}
-              className="accent-[#c8312b] size-[17px] mt-[2px]"
-            />
-            <span className="flex flex-col gap-[2px]">
-              <strong className="text-[14px] text-[#2b1b14]">ცუდი სიტყვების ავტო-ფილტრი (***)</strong>
-              <span className="text-[12px] text-[#7a675b]">
-                ქართული, ინგლისური და რუსული უზრდელობა იცვლება ***-ით და TTS არ კითხულობს.
-              </span>
-            </span>
-          </label>
-
-          <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={blockLinksInMessages}
-              onChange={(e) => setBlockLinksInMessages(e.target.checked)}
-              className="accent-[#c8312b] size-[17px] mt-[2px]"
-            />
-            <span className="flex flex-col gap-[2px]">
-              <strong className="text-[14px] text-[#2b1b14]">ბმულების დაბლოკვა მესიჯებში</strong>
-              <span className="text-[12px] text-[#7a675b]">
-                სპამისა და რეკლამის ლინკები (t.me, bit.ly, http...) ავტომატურად იმალება.
-              </span>
-            </span>
-          </label>
-
-          <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={alertModerationEnabled}
-              onChange={(e) => setAlertModerationEnabled(e.target.checked)}
-              className="accent-[#c8312b] size-[17px] mt-[2px]"
-            />
-            <span className="flex flex-col gap-[2px]">
-              <strong className="text-[14px] text-[#2b1b14]">ჯერ დავამოწმო ალერტები (Manual Mode)</strong>
-              <span className="text-[12px] text-[#7a675b]">
-                დონაცია არ გავა OBS-ზე, სანამ ქვემოთ არ დააჭერ „ჩვენება სტრიმზე“.
-              </span>
-            </span>
-          </label>
-
-          <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={!allowExternalGifs}
-              onChange={(e) => setAllowExternalGifs(!e.target.checked)}
-              className="accent-[#c8312b] size-[17px] mt-[2px]"
-            />
-            <span className="flex flex-col gap-[2px]">
-              <strong className="text-[14px] text-[#2b1b14]">მხოლოდ ჩაშენებული უსაფრთხო სტიკერები</strong>
-              <span className="text-[12px] text-[#7a675b]">
-                გამორთავს გარე GIF ბმულებს (Giphy/Tenor) — 0% ქოფირაითი და NSFW რისკი.
-              </span>
-            </span>
-          </label>
-        </div>
-
-        {/* Custom Blocklist */}
-        <div className="flex flex-col gap-[6px]">
-          <label htmlFor="custom-blocked-words" className="font-bold text-[#2b1b14] text-[14px]">
-            შენი შავი სია (არასასურველი სიტყვები, მძიმით გამოყოფილი)
-          </label>
-          <textarea
-            id="custom-blocked-words"
-            value={blockedWords}
-            onChange={(e) => setBlockedWords(e.target.value)}
-            placeholder="მაგ. სიტყვა1, სიტყვა2, რეკლამა..."
-            className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[10px] h-[72px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
-          />
-        </div>
-
-        {/* Pending Alerts Moderation Queue */}
-        {(alertModerationEnabled || pendingAlerts.length > 0) && (
-          <div className="flex flex-col gap-[10px] pt-[6px] border-t border-[#e6d3b8]">
-            <div className="flex items-center justify-between gap-[8px]">
-              <span className="font-bold text-[#2b1b14] text-[15px]">
-                დასამოწმებელი ალერტები ({pendingAlerts.length})
-              </span>
-            </div>
-            {pendingAlerts.length === 0 ? (
-              <p className="m-0 text-[13px] text-[#7a675b]">
-                ამჟამად მოლოდინში ალერტები არ არის.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-[10px]">
-                {pendingAlerts.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[16px] p-[14px]"
-                  >
-                    <div className="flex items-center gap-[12px] min-w-0">
-                      {a.gifUrl && <GifBadge gifUrl={a.gifUrl} size="sm" />}
-                      <div className="min-w-0">
-                        <p className="m-0 font-bold text-[#2b1b14] text-[14px]">
-                          {a.supporterName} ·{' '}
-                          <span className="text-[#c8312b]">
-                            {a.tierLabel || `${a.khinkaliCount} ხინკალი`} ({a.amountGel} ₾)
-                          </span>
-                        </p>
-                        {a.message && (
-                          <p className="m-0 text-[13px] text-[#7a675b] break-words">
-                            „{a.message}“
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-[8px] shrink-0">
-                      <button
-                        type="button"
-                        disabled={alertBusyId === a.id}
-                        onClick={async () => {
-                          setAlertBusyId(a.id);
-                          try {
-                            await api.approveAlert(a.id);
-                            await loadModeration();
-                            setToast('ალერტი გაიგზავნა OBS-ზე!');
-                            setTimeout(() => setToast(null), 2500);
-                          } finally {
-                            setAlertBusyId(null);
-                          }
-                        }}
-                        className="rounded-[999px] bg-[#3f7d4e] text-white px-[14px] py-[7px] text-[12px] font-bold cursor-pointer disabled:opacity-50"
-                      >
-                        ✓ ჩვენება სტრიმზე
-                      </button>
-                      <button
-                        type="button"
-                        disabled={alertBusyId === a.id}
-                        onClick={async () => {
-                          setAlertBusyId(a.id);
-                          try {
-                            await api.rejectAlert(a.id);
-                            await loadModeration();
-                            setToast('ალერტი დაიბლოკა და დაიმალა.');
-                            setTimeout(() => setToast(null), 2500);
-                          } finally {
-                            setAlertBusyId(null);
-                          }
-                        }}
-                        className="rounded-[999px] bg-[#fdecea] text-[#c8312b] px-[12px] py-[7px] text-[12px] font-bold cursor-pointer disabled:opacity-50"
-                      >
-                        ✕ დაბლოკვა
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <ModerationCard
+        profanityFilterEnabled={profanityFilterEnabled}
+        setProfanityFilterEnabled={setProfanityFilterEnabled}
+        blockedWords={blockedWords}
+        setBlockedWords={setBlockedWords}
+        alertModerationEnabled={alertModerationEnabled}
+        setAlertModerationEnabled={setAlertModerationEnabled}
+        allowExternalGifs={allowExternalGifs}
+        setAllowExternalGifs={setAllowExternalGifs}
+        blockLinksInMessages={blockLinksInMessages}
+        setBlockLinksInMessages={setBlockLinksInMessages}
+        pendingAlerts={pendingAlerts}
+        alertBusyId={alertBusyId}
+        setAlertBusyId={setAlertBusyId}
+        onRefreshModeration={loadModeration}
+        onToast={(msg) => {
+          setToast(msg);
+          setTimeout(() => setToast(null), 2500);
+        }}
+      />
 
       {/* 2. Alert Design Tiers (Kisa.ge style) */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] sm:p-[28px] flex flex-col gap-[18px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              🎨 დონაციის დიზაინის დიაპაზონები (Alert Tiers)
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              სხვადასხვა თანხაზე განსხვავებული ფერი, ხმა, ბეჯი და ხანგრძლივობა სტრიმის ალერტზე.
-            </p>
-          </div>
-          {alertTiers.length < 8 && (
-            <button
-              type="button"
-              onClick={() => {
-                const last = alertTiers[alertTiers.length - 1];
-                const nextMin = last ? (last.maxGel ?? last.minGel) + 10 : 1;
-                setAlertTiers((prev) => [
-                  ...prev,
-                  {
-                    id: `tier-${Date.now()}`,
-                    minGel: nextMin,
-                    maxGel: null,
-                    label: 'ახალი დიაპაზონი',
-                    style: 'ember',
-                    sound: 'fanfare',
-                    durationSec: 8,
-                  },
-                ]);
-              }}
-              className="self-start rounded-[999px] bg-[#fbe9cf] px-[14px] py-[8px] text-[13px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer"
-            >
-              + დიაპაზონის დამატება
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-[12px]">
-          {alertTiers.map((tier, idx) => {
-            const styleInfo =
-              ALERT_STYLE_OPTIONS.find((o) => o.id === tier.style) ?? ALERT_STYLE_OPTIONS[0];
-            return (
-              <div
-                key={tier.id}
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[16px] flex flex-col gap-[12px]"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-[10px]">
-                  <div className="flex items-center gap-[8px]">
-                    <span className={`size-[14px] rounded-full shrink-0 ${styleInfo.swatch}`} />
-                    <span className="font-black text-[#2b1b14] text-[14px]">
-                      {tier.minGel} ₾ {tier.maxGel ? `– ${tier.maxGel} ₾` : '+'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-[8px]">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await api.triggerTestAlert({ amountGel: tier.minGel });
-                        setToast(`გაიგზავნა სატესტო ალერტი: ${tier.minGel} ₾ (${styleInfo.label})`);
-                        setTimeout(() => setToast(null), 3000);
-                      }}
-                      className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[5px] text-[12px] font-bold text-[#2b1b14] cursor-pointer hover:border-[#c8312b]"
-                    >
-                      🧪 ტესტი
-                    </button>
-                    {alertTiers.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAlertTiers((prev) => prev.filter((item) => item.id !== tier.id))
-                        }
-                        className="rounded-[999px] bg-[#fdecea] px-[12px] py-[5px] text-[12px] font-bold text-[#c8312b] cursor-pointer"
-                      >
-                        წაშლა
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-[10px]">
-                  <div className="flex flex-col gap-[4px]">
-                    <span className="text-[11px] font-bold text-[#7a675b]">მინ. ₾</span>
-                    <input
-                      type="number"
-                      min={1}
-                      value={tier.minGel}
-                      onChange={(e) => {
-                        const val = Math.max(1, parseInt(e.target.value, 10) || 1);
-                        setAlertTiers((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, minGel: val } : item))
-                        );
-                      }}
-                      className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-[4px]">
-                    <span className="text-[11px] font-bold text-[#7a675b]">მაქს. ₾ (ცარიელი = +)</span>
-                    <input
-                      type="number"
-                      min={tier.minGel}
-                      value={tier.maxGel ?? ''}
-                      placeholder="+"
-                      onChange={(e) => {
-                        const raw = e.target.value.trim();
-                        const val = raw ? Math.max(tier.minGel, parseInt(raw, 10) || tier.minGel) : null;
-                        setAlertTiers((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, maxGel: val } : item))
-                        );
-                      }}
-                      className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-[4px] col-span-2 sm:col-span-1">
-                    <span className="text-[11px] font-bold text-[#7a675b]">ბეჯი / სათაური</span>
-                    <input
-                      type="text"
-                      maxLength={40}
-                      value={tier.label}
-                      onChange={(e) =>
-                        setAlertTiers((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
-                        )
-                      }
-                      className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-[4px]">
-                    <span className="text-[11px] font-bold text-[#7a675b]">ხმა</span>
-                    <select
-                      value={tier.sound}
-                      onChange={(e) =>
-                        setAlertTiers((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, sound: e.target.value as AlertTierSound } : item
-                          )
-                        )
-                      }
-                      className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
-                    >
-                      {ALERT_SOUND_OPTIONS.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-[4px]">
-                    <span className="text-[11px] font-bold text-[#7a675b]">დრო (წმ)</span>
-                    <input
-                      type="number"
-                      min={3}
-                      max={20}
-                      value={tier.durationSec}
-                      onChange={(e) => {
-                        const val = Math.max(3, Math.min(20, parseInt(e.target.value, 10) || 6));
-                        setAlertTiers((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, durationSec: val } : item))
-                        );
-                      }}
-                      className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-[6px]">
-                  {ALERT_STYLE_OPTIONS.map((opt) => {
-                    const active = tier.style === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAlertTiers((prev) =>
-                            prev.map((item, i) => (i === idx ? { ...item, style: opt.id } : item))
-                          )
-                        }
-                        className={`inline-flex items-center gap-[6px] rounded-[999px] px-[10px] py-[4px] text-[12px] font-bold cursor-pointer ${
-                          active
-                            ? 'bg-[#2b1b14] text-white'
-                            : 'bg-white border border-[#e6d3b8] text-[#2b1b14]'
-                        }`}
-                      >
-                        <span className={`size-[10px] rounded-full ${opt.swatch}`} />
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <AlertTiersCard
+        alertTiers={alertTiers}
+        setAlertTiers={setAlertTiers}
+        onToast={(msg) => {
+          setToast(msg);
+          setTimeout(() => setToast(null), 3000);
+        }}
+      />
 
       {/* 2.5 Khinkali Club (Monthly Memberships) */}
       <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[18px]">

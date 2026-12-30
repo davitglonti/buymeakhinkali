@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { getDashboardNav } from '../constants/dashboardNav';
 import { SkeletonBlock } from '../components/Skeleton';
 import { TopDonorsCard } from '../components/TopDonorsCard';
 import { useApp } from '../context/AppContext';
@@ -33,17 +34,7 @@ export function SupportersPage() {
   const totalKhinkali = supporters.reduce((sum, s) => sum + s.count, 0);
   const totalGel = supporters.reduce((sum, s) => sum + s.amountGel, 0);
 
-  const sidebarItems = [
-    { label: 'მთავარი', to: '/dashboard' },
-    { label: 'მხარდამჭერები', to: '/dashboard/supporters', active: true },
-    { label: '🥂 სადღეგრძელოები', to: '/dashboard/greetings' },
-    { label: 'მიზნები', to: '/dashboard/goal' },
-    { label: 'ანალიტიკა', to: '/dashboard/analytics' },
-    { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets' },
-    { label: 'გადახდები', to: '/dashboard/payments' },
-    { label: 'გვერდის რედაქტირება', to: '/dashboard/profile' },
-    { label: 'პარამეტრები', to: '/dashboard/settings' },
-  ];
+  const sidebarItems = getDashboardNav('/dashboard/supporters');
 
   const handleSaveReply = async (supportId: string) => {
     setSavingReply(true);
