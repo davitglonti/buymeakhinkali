@@ -12,7 +12,9 @@ export type SidebarIconName =
   | 'target'
   | 'stream'
   | 'edit'
-  | 'settings';
+  | 'settings'
+  | 'users'
+  | 'shield';
 
 export interface SidebarItem {
   label: string;
@@ -99,6 +101,21 @@ function SidebarIcon({ name, active }: { name: SidebarIconName; active?: boolean
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       );
+    case 'users':
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
   }
 }
 
@@ -152,7 +169,7 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
         {groups.map(([groupName, groupItems]) => (
           <div key={groupName || 'default'} className="flex flex-col gap-[4px]">
             {groupName && (
-              <span className="px-[12px] pb-[2px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#9b8677]">
+              <span className="px-[12px] pb-[2px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#7a675b]">
                 {groupName}
               </span>
             )}
@@ -274,10 +291,10 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
           aria-label="ნავიგაციის მენიუ"
         >
           <div
-            className="fixed inset-0 bg-[#2b1b14]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#2b1b14]/45 backdrop-blur-[2px] bmak-fade-in"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-[290px] max-w-[85vw] h-full bg-white border-l border-[#e6d3b8] shadow-[0_0_40px_rgba(43,27,20,0.2)] flex flex-col px-[16px] py-[16px]">
+          <aside className="relative z-10 w-[290px] max-w-[85vw] h-full bg-white border-l border-[#e6d3b8] shadow-[0_0_40px_rgba(43,27,20,0.2)] flex flex-col px-[16px] py-[16px] bmak-slide-in-right">
             <div className="flex items-center justify-between pb-[14px] mb-[14px] border-b border-[#e6d3b8]">
               <Logo size="sm" />
               <button

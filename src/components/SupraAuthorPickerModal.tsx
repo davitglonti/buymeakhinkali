@@ -53,14 +53,14 @@ export function SupraAuthorPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#2b1b14]/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-[16px]"
+      className="fixed inset-0 z-50 bg-[#2b1b14]/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-[16px] bmak-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="supra-picker-title"
     >
       <div
-        className="w-full sm:max-w-[560px] max-h-[90vh] bg-[#fff6e9] border border-[#e6d3b8] rounded-t-[28px] sm:rounded-[28px] shadow-[0_24px_64px_rgba(43,27,20,0.28)] flex flex-col overflow-hidden"
+        className="w-full sm:max-w-[560px] max-h-[90vh] bg-[#fff6e9] border border-[#e6d3b8] rounded-t-[24px] sm:rounded-[24px] shadow-[0_24px_64px_rgba(43,27,20,0.28)] flex flex-col overflow-hidden bmak-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with selected dish */}

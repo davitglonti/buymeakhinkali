@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
+import { PublicHeader } from '../components/PublicHeader';
 import { Button, LinkButton } from '../components/Button';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
@@ -461,58 +462,7 @@ export function CreatorPage() {
 
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col">
-      {/* Desktop Nav */}
-      <header className="hidden md:flex w-full max-w-[1440px] mx-auto items-center justify-between px-[48px] lg:px-[80px] py-[24px]">
-        <Logo size="lg" />
-        <nav className="flex items-center gap-[32px]">
-          <Link
-            to="/#how-it-works"
-            className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-          >
-            როგორ მუშაობს
-          </Link>
-          <Link
-            to="/authors"
-            className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-          >
-            ავტორები
-          </Link>
-          {user ? (
-            <>
-              <button
-                type="button"
-                onClick={() => logout()}
-                className="text-[16px] font-normal text-[#7a675b] hover:text-[#c8312b] whitespace-nowrap bg-transparent border-0 p-0"
-              >
-                გამოსვლა
-              </button>
-              <LinkButton to={user.role === 'admin' ? '/admin' : '/dashboard'}>დეშბორდი</LinkButton>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/auth?mode=login"
-                className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline"
-              >
-                შესვლა
-              </Link>
-              <LinkButton to="/auth">შექმენი გვერდი</LinkButton>
-            </>
-          )}
-        </nav>
-      </header>
-
-      {/* Mobile Header */}
-      <header className="flex md:hidden w-full items-center justify-between px-[20px] pt-[24px] pb-[4px]">
-        <Logo size="sm" />
-        <button
-          type="button"
-          onClick={handleShare}
-          className="rounded-[999px] border border-[#d9c3a5] bg-white px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14]"
-        >
-          {copiedLink ? 'დაკოპირდა' : 'გაზიარება'}
-        </button>
-      </header>
+      <PublicHeader />
 
       {/* Body */}
       <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-start gap-[20px] lg:gap-[48px] px-[20px] md:px-[48px] lg:px-[120px] py-[16px] lg:py-[40px]">

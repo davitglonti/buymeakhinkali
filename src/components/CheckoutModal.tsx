@@ -30,12 +30,12 @@ export function CheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1b14]/50 backdrop-blur-[2px] p-[20px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1b14]/50 backdrop-blur-[2px] p-[20px] bmak-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-modal-title"
     >
-      <div className="w-full max-w-[460px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[32px] flex flex-col gap-[18px] relative">
+      <div className="w-full max-w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] sm:p-[32px] flex flex-col gap-[18px] relative bmak-pop-in">
         <div className="flex items-start justify-between gap-[12px]">
           <div className="flex flex-col gap-[4px]">
             <h2 id="checkout-modal-title" className="m-0 font-black text-[#2b1b14] text-[22px]">

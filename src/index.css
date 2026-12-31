@@ -10,7 +10,7 @@
   --color-primary-tint: #ffe3df;
   --color-ink: #2b1b14;
   --color-muted: #7a675b;
-  --color-placeholder: #a89686;
+  --color-placeholder: #8e7a6c;
   --color-border: #e6d3b8;
   --color-border-strong: #d9c3a5;
   --color-amber: #f2a93b;
@@ -44,4 +44,60 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #c8312b;
+  outline-offset: 2px;
+}
+
+/* Micro-interactions for drawers, overlays & modals */
+@keyframes bmak-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bmak-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bmak-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bmak-fade-in {
+  animation: bmak-fade-in 0.18s ease-out both;
+}
+
+.bmak-slide-in-right {
+  animation: bmak-slide-in-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bmak-pop-in {
+  animation: bmak-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bmak-fade-in,
+  .bmak-slide-in-right,
+  .bmak-pop-in {
+    animation: none;
+  }
 }

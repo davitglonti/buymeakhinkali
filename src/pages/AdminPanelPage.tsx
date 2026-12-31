@@ -245,12 +245,12 @@ export function AdminPanelPage() {
   };
 
   const sidebarItems = [
-    { label: 'მიმოხილვა', to: '/admin?tab=overview', active: activeTab === 'overview' },
-    { label: 'ავტორები', to: '/admin?tab=authors', active: activeTab === 'authors' },
-    { label: 'გადახდები', to: '/admin?tab=payments', active: activeTab === 'payments' },
-    { label: 'გადარიცხვები', to: '/admin?tab=payouts', active: activeTab === 'payouts' },
-    { label: 'მოდერაცია', to: '/admin?tab=moderation', active: activeTab === 'moderation' },
-    { label: 'პარამეტრები', to: '/admin?tab=settings', active: activeTab === 'settings' },
+    { label: 'მიმოხილვა', to: '/admin?tab=overview', active: activeTab === 'overview', group: 'მართვა', icon: 'home' as const },
+    { label: 'ავტორები', to: '/admin?tab=authors', active: activeTab === 'authors', group: 'მართვა', icon: 'users' as const },
+    { label: 'მოდერაცია', to: '/admin?tab=moderation', active: activeTab === 'moderation', group: 'მართვა', icon: 'shield' as const },
+    { label: 'გადახდები', to: '/admin?tab=payments', active: activeTab === 'payments', group: 'ფინანსები', icon: 'chart' as const },
+    { label: 'გადარიცხვები', to: '/admin?tab=payouts', active: activeTab === 'payouts', group: 'ფინანსები', icon: 'wallet' as const },
+    { label: 'პარამეტრები', to: '/admin?tab=settings', active: activeTab === 'settings', group: 'სისტემა', icon: 'settings' as const },
   ];
 
   const headerCopy: Record<AdminTab, { title: string; subtitle: string }> = {
