@@ -99,7 +99,6 @@ CREATE TABLE IF NOT EXISTS supports (
 );
 
 CREATE INDEX IF NOT EXISTS idx_supports_creator_status ON supports(creator_id, payment_status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_supports_supporter_user_id ON supports(supporter_user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS payouts (
   id UUID PRIMARY KEY,
