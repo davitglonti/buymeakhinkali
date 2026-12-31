@@ -30,7 +30,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/authors" element={<AuthorsPage />} />
-          <Route path="/creator" element={<CreatorPage />} />
+          <Route path="/creator" element={<Navigate to="/authors" replace />} />
           <Route path="/dashboard" element={<CreatorDashboardPage />} />
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
           <Route path="/dashboard/greetings" element={<GreetingsPage />} />

@@ -31,7 +31,6 @@ export function PaymentsPage() {
     setIban(dashboard.creator.iban);
   }, [dashboard]);
 
-  const slug = dashboard?.creator.slug || 'nika';
   const stats = dashboard?.stats;
   const payouts = dashboard?.payouts ?? [];
 

@@ -27,9 +27,10 @@ export function CreatorDashboardPage() {
   const profile = dashboard?.creator;
   const stats = dashboard?.stats;
   const supporters = dashboard?.supporters ?? [];
-  const pageUrl = `buymeakhinkali.ge/${profile?.slug || 'nika'}`;
+  const pageUrl = profile?.slug ? `buymeakhinkali.ge/${profile.slug}` : 'buymeakhinkali.ge/...';
 
   const handleCopy = async () => {
+    if (!profile?.slug) return;
     try {
       await navigator.clipboard.writeText(`https://${pageUrl}`);
     } catch {
@@ -62,7 +63,7 @@ export function CreatorDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-[16px] w-full">
         <div className="flex flex-col gap-[4px]">
           <h1 className="m-0 font-black text-[#2b1b14] text-[28px] lg:text-[32px] leading-normal">
-            გამარჯობა, {profile?.shortName || 'ნიკა'}
+            {profile?.shortName ? `გამარჯობა, ${profile.shortName}` : 'გამარჯობა'}
           </h1>
           <p className="m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
             ეს არის შენი გვერდის სტატისტიკა ამ თვეში.
@@ -73,7 +74,7 @@ export function CreatorDashboardPage() {
           <div className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[12px]">
             <span className="text-[15px] text-[#2b1b14] whitespace-nowrap">{pageUrl}</span>
           </div>
-          <Button variant="secondary" onClick={handleCopy}>
+          <Button variant="secondary" onClick={handleCopy} disabled={!profile?.slug}>
             {copied ? 'დაკოპირდა' : 'კოპირება'}
           </Button>
         </div>

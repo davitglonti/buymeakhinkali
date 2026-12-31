@@ -12,7 +12,7 @@ interface ActiveMedia {
 }
 
 export function OverlayMediaPage() {
-  const { slug = 'nika' } = useParams<{ slug: string }>();
+  const { slug = '' } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const key = searchParams.get('key') || '';
   const preview = searchParams.get('preview') === '1';
@@ -43,6 +43,7 @@ export function OverlayMediaPage() {
 
   // SSE subscription for live media_play & media_skip commands
   useEffect(() => {
+    if (!slug) return;
     const es = new EventSource(
       `/api/overlay/${encodeURIComponent(slug)}/stream?key=${encodeURIComponent(key)}`
     );

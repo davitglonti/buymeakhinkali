@@ -75,10 +75,11 @@ export function GoalPage() {
   const visibleGoals = tab === 'active' ? activeGoals : completedGoals;
   const bestPct = activeGoals.reduce((max, g) => Math.max(max, g.progressPct), 0);
 
-  const slug = dashboard?.creator.slug || 'nika';
+  const slug = dashboard?.creator.slug || '';
   const overlayKey = dashboard?.creator.overlayKey || '';
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-  const getGoalObsUrl = (goalId: string) => `${origin}/overlay/${slug}/goal/${goalId}?key=${overlayKey}`;
+  const getGoalObsUrl = (goalId: string) =>
+    slug ? `${origin}/overlay/${slug}/goal/${goalId}?key=${overlayKey}` : '';
 
   const openCreate = () => {
     setEditingGoalId(null);

@@ -3,7 +3,12 @@ import { LinkButton } from '../components/Button';
 import { useApp } from '../context/AppContext';
 
 export function PaymentFailedPage() {
-  const { featuredCreator } = useApp();
+  const { lastSupport, featuredCreator } = useApp();
+  const retryPath = lastSupport?.creatorSlug
+    ? `/${lastSupport.creatorSlug}`
+    : featuredCreator?.slug
+      ? `/${featuredCreator.slug}`
+      : '/authors';
 
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
@@ -22,7 +27,7 @@ export function PaymentFailedPage() {
           თანხა არ ჩამოგჭრია. სცადე თავიდან ან გამოიყენე სხვა ბარათი.
         </p>
 
-        <LinkButton to={`/${featuredCreator.slug}`} fullWidth>
+        <LinkButton to={retryPath} fullWidth>
           სცადე თავიდან
         </LinkButton>
 

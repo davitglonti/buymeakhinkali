@@ -11,6 +11,34 @@ export function ThankYouPage() {
   const { lastSupport } = useApp();
   const [shared, setShared] = useState(false);
   const [downloadingStory, setDownloadingStory] = useState(false);
+
+  if (!lastSupport) {
+    return (
+      <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
+        <Logo size="lg" />
+        <div className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[40px] flex flex-col gap-[16px] items-center text-center">
+          <img
+            src="/assets/khinkali-card-120.svg"
+            alt="ხინკალი"
+            className="size-[110px] block shrink-0"
+          />
+          <h1 className="m-0 font-black text-[#2b1b14] text-[26px] sm:text-[30px] leading-normal">
+            მადლობა მხარდაჭერისთვის!
+          </h1>
+          <p className="m-0 text-[#7a675b] text-[16px] leading-[25px]">
+            ბოლო გადახდის დეტალები ამ სესიაში არ მოიძებნა. შეგიძლია აირჩიო საყვარელი ავტორი და გაუგზავნო ხინკალი.
+          </p>
+          <LinkButton to="/authors" fullWidth>
+            ავტორების ნახვა
+          </LinkButton>
+          <LinkButton to="/" variant="secondary" fullWidth>
+            მთავარზე დაბრუნება
+          </LinkButton>
+        </div>
+      </div>
+    );
+  }
+
   const orderedSupra = findSupraDish(lastSupport.tierLabel);
 
   const handleShare = async () => {

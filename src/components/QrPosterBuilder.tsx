@@ -36,7 +36,7 @@ export function QrPosterBuilder({
       renderQrPosterDataUrl({
         creatorName: creatorName || 'ავტორი',
         tagline: tagline || '',
-        slug: slug || 'nika',
+        slug: slug || 'creator',
         khinkaliPrice: khinkaliPrice || 1,
         headline: headline.trim() || POSTER_PRESETS[0].text,
         theme,
@@ -55,7 +55,7 @@ export function QrPosterBuilder({
   const currentOptions = {
     creatorName: creatorName || 'ავტორი',
     tagline: tagline || '',
-    slug: slug || 'nika',
+    slug: slug || 'creator',
     khinkaliPrice: khinkaliPrice || 1,
     headline: headline.trim() || POSTER_PRESETS[0].text,
     theme,

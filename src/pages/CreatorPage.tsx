@@ -39,6 +39,43 @@ const GREETING_OCCASIONS = [
   '✨ სხვა',
 ] as const;
 
+const EMPTY_CREATOR: ApiCreator = {
+  id: '',
+  slug: '',
+  name: '',
+  shortName: '',
+  initial: '',
+  tagline: '',
+  shortTagline: '',
+  about: '',
+  avatarUrl: null,
+  khinkaliPrice: 1,
+  weeklyGoal: 0,
+  weeklyCurrent: 0,
+  goalTitle: '',
+  goalUnit: 'ხინკალი',
+  verified: false,
+  customTiers: [],
+  rewardTitle: '',
+  rewardMinKhinkali: 3,
+  hasReward: false,
+  mediaShareEnabled: false,
+  mediaMinGel: 5,
+  mediaMaxSeconds: 30,
+  mediaAutoApprove: false,
+  membershipEnabled: false,
+  membershipTiers: [],
+  greetingEnabled: false,
+  greetingPriceGel: 50,
+  greetingTurnaroundDays: 3,
+  greetingRushEnabled: false,
+  accountHolder: '',
+  iban: '',
+  socialInstagram: '',
+  socialYoutube: '',
+  socialTiktok: '',
+};
+
 export function CreatorPage() {
   const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
@@ -46,11 +83,12 @@ export function CreatorPage() {
   const hasValidInitialDish = Boolean(initialDishParam && initialDishParam in SUPRA_BY_ID);
   const initialTabParam = searchParams.get('tab');
 
-  const slug = routeSlug || 'nika';
-  const { featuredCreator, user, logout, setLastSupport, refreshFeaturedCreator } = useApp();
+  const slug = routeSlug || '';
+  const { user, logout, setLastSupport, refreshFeaturedCreator } = useApp();
   const navigate = useNavigate();
 
-  const [creator, setCreator] = useState<ApiCreator>(featuredCreator);
+  const [creator, setCreator] = useState<ApiCreator>(EMPTY_CREATOR);
+  const [loadingCreator, setLoadingCreator] = useState(true);
   const [creatorGoals, setCreatorGoals] = useState<ApiGoal[]>([]);
   const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
   const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
@@ -100,8 +138,14 @@ export function CreatorPage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
+    if (!slug) {
+      setNotFound(true);
+      setLoadingCreator(false);
+      return;
+    }
     let active = true;
     setNotFound(false);
+    setLoadingCreator(true);
     api
       .getCreatorBySlug(slug)
       .then((res) => {
@@ -124,6 +168,9 @@ export function CreatorPage() {
         if (err instanceof ApiError && err.status === 404) {
           setNotFound(true);
         }
+      })
+      .finally(() => {
+        if (active) setLoadingCreator(false);
       });
     return () => {
       active = false;
@@ -387,7 +434,26 @@ export function CreatorPage() {
           <p className="m-0 text-[#7a675b] text-[16px]">
             გვერდი <strong>buymeakhinkali.ge/{slug}</strong> არ არსებობს.
           </p>
-          <LinkButton to="/">მთავარზე დაბრუნება</LinkButton>
+          <LinkButton to="/authors">ავტორების ნახვა</LinkButton>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadingCreator && !creator.slug) {
+    return (
+      <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center gap-[20px] px-[20px]">
+        <Logo size="lg" />
+        <div className="w-full max-w-[480px] bg-white border border-[#e6d3b8] rounded-[28px] p-[32px] flex flex-col gap-[14px]">
+          <div className="flex items-center gap-[14px]">
+            <div className="size-[64px] rounded-full bg-[#fbe9cf] animate-pulse shrink-0" />
+            <div className="flex-1 flex flex-col gap-[8px]">
+              <div className="h-[18px] w-[60%] rounded-[8px] bg-[#fbe9cf] animate-pulse" />
+              <div className="h-[13px] w-[40%] rounded-[8px] bg-[#fbe9cf]/70 animate-pulse" />
+            </div>
+          </div>
+          <div className="h-[14px] w-full rounded-[8px] bg-[#fbe9cf]/70 animate-pulse" />
+          <div className="h-[14px] w-[85%] rounded-[8px] bg-[#fbe9cf]/70 animate-pulse" />
         </div>
       </div>
     );

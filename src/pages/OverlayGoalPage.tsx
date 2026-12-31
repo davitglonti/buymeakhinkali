@@ -24,7 +24,7 @@ interface StreamGoalItem {
 }
 
 export function OverlayGoalPage() {
-  const { slug = 'nika', goalId } = useParams<{ slug: string; goalId?: string }>();
+  const { slug = '', goalId } = useParams<{ slug: string; goalId?: string }>();
   const [searchParams] = useSearchParams();
   const key = searchParams.get('key') || '';
 
@@ -39,6 +39,7 @@ export function OverlayGoalPage() {
   }, []);
 
   useEffect(() => {
+    if (!slug) return;
     const applyGoalList = (list?: StreamGoalItem[]) => {
       if (!Array.isArray(list)) return;
       const match = goalId

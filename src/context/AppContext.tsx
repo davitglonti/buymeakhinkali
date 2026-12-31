@@ -24,9 +24,9 @@ export interface LastSupport {
 interface AppContextValue {
   user: ApiUser | null;
   authLoading: boolean;
-  featuredCreator: ApiCreator;
+  featuredCreator: ApiCreator | null;
   dashboard: ApiDashboardResponse | null;
-  lastSupport: LastSupport;
+  lastSupport: LastSupport | null;
   setLastSupport: (s: LastSupport) => void;
   refreshAuth: () => Promise<ApiUser | null>;
   refreshFeaturedCreator: () => Promise<void>;
@@ -34,72 +34,23 @@ interface AppContextValue {
   logout: () => Promise<void>;
 }
 
-const fallbackCreator: ApiCreator = {
-  id: '22222222-2222-4222-8222-222222222222',
-  slug: 'nika',
-  name: 'ნიკა მელაძე',
-  shortName: 'ნიკა',
-  initial: 'ნ',
-  tagline: 'მუსიკოსი და პოდკასტერი, თბილისი',
-  shortTagline: 'მუსიკოსი, თბილისი',
-  about:
-    'ვწერ სიმღერებს და ვაკეთებ ქართულ პოდკასტს. თუ შენთვის საინტერესოა, შეგიძლია ხინკლით დამიჭირო მხარი — ეს ახალი ეპიზოდების ჩაწერაში მეხმარება.',
-  avatarUrl: null,
-  khinkaliPrice: 1,
-  weeklyGoal: 40,
-  weeklyCurrent: 24,
-  goalTitle: 'ამ კვირის მიზანი',
-  goalUnit: 'ხინკალი',
-  verified: true,
-  customTiers: [],
-  rewardTitle: '',
-  rewardMinKhinkali: 3,
-  hasReward: false,
-  mediaShareEnabled: true,
-  mediaMinGel: 5,
-  mediaMaxSeconds: 30,
-  mediaAutoApprove: false,
-  membershipEnabled: true,
-  greetingEnabled: true,
-  greetingPriceGel: 50,
-  greetingTurnaroundDays: 3,
-  greetingRushEnabled: true,
-  membershipTiers: [
-    { id: 'club-5', title: 'მეგობარი', monthlyGel: 5, perk: '„კლუბის წევრის“ ბეჯი და მადლობა ყოველ თვე' },
-    { id: 'club-15', title: 'ფანი', monthlyGel: 15, perk: 'კლუბის წევრის ბეჯი + ადრეული წვდომა სიახლეებზე' },
-    { id: 'club-30', title: 'VIP სუფრის წევრი', monthlyGel: 30, perk: 'კლუბის წევრის ბეჯი + სახელი ტიტრებში და დახურული ბონუსები' },
-  ],
-  accountHolder: 'ნიკა მელაძე',
-  iban: 'GE00 XX00 0000 0000 0000 00',
-  socialInstagram: '',
-  socialYoutube: '',
-  socialTiktok: '',
-};
-
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<ApiUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [featuredCreator, setFeaturedCreator] = useState<ApiCreator>(fallbackCreator);
+  const [featuredCreator, setFeaturedCreator] = useState<ApiCreator | null>(null);
   const [dashboard, setDashboard] = useState<ApiDashboardResponse | null>(null);
-  const defaultLastSupport: LastSupport = {
-    name: 'გიო',
-    count: 3,
-    total: 3,
-    creatorName: 'ნიკა მელაძე',
-    creatorShortName: 'ნიკა',
-    creatorSlug: 'nika',
-  };
-  const [lastSupport, setLastSupportState] = useState<LastSupport>(() => {
+  const [lastSupport, setLastSupportState] = useState<LastSupport | null>(() => {
     try {
       const saved = sessionStorage.getItem('bmak_last_support');
       if (saved) return JSON.parse(saved) as LastSupport;
     } catch {
       // Ignore storage errors
     }
-    return defaultLastSupport;
+    return null;
   });
+
   const setLastSupport = useCallback((s: LastSupport) => {
     setLastSupportState(s);
     try {
@@ -124,10 +75,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshFeaturedCreator = useCallback(async () => {
     try {
-      const res = await api.getCreatorBySlug('nika');
-      setFeaturedCreator(res.creator);
+      const res = await api.listCreators();
+      const first = res.topCreators?.[0] ?? res.creators?.[0] ?? null;
+      setFeaturedCreator(first);
     } catch {
-      // Keep fallback if API is booting
+      // Keep current value if API is booting
     }
   }, []);
 
@@ -135,9 +87,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api.getDashboard();
       setDashboard(res);
-      if (res.creator.slug === 'nika') {
-        setFeaturedCreator(res.creator);
-      }
+      setFeaturedCreator((prev) => (prev && prev.slug === res.creator.slug ? res.creator : prev));
       return res;
     } catch {
       setDashboard(null);

@@ -68,10 +68,11 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage() {
-  const { featuredCreator: profile, user, dashboard } = useApp();
+  const { featuredCreator, user, dashboard } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
   const [selectedSupraDish, setSelectedSupraDish] = useState<SupraDish | null>(null);
+  const profile = creators[0] ?? featuredCreator;
   const filteredSupra =
     supraCategory === 'all'
       ? SUPRA_DISHES
@@ -114,18 +115,18 @@ export function LandingPage() {
               </LinkButton>
             )}
             <LinkButton
-              to={`/${profile.slug}`}
+              to={profile ? `/${profile.slug}` : '/authors'}
               variant="secondary"
               className="w-full sm:w-auto"
             >
-              ნახე მაგალითი
+              {profile ? 'ნახე მაგალითი' : 'ნახე ავტორები'}
             </LinkButton>
           </div>
         </div>
 
         {/* Preview Card */}
         <Link
-          to={`/${profile.slug}`}
+          to={profile ? `/${profile.slug}` : '/authors'}
           className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[28px] p-[24px] lg:p-[32px] flex flex-col gap-[20px] shrink-0 no-underline hover:border-[#d9c3a5] transition-colors"
         >
           <div className="bg-[#fbe9cf] rounded-[20px] h-[220px] w-full flex items-center justify-center">
@@ -136,62 +137,75 @@ export function LandingPage() {
             />
           </div>
 
-          <div className="flex items-center gap-[14px]">
-            {profile.avatarUrl ? (
-              <img
-                src={profile.avatarUrl}
-                alt={profile.name}
-                className="size-[52px] rounded-full object-cover shrink-0"
-              />
-            ) : (
-              <div className="size-[52px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
-                <span className="font-bold text-white text-[21.84px] leading-none">
-                  {profile.initial}
-                </span>
+          {profile ? (
+            <>
+              <div className="flex items-center gap-[14px]">
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.name}
+                    className="size-[52px] rounded-full object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="size-[52px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
+                    <span className="font-bold text-white text-[21.84px] leading-none">
+                      {profile.initial}
+                    </span>
+                  </div>
+                )}
+                <div className="flex flex-col gap-[2px] min-w-0">
+                  <p className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal whitespace-nowrap inline-flex items-center gap-[6px]">
+                    <span>{profile.name}</span>
+                    {profile.verified && <VerifiedBadge size="sm" />}
+                  </p>
+                  <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal whitespace-nowrap">
+                    {profile.shortTagline}
+                  </p>
+                </div>
               </div>
-            )}
-            <div className="flex flex-col gap-[2px] min-w-0">
-              <p className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal whitespace-nowrap inline-flex items-center gap-[6px]">
-                <span>{profile.name}</span>
-                {profile.verified && <VerifiedBadge size="sm" />}
+
+              {(() => {
+                const pg = profile.primaryGoal;
+                const cur = pg
+                  ? pg.currentAmount
+                  : profile.goalUnit === '₾'
+                    ? profile.weeklyCurrent * profile.khinkaliPrice
+                    : profile.weeklyCurrent;
+                const tgt = pg
+                  ? pg.targetAmount
+                  : profile.goalUnit === '₾'
+                    ? profile.weeklyGoal * profile.khinkaliPrice
+                    : profile.weeklyGoal;
+                const unit = pg ? pg.unit : profile.goalUnit || 'ხინკალი';
+                const label = pg ? pg.title : 'ამ კვირის მიზანი';
+                if (tgt <= 0) return null;
+                const pct = Math.min(100, Math.max(cur > 0 ? 8 : 0, Math.round((cur / tgt) * 100)));
+                return (
+                  <>
+                    <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
+                      {label}: {cur} / {tgt} {unit}
+                    </p>
+
+                    <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
+                      <div
+                        className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </>
+                );
+              })()}
+            </>
+          ) : (
+            <div className="flex flex-col gap-[6px]">
+              <p className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal">
+                შენი პირადი მხარდაჭერის გვერდი
               </p>
-              <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal whitespace-nowrap">
-                {profile.shortTagline}
+              <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal">
+                ხინკალი, ქართული სუფრა, ვიდეო-სადღეგრძელოები და OBS ალერტები.
               </p>
             </div>
-          </div>
-
-          {(() => {
-            const pg = profile.primaryGoal;
-            const cur = pg
-              ? pg.currentAmount
-              : profile.goalUnit === '₾'
-                ? profile.weeklyCurrent * profile.khinkaliPrice
-                : profile.weeklyCurrent;
-            const tgt = pg
-              ? pg.targetAmount
-              : profile.goalUnit === '₾'
-                ? profile.weeklyGoal * profile.khinkaliPrice
-                : profile.weeklyGoal;
-            const unit = pg ? pg.unit : profile.goalUnit || 'ხინკალი';
-            const label = pg ? pg.title : 'ამ კვირის მიზანი';
-            if (tgt <= 0) return null;
-            const pct = Math.min(100, Math.max(cur > 0 ? 8 : 0, Math.round((cur / tgt) * 100)));
-            return (
-              <>
-                <p className="m-0 font-bold text-[#2b1b14] text-[16px] leading-normal">
-                  {label}: {cur} / {tgt} {unit}
-                </p>
-
-                <div className="bg-[#fbe9cf] h-[10px] rounded-[5px] w-full overflow-hidden">
-                  <div
-                    className="bg-[#c8312b] h-[10px] rounded-[5px] transition-all"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </>
-            );
-          })()}
+          )}
         </Link>
       </section>
 

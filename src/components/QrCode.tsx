@@ -9,6 +9,10 @@ export function QrCode({ slug }: QrCodeProps) {
   const [svgMarkup, setSvgMarkup] = useState<string>('');
 
   useEffect(() => {
+    if (!slug) {
+      setSvgMarkup('');
+      return;
+    }
     const url = `https://buymeakhinkali.ge/${slug}`;
     QRCode.toString(url, {
       type: 'svg',

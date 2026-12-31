@@ -40,7 +40,7 @@ export function ProfileEditPage() {
     setAvatarUrl(dashboard.creator.avatarUrl);
   }, [dashboard]);
 
-  const slug = dashboard?.creator.slug || 'nika';
+  const slug = dashboard?.creator.slug || '';
 
   const handleSave = async () => {
     setSaving(true);
@@ -193,9 +193,9 @@ export function ProfileEditPage() {
           <h2 className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal">შენი QR კოდი</h2>
           <QrCode slug={slug} />
           <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal">
-            buymeakhinkali.ge/{slug}
+            buymeakhinkali.ge/{slug || '...'}
           </p>
-          <Button variant="secondary" fullWidth onClick={() => downloadQrSvg(slug)}>
+          <Button variant="secondary" fullWidth onClick={() => slug && downloadQrSvg(slug)} disabled={!slug}>
             ჩამოტვირთვა
           </Button>
         </div>
@@ -203,7 +203,7 @@ export function ProfileEditPage() {
 
       {/* Printable Offline Counter Stand / Poster Builder */}
       <QrPosterBuilder
-        creatorName={name || dashboard?.creator.name || 'ნიკა მელაძე'}
+        creatorName={name || dashboard?.creator.name || 'ავტორი'}
         tagline={tagline || dashboard?.creator.tagline || ''}
         slug={slug}
         khinkaliPrice={Math.max(1, parseInt(price, 10) || dashboard?.creator.khinkaliPrice || 1)}

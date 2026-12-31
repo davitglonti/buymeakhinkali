@@ -67,12 +67,14 @@ export function SupportersPage() {
           </p>
         </div>
 
-        <Link
-          to={`/${dashboard?.creator.slug || 'nika'}`}
-          className="inline-flex items-center justify-center rounded-[999px] bg-white border border-[#d9c3a5] px-[22px] py-[12px] text-[15px] font-bold text-[#2b1b14] hover:bg-[#fffdf9] no-underline whitespace-nowrap"
-        >
-          საჯარო გვერდის ნახვა ↗
-        </Link>
+        {dashboard?.creator.slug && (
+          <Link
+            to={`/${dashboard.creator.slug}`}
+            className="inline-flex items-center justify-center rounded-[999px] bg-white border border-[#d9c3a5] px-[22px] py-[12px] text-[15px] font-bold text-[#2b1b14] hover:bg-[#fffdf9] no-underline whitespace-nowrap"
+          >
+            საჯარო გვერდის ნახვა ↗
+          </Link>
+        )}
       </div>
 
       {!dashboard ? (

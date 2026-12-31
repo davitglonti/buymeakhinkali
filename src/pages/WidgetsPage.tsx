@@ -120,12 +120,12 @@ export function WidgetsPage() {
     );
   }, [dashboard]);
 
-  const slug = dashboard?.creator.slug || 'nika';
+  const slug = dashboard?.creator.slug || '';
   const overlayKey = dashboard?.creator.overlayKey || '';
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-  const alertUrl = `${origin}/overlay/${slug}?key=${overlayKey}`;
-  const goalUrl = `${origin}/overlay/${slug}/goal?key=${overlayKey}`;
-  const mediaUrl = `${origin}/overlay/${slug}/media?key=${overlayKey}`;
+  const alertUrl = slug ? `${origin}/overlay/${slug}?key=${overlayKey}` : '';
+  const goalUrl = slug ? `${origin}/overlay/${slug}/goal?key=${overlayKey}` : '';
+  const mediaUrl = slug ? `${origin}/overlay/${slug}/media?key=${overlayKey}` : '';
 
   const copyText = async (key: string, text: string) => {
     try {

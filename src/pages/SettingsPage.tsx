@@ -157,7 +157,7 @@ export function SettingsPage() {
               type="text"
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
-              placeholder="https://instagram.com/nika"
+              placeholder="https://instagram.com/username"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
             />
           </div>

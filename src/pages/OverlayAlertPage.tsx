@@ -152,7 +152,7 @@ function speakAlert(alert: LiveAlert, isVip: boolean) {
 }
 
 export function OverlayAlertPage() {
-  const { slug = 'nika' } = useParams<{ slug: string }>();
+  const { slug = '' } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const key = searchParams.get('key') || '';
   const preview = searchParams.get('preview') === '1';
@@ -217,6 +217,7 @@ export function OverlayAlertPage() {
       }, durationMs);
     };
 
+    if (!slug) return;
     const url = `/api/overlay/${encodeURIComponent(slug)}/stream?key=${encodeURIComponent(key)}`;
     const es = new EventSource(url);
 
