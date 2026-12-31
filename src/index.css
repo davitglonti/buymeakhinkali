@@ -94,10 +94,24 @@ button {
   animation: bmak-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes bmak-credits-scroll {
+  0% {
+    transform: translateY(110%);
+  }
+  100% {
+    transform: translateY(-110%);
+  }
+}
+
+.bmak-credits-roll {
+  animation: bmak-credits-scroll 18s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bmak-fade-in,
   .bmak-slide-in-right,
-  .bmak-pop-in {
+  .bmak-pop-in,
+  .bmak-credits-roll {
     animation: none;
   }
 }

@@ -9,6 +9,8 @@ interface GifPickerProps {
   customGifUrl: string;
   setCustomGifUrl: (v: string) => void;
   allowExternalGifs: boolean;
+  isClubMember?: boolean;
+  onClubLockedClick?: () => void;
 }
 
 export function GifPicker({
@@ -19,6 +21,8 @@ export function GifPicker({
   customGifUrl,
   setCustomGifUrl,
   allowExternalGifs,
+  isClubMember = false,
+  onClubLockedClick,
 }: GifPickerProps) {
   const hasSelection = Boolean(selectedGif || customGifUrl.trim());
   const previewValue =
@@ -61,21 +65,42 @@ export function GifPicker({
         <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[12px] flex flex-col gap-[10px]">
           <div className="grid grid-cols-4 gap-[6px]">
             {GIF_PRESETS.map((preset) => {
+              const locked = Boolean(preset.clubOnly && !isClubMember);
               const active = selectedGif === preset.key && !customGifUrl.trim();
               return (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => {
+                    if (locked) {
+                      onClubLockedClick?.();
+                      return;
+                    }
                     setSelectedGif(active ? '' : preset.key);
                     setCustomGifUrl('');
                   }}
-                  className={`flex flex-col items-center justify-center rounded-[12px] p-[8px] bg-gradient-to-br ${preset.bgClass} cursor-pointer transition-all ${
-                    active
-                      ? 'ring-2 ring-[#c8312b] scale-[1.03]'
-                      : 'border border-black/5 hover:border-[#c8312b]/40'
+                  title={
+                    locked
+                      ? 'ექსკლუზიური სტიკერი ხინკლის კლუბის წევრებისთვის'
+                      : preset.label
+                  }
+                  className={`relative flex flex-col items-center justify-center rounded-[12px] p-[8px] bg-gradient-to-br ${preset.bgClass} cursor-pointer transition-all ${
+                    locked
+                      ? 'opacity-65 grayscale-[35%] border border-[#d49617]/50 hover:opacity-90'
+                      : active
+                        ? 'ring-2 ring-[#c8312b] scale-[1.03]'
+                        : 'border border-black/5 hover:border-[#c8312b]/40'
                   }`}
                 >
+                  {preset.clubOnly && (
+                    <span
+                      className={`absolute top-[3px] right-[3px] rounded-[999px] px-[4px] py-[1px] text-[9px] font-black leading-none ${
+                        locked ? 'bg-[#2b1b14] text-[#ffd166]' : 'bg-[#d49617] text-white'
+                      }`}
+                    >
+                      {locked ? '🔒' : 'VIP'}
+                    </span>
+                  )}
                   <span className="text-[22px] leading-none">{preset.emoji}</span>
                   <span className="mt-[4px] text-[10px] font-bold text-[#2b1b14] truncate max-w-full">
                     {preset.label}
@@ -84,6 +109,11 @@ export function GifPicker({
               );
             })}
           </div>
+          {!isClubMember && (
+            <p className="m-0 text-[11px] font-bold text-[#8c5d05]">
+              🔒 დაბლოკილი ოქროსფერი სტიკერები იხსნება ხინკლის კლუბის წევრებისთვის (ფანი / VIP).
+            </p>
+          )}
           {allowExternalGifs ? (
             <input
               type="url"

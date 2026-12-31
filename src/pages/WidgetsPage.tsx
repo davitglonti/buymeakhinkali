@@ -126,6 +126,7 @@ export function WidgetsPage() {
   const alertUrl = slug ? `${origin}/overlay/${slug}?key=${overlayKey}` : '';
   const goalUrl = slug ? `${origin}/overlay/${slug}/goal?key=${overlayKey}` : '';
   const mediaUrl = slug ? `${origin}/overlay/${slug}/media?key=${overlayKey}` : '';
+  const creditsUrl = slug ? `${origin}/overlay/${slug}/credits?key=${overlayKey}` : '';
 
   const copyText = async (key: string, text: string) => {
     try {
@@ -403,6 +404,40 @@ export function WidgetsPage() {
               </div>
             );
           })()}
+
+          {/* Credits Roll Overlay Box */}
+          <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px] lg:col-span-2">
+            <div className="flex items-center justify-between gap-[8px]">
+              <span className="font-bold text-[#2b1b14] text-[15px]">
+                3. Live Credits Roll (ხინკლის კლუბის ტიტრები)
+              </span>
+              <a
+                href={creditsUrl ? `${creditsUrl}&preview=1` : '#'}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
+              >
+                პრევიუ ↗
+              </a>
+            </div>
+            <p className="m-0 text-[13px] text-[#7a675b]">
+              სტრიმის დასასრულისთვის: ავტომატურად ატრიალებს ყველა აქტიური VIP, ფანი და მეგობარი წევრის სახელს.
+            </p>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[8px]">
+              <input
+                readOnly
+                value={creditsUrl}
+                className="flex-1 bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[10px] text-[13px] text-[#7a675b] min-w-0 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => creditsUrl && copyText('credits', creditsUrl)}
+                className="rounded-[999px] bg-[#fbe9cf] px-[14px] py-[8px] text-[13px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer shrink-0"
+              >
+                {copiedKey === 'credits' ? 'დაკოპირდა' : 'ბმულის კოპირება'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

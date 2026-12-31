@@ -8,6 +8,8 @@ import {
   type CreatorRow,
 } from '../ledger';
 import { listCreatorGoals, listPublicGoalWall } from '../goals';
+import { getSessionUser } from '../auth';
+import { CLUB_TIER_META, getClubTierLevel } from '../../src/utils/clubTier';
 import type { AppEnv } from '../types';
 
 export const creatorRoutes = new Hono<AppEnv>();
@@ -64,7 +66,10 @@ creatorRoutes.get('/:slug', async (c) => {
     return c.json({ error: 'ავტორი ვერ მოიძებნა' }, 404);
   }
 
-  const stats = await computeCreatorStats(creator);
+  const [stats, sessionUser] = await Promise.all([
+    computeCreatorStats(creator),
+    getSessionUser(c).catch(() => null),
+  ]);
 
   const supportsRes = await query<{
     id: string;
@@ -90,17 +95,58 @@ creatorRoutes.get('/:slug', async (c) => {
   const membersRes = await query<{
     id: string;
     member_name: string;
+    tier_id: string;
     tier_title: string;
     monthly_gel: number;
     created_at: string;
   }>(
-    `SELECT id, member_name, tier_title, monthly_gel, created_at
+    `SELECT id, member_name, tier_id, tier_title, monthly_gel, created_at
      FROM memberships
      WHERE creator_id = $1 AND status = 'active'
-     ORDER BY created_at DESC
+     ORDER BY monthly_gel DESC, created_at DESC
      LIMIT 20`,
     [creator.id]
   );
+
+  let myClubTier: {
+    level: 'bronze' | 'silver' | 'gold';
+    tierTitle: string;
+    monthlyGel: number;
+    greetingDiscountPct: number;
+    qeifiPriority: number;
+  } | null = null;
+
+  if (sessionUser?.email) {
+    const myMemRes = await query<{
+      tier_id: string;
+      tier_title: string;
+      monthly_gel: number;
+    }>(
+      `SELECT tier_id, tier_title, monthly_gel
+       FROM memberships
+       WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
+       ORDER BY monthly_gel DESC
+       LIMIT 1`,
+      [creator.id, sessionUser.email]
+    );
+    const mem = myMemRes.rows[0];
+    if (mem) {
+      const level =
+        getClubTierLevel({
+          tierId: mem.tier_id,
+          tierTitle: mem.tier_title,
+          monthlyGel: mem.monthly_gel,
+          isClubMember: true,
+        }) || 'bronze';
+      myClubTier = {
+        level,
+        tierTitle: mem.tier_title,
+        monthlyGel: mem.monthly_gel,
+        greetingDiscountPct: CLUB_TIER_META[level].greetingDiscountPct,
+        qeifiPriority: CLUB_TIER_META[level].qeifiPriority,
+      };
+    }
+  }
 
   const [topDonors, activeGoals] = await Promise.all([
     computeTopDonors(creator.id, { includeHidden: false, limit: 5 }),
@@ -162,11 +208,13 @@ creatorRoutes.get('/:slug', async (c) => {
     members: membersRes.rows.map((m) => ({
       id: m.id,
       name: m.member_name,
+      tierId: m.tier_id,
       tierTitle: m.tier_title,
       monthlyGel: m.monthly_gel,
       createdAt: m.created_at,
     })),
     topDonors,
     activeTamada,
+    myClubTier,
   });
 });

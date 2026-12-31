@@ -16,6 +16,7 @@ export interface ApiMembershipTier {
 export interface ApiPublicMember {
   id: string;
   name: string;
+  tierId?: string;
   tierTitle: string;
   monthlyGel: number;
   createdAt: string;
@@ -449,6 +450,13 @@ export const api = {
         message: string;
         tierLabel: string;
         createdAt: string;
+      } | null;
+      myClubTier?: {
+        level: 'bronze' | 'silver' | 'gold';
+        tierTitle: string;
+        monthlyGel: number;
+        greetingDiscountPct: number;
+        qeifiPriority: number;
       } | null;
     }>(`/api/creators/${encodeURIComponent(slug)}`),
   subscribeMembership: (

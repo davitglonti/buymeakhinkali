@@ -22,6 +22,7 @@ import { PaymentFailedPage } from './pages/PaymentFailedPage';
 import { OverlayAlertPage } from './pages/OverlayAlertPage';
 import { OverlayGoalPage } from './pages/OverlayGoalPage';
 import { OverlayMediaPage } from './pages/OverlayMediaPage';
+import { OverlayCreditsPage } from './pages/OverlayCreditsPage';
 
 export default function App() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/overlay/:slug/goal" element={<OverlayGoalPage />} />
           <Route path="/overlay/:slug/goal/:goalId" element={<OverlayGoalPage />} />
           <Route path="/overlay/:slug/media" element={<OverlayMediaPage />} />
+          <Route path="/overlay/:slug/credits" element={<OverlayCreditsPage />} />
           <Route path="/g/:code" element={<GreetingGiftPage />} />
           <Route path="/:slug" element={<CreatorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

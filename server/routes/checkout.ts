@@ -17,6 +17,8 @@ import {
 } from '../ledger';
 import { listCreatorGoals } from '../goals';
 import { isAllowedGifUrl, parseBlockedWords, sanitizeDonationText } from '../moderation';
+import { isClubOnlyGif } from '../../src/data/gifLibrary';
+import { getClubTierLevel } from '../../src/utils/clubTier';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -66,6 +68,25 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   const gifCheck = isAllowedGifUrl(gifUrl, creator.allow_external_gifs !== false);
   if (!gifCheck.ok) {
     return c.json({ error: gifCheck.error || 'არასწორი GIF ბმული' }, 400);
+  }
+  if (isClubOnlyGif(gifUrl)) {
+    const sessionUser = await getSessionUser(c).catch(() => null);
+    let hasMembership = false;
+    if (sessionUser?.email) {
+      const memRes = await query(
+        `SELECT id FROM memberships
+         WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
+         LIMIT 1`,
+        [creator.id, sessionUser.email]
+      );
+      hasMembership = memRes.rows.length > 0;
+    }
+    if (!hasMembership) {
+      return c.json(
+        { error: 'ეს სტიკერი ხელმისაწვდომია მხოლოდ ხინკლის კლუბის წევრებისთვის (ფანი / VIP)' },
+        403
+      );
+    }
   }
 
   // Validate optional YouTube Media Share link
@@ -442,6 +463,12 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   const stats = await computeCreatorStats(creator);
   const activeGoals = await listCreatorGoals(creator.id, { includeInactive: false });
   const primaryGoal = activeGoals.find((g) => g.isPrimary) ?? activeGoals[0] ?? null;
+  const clubTierLevel = getClubTierLevel({
+    tierId: tier.id,
+    tierTitle: tier.title,
+    monthlyGel: tier.monthlyGel,
+    isClubMember: true,
+  });
   emitDonationAlert(creator.slug, {
     type: 'donation',
     id: supportId,
@@ -450,6 +477,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     amountGel: tier.monthlyGel,
     message,
     tierLabel,
+    clubTier: clubTierLevel,
     weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
     weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
     khinkaliPrice: creator.khinkali_price,

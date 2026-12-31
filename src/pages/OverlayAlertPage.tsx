@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { GifBadge } from '../components/GifBadge';
 import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
+import { CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
 import type { AlertTier, AlertTierSound, AlertTierStyle } from '../lib/api';
 
 interface LiveAlert {
@@ -16,6 +17,7 @@ interface LiveAlert {
   alertTier?: AlertTier | null;
   ttsEnabled: boolean;
   isVip?: boolean;
+  clubTier?: ClubTierLevel | null;
 }
 
 const CONFETTI_PIECES = [
@@ -308,6 +310,27 @@ export function OverlayAlertPage() {
             </div>
           )
         )}
+
+        {(() => {
+          const level =
+            currentAlert.clubTier ||
+            (currentAlert.tierLabel?.includes('/თვე')
+              ? getClubTierLevel({
+                  tierLabel: currentAlert.tierLabel,
+                  monthlyGel: currentAlert.amountGel,
+                  isClubMember: true,
+                })
+              : null);
+          if (!level) return null;
+          const meta = CLUB_TIER_META[level];
+          return (
+            <div
+              className={`inline-flex items-center gap-[6px] rounded-[999px] px-[12px] py-[3px] text-[12px] font-black ${meta.badgeClass}`}
+            >
+              {meta.badge}
+            </div>
+          );
+        })()}
 
         <div className="flex items-center justify-center gap-[14px] flex-wrap">
           <div

@@ -18,6 +18,7 @@ import {
   type SupraDishId,
 } from '../data/supraCatalog';
 import { extractYouTubeId, getYouTubeThumb } from '../utils/youtube';
+import { applyClubDiscount, CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
 import { useApp } from '../context/AppContext';
 import {
   api,
@@ -94,6 +95,13 @@ export function CreatorPage() {
   const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
   const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
   const [members, setMembers] = useState<ApiPublicMember[]>([]);
+  const [myClubTier, setMyClubTier] = useState<{
+    level: ClubTierLevel;
+    tierTitle: string;
+    monthlyGel: number;
+    greetingDiscountPct: number;
+    qeifiPriority: number;
+  } | null>(null);
   const [activeTamada, setActiveTamada] = useState<{
     id: string;
     name: string;
@@ -156,6 +164,7 @@ export function CreatorPage() {
         setSupporters(res.supporters);
         setTopDonors(res.topDonors ?? []);
         setMembers(res.members ?? []);
+        setMyClubTier(res.myClubTier ?? null);
         setActiveTamada(res.activeTamada ?? null);
         if (res.creator.membershipTiers?.length) {
           setSelectedClubTierId(
@@ -225,8 +234,10 @@ export function CreatorPage() {
 
   const greetingBasePrice = Math.max(5, creator.greetingPriceGel ?? 50);
   const greetingRushPrice = Math.round(greetingBasePrice * 1.5);
-  const greetingFinalGel =
+  const greetingRawGel =
     greetingRush && creator.greetingRushEnabled ? greetingRushPrice : greetingBasePrice;
+  const greetingDiscountPct = myClubTier?.greetingDiscountPct ?? 0;
+  const greetingFinalGel = applyClubDiscount(greetingRawGel, myClubTier?.level ?? null);
   const greetingTurnaround =
     greetingRush && creator.greetingRushEnabled ? 1 : creator.greetingTurnaroundDays ?? 3;
 
@@ -645,16 +656,26 @@ export function CreatorPage() {
                 </h2>
               </div>
               <div className="flex flex-wrap gap-[8px]">
-                {members.map((m) => (
-                  <span
-                    key={m.id}
-                    className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fbe9cf] border border-[#f2a93b]/50 px-[14px] py-[6px] text-[13px] font-bold text-[#2b1b14]"
-                  >
-                    <span>👑</span>
-                    <span>{m.name}</span>
-                    <span className="text-[#c8312b]">· {m.tierTitle}</span>
-                  </span>
-                ))}
+                {members.map((m) => {
+                  const level =
+                    getClubTierLevel({
+                      tierId: m.tierId,
+                      tierTitle: m.tierTitle,
+                      monthlyGel: m.monthlyGel,
+                      isClubMember: true,
+                    }) || 'bronze';
+                  const meta = CLUB_TIER_META[level];
+                  return (
+                    <span
+                      key={m.id}
+                      className={`inline-flex items-center gap-[6px] rounded-[999px] px-[14px] py-[6px] text-[13px] font-bold ${meta.badgeClass}`}
+                    >
+                      <span>{meta.badge}</span>
+                      <span>·</span>
+                      <span className="text-[#2b1b14]">{m.name}</span>
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -665,11 +686,24 @@ export function CreatorPage() {
               ბოლო მხარდამჭერები
             </h2>
             <div className="flex flex-col gap-[16px] w-full">
-              {supporters.slice(0, 5).map((s, idx) => (
+              {supporters.slice(0, 5).map((s, idx) => {
+                const clubLevel = s.isClubMember
+                  ? getClubTierLevel({
+                      tierLabel: s.tierLabel,
+                      monthlyGel: s.amountGel,
+                      isClubMember: true,
+                    }) || 'bronze'
+                  : null;
+                const clubMeta = clubLevel ? CLUB_TIER_META[clubLevel] : null;
+                return (
                 <div key={s.id} className="flex flex-col gap-[16px] w-full">
                   {idx > 0 && <div className="hidden md:block bg-[#e6d3b8] h-px w-full" />}
                   <div className="flex items-center gap-[12px] md:gap-[14px] w-full">
-                    <div className="size-[40px] md:size-[44px] rounded-full bg-[#3f7d4e] flex items-center justify-center shrink-0">
+                    <div
+                      className={`size-[40px] md:size-[44px] rounded-full bg-[#3f7d4e] flex items-center justify-center shrink-0 ${
+                        clubMeta ? clubMeta.avatarRingClass : ''
+                      }`}
+                    >
                       <span className="font-bold text-white text-[16.8px] md:text-[18.48px] leading-none">
                         {s.name[0]}
                       </span>
@@ -679,9 +713,11 @@ export function CreatorPage() {
                         <span>
                           {s.name} · {s.tierLabel ? s.tierLabel : `${s.count} ხინკალი`}
                         </span>
-                        {s.isClubMember && (
-                          <span className="inline-flex items-center gap-[4px] rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[8px] py-[2px] text-[11px] font-black">
-                            👑 კლუბის წევრი
+                        {clubMeta && (
+                          <span
+                            className={`inline-flex items-center gap-[4px] rounded-[999px] px-[8px] py-[2px] text-[11px] font-black ${clubMeta.badgeClass}`}
+                          >
+                            {clubMeta.badge}
                           </span>
                         )}
                       </p>
@@ -697,7 +733,8 @@ export function CreatorPage() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               {supporters.length === 0 && (
                 <p className="m-0 text-[#7a675b] text-[15px]">
                   იყავი პირველი, ვინც {creator.shortName}ს ხინკალს გაუგზავნის!
@@ -935,6 +972,7 @@ export function CreatorPage() {
 
               <Button type="submit" fullWidth disabled={submitting}>
                 შეუკვეთე სადღეგრძელო · {greetingFinalGel} ₾
+                {greetingDiscountPct > 0 ? ` (-${greetingDiscountPct}%)` : ''}
               </Button>
             </>
           ) : supportMode === 'club' ? (
@@ -1495,6 +1533,8 @@ export function CreatorPage() {
             customGifUrl={customGifUrl}
             setCustomGifUrl={setCustomGifUrl}
             allowExternalGifs={creator.allowExternalGifs !== false}
+            isClubMember={Boolean(myClubTier)}
+            onClubLockedClick={() => setSupportMode('club')}
           />
 
           <p className="m-0 text-[11px] text-[#7a675b] text-center">

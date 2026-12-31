@@ -5,6 +5,7 @@ export interface GifPreset {
   emoji: string;
   bgClass: string;
   animClass: string;
+  clubOnly?: boolean;
 }
 
 export const GIF_PRESETS: GifPreset[] = [
@@ -72,7 +73,53 @@ export const GIF_PRESETS: GifPreset[] = [
     bgClass: 'from-[#e0f2fe] to-[#bae6fd]',
     animClass: 'animate-bounce',
   },
+  // Exclusive Khinkali Club stickers (locked for non-members)
+  {
+    id: 'club_gold',
+    key: 'preset:club_gold',
+    label: 'ოქროს თასი',
+    emoji: '🏆',
+    bgClass: 'from-[#fff8dc] to-[#f4c44e]',
+    animClass: 'animate-bounce',
+    clubOnly: true,
+  },
+  {
+    id: 'club_diamond',
+    key: 'preset:club_diamond',
+    label: 'ბრილიანტი',
+    emoji: '💎',
+    bgClass: 'from-[#e0f7ff] to-[#93d5ff]',
+    animClass: 'animate-pulse',
+    clubOnly: true,
+  },
+  {
+    id: 'club_khinkali',
+    key: 'preset:club_khinkali',
+    label: 'VIP ხინკალი',
+    emoji: '🥟',
+    bgClass: 'from-[#fff0e0] to-[#f2a93b]',
+    animClass: 'animate-bounce',
+    clubOnly: true,
+  },
+  {
+    id: 'club_sparkles',
+    key: 'preset:club_sparkles',
+    label: 'სუფრის ჯადო',
+    emoji: '🎆',
+    bgClass: 'from-[#f3e8ff] to-[#d8b4fe]',
+    animClass: 'animate-pulse',
+    clubOnly: true,
+  },
 ];
+
+export const CLUB_ONLY_GIF_KEYS = new Set(
+  GIF_PRESETS.filter((g) => g.clubOnly).map((g) => g.key)
+);
+
+export function isClubOnlyGif(gifUrl?: string): boolean {
+  if (!gifUrl) return false;
+  return CLUB_ONLY_GIF_KEYS.has(gifUrl.trim().toLowerCase());
+}
 
 export function findGifPreset(gifUrl?: string): GifPreset | undefined {
   if (!gifUrl || !gifUrl.startsWith('preset:')) return undefined;

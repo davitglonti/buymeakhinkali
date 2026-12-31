@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
 import { query } from '../db';
-import { requireAuth } from '../auth';
+import { getSessionUser, requireAuth } from '../auth';
 import { autoConfirmExpiredGreetings, formatGeorgianDate, type CreatorRow } from '../ledger';
+import { applyClubDiscount, getClubTierLevel, getGreetingDiscountPct } from '../../src/utils/clubTier';
 import {
   greetingDeliverUrlSchema,
   greetingOrderSchema,
@@ -88,8 +89,32 @@ greetingRoutes.post('/creators/:slug/greetings', async (c) => {
   const basePrice = Math.max(5, creator.greeting_price_gel ?? 50);
   const rushAllowed = creator.greeting_rush_enabled !== false;
   const isRush = Boolean(parsed.data.isRush && rushAllowed);
-  const amountGel = isRush ? Math.round(basePrice * 1.5) : basePrice;
+  const baseAmountGel = isRush ? Math.round(basePrice * 1.5) : basePrice;
   const turnaroundDays = isRush ? 1 : Math.max(1, creator.greeting_turnaround_days ?? 3);
+
+  const sessionUser = await getSessionUser(c).catch(() => null);
+  let clubLevel: 'bronze' | 'silver' | 'gold' | null = null;
+  if (sessionUser?.email) {
+    const memRes = await query<{ tier_id: string; tier_title: string; monthly_gel: number }>(
+      `SELECT tier_id, tier_title, monthly_gel
+       FROM memberships
+       WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
+       ORDER BY monthly_gel DESC
+       LIMIT 1`,
+      [creator.id, sessionUser.email]
+    );
+    const mem = memRes.rows[0];
+    if (mem) {
+      clubLevel = getClubTierLevel({
+        tierId: mem.tier_id,
+        tierTitle: mem.tier_title,
+        monthlyGel: mem.monthly_gel,
+        isClubMember: true,
+      });
+    }
+  }
+  const discountPct = getGreetingDiscountPct(clubLevel);
+  const amountGel = applyClubDiscount(baseAmountGel, clubLevel);
 
   const id = crypto.randomUUID();
   const code = crypto.randomBytes(4).toString('hex');
@@ -132,6 +157,8 @@ greetingRoutes.post('/creators/:slug/greetings', async (c) => {
       code,
       giftPath: `/g/${code}`,
       amountGel,
+      baseAmountGel,
+      discountPct,
       isRush,
       turnaroundDays,
       occasion: parsed.data.occasion,

@@ -31,6 +31,7 @@ export interface DonationAlertEvent {
   ttsEnabled: boolean;
   isTest?: boolean;
   isVip?: boolean;
+  clubTier?: 'bronze' | 'silver' | 'gold' | null;
   timestamp: string;
 }
 
