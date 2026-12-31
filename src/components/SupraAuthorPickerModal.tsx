@@ -70,7 +70,7 @@ export function SupraAuthorPickerModal({
           }`}
         >
           <div
-            className={`size-[68px] sm:size-[76px] rounded-[20px] shrink-0 flex items-center justify-center p-[6px] ${
+            className={`size-[68px] sm:size-[76px] rounded-[18px] shrink-0 flex items-center justify-center p-[6px] ${
               dish.isVip ? 'bg-white border border-[#d49617]/50' : 'bg-[#fbe9cf]'
             }`}
           >
@@ -131,14 +131,14 @@ export function SupraAuthorPickerModal({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="მოძებნე ავტორი სახელით ან @ბმულით..."
             autoFocus
-            className="w-full bg-white border border-[#e6d3b8] rounded-[999px] px-[16px] py-[10px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+            className="w-full bg-white border border-[#e6d3b8] rounded-[999px] px-[16px] py-[10px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
           />
 
           {mySlug && (
             <Link
               to={`/${mySlug}?dish=${dish.id}`}
               onClick={onClose}
-              className="flex items-center justify-between gap-[10px] bg-[#e3f2e7]/80 hover:bg-[#e3f2e7] border border-[#3f7d4e]/30 rounded-[16px] px-[14px] py-[9px] text-[13px] font-bold text-[#2b5b36] no-underline transition-colors"
+              className="flex items-center justify-between gap-[10px] bg-[#e3f2e7]/80 hover:bg-[#e3f2e7] border border-[#3f7d4e]/30 rounded-[18px] px-[14px] py-[9px] text-[13px] font-bold text-[#2b5b36] no-underline transition-colors"
             >
               <span>ნახე / გატესტე შენს გვერდზე (/{mySlug})</span>
               <span>→</span>

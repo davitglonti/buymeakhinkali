@@ -301,7 +301,7 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="მენიუს დახურვა"
-                className="size-[34px] rounded-[10px] border border-[#e6d3b8] bg-[#fffdf9] hover:bg-[#fbe9cf] text-[#2b1b14] flex items-center justify-center cursor-pointer transition-colors"
+                className="size-[34px] rounded-[12px] border border-[#e6d3b8] bg-[#fffdf9] hover:bg-[#fbe9cf] text-[#2b1b14] flex items-center justify-center cursor-pointer transition-colors"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                   <path d="M6 6l12 12" />

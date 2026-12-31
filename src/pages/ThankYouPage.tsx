@@ -16,7 +16,7 @@ export function ThankYouPage() {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
         <Logo size="lg" />
-        <div className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[40px] flex flex-col gap-[16px] items-center text-center">
+        <div className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] sm:p-[40px] flex flex-col gap-[16px] items-center text-center">
           <img
             src="/assets/khinkali-card-120.svg"
             alt="ხინკალი"
@@ -71,9 +71,9 @@ export function ThankYouPage() {
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
       <Logo size="lg" />
 
-      <div className="w-full max-w-[560px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[40px] flex flex-col gap-[18px] items-center">
+      <div className="w-full max-w-[560px] bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] sm:p-[40px] flex flex-col gap-[18px] items-center">
         {orderedSupra ? (
-          <div className="bg-[#fbe9cf] rounded-[28px] size-[148px] flex items-center justify-center shrink-0">
+          <div className="bg-[#fbe9cf] rounded-[24px] size-[148px] flex items-center justify-center shrink-0">
             <SupraIllustration id={orderedSupra.id} size={132} />
           </div>
         ) : (
@@ -93,7 +93,7 @@ export function ThankYouPage() {
           {lastSupport.creatorName}ს წარმატებით გაეგზავნა.
         </p>
 
-        <div className="bg-[#fbe9cf] rounded-[16px] px-[20px] py-[14px] flex items-center justify-between w-full font-bold text-[16px]">
+        <div className="bg-[#fbe9cf] rounded-[18px] px-[20px] py-[14px] flex items-center justify-between w-full font-bold text-[16px]">
           <span className="text-[#2b1b14]">
             {lastSupport.tierLabel || `${lastSupport.count} ხინკალი`}
           </span>

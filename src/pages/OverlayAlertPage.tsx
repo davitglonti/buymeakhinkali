@@ -273,7 +273,7 @@ export function OverlayAlertPage() {
   return (
     <div className="min-h-screen w-full bg-transparent flex items-center justify-center p-[24px]">
       <div
-        className={`relative overflow-hidden w-full rounded-[28px] p-[28px] flex flex-col items-center gap-[14px] text-center animate-[bounce_0.7s_ease-out_1] ${theme.card}`}
+        className={`relative overflow-hidden w-full rounded-[24px] p-[28px] flex flex-col items-center gap-[14px] text-center animate-[bounce_0.7s_ease-out_1] ${theme.card}`}
       >
         {showConfetti &&
           CONFETTI_PIECES.map((c, idx) => (
@@ -311,7 +311,7 @@ export function OverlayAlertPage() {
 
         <div className="flex items-center justify-center gap-[14px] flex-wrap">
           <div
-            className={`rounded-[26px] flex items-center justify-center shadow-inner ${
+            className={`rounded-[24px] flex items-center justify-center shadow-inner ${
               vip ? 'size-[116px]' : 'size-[100px]'
             } ${theme.iconBox}`}
           >
@@ -348,7 +348,7 @@ export function OverlayAlertPage() {
         </h1>
 
         {currentAlert.message && (
-          <p className={`m-0 font-bold leading-snug rounded-[16px] px-[18px] py-[12px] w-full text-[19px] ${theme.msg}`}>
+          <p className={`m-0 font-bold leading-snug rounded-[18px] px-[18px] py-[12px] w-full text-[19px] ${theme.msg}`}>
             „{currentAlert.message}“
           </p>
         )}

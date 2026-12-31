@@ -269,12 +269,12 @@ export function WidgetsPage() {
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
         </div>
       )}
@@ -541,7 +541,7 @@ export function WidgetsPage() {
           </div>
 
           {mediaQueue.length === 0 ? (
-            <div className="rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] px-[20px] py-[22px] text-center text-[14px] text-[#7a675b]">
+            <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] px-[20px] py-[22px] text-center text-[14px] text-[#7a675b]">
               ვიდეოების რიგი ჯერ ცარიელია — როცა დონატორი YouTube ბმულს გამოგზავნის, აქ გამოჩნდება.
             </div>
           ) : (
@@ -549,7 +549,7 @@ export function WidgetsPage() {
               {mediaQueue.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] rounded-[16px] border p-[12px] ${
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] rounded-[18px] border p-[12px] ${
                     item.status === 'playing'
                       ? 'bg-[#fdecea]/60 border-[#c8312b]'
                       : 'bg-[#fffdf9] border-[#e6d3b8]'
@@ -559,7 +559,7 @@ export function WidgetsPage() {
                     <img
                       src={getYouTubeThumb(item.youtubeVideoId)}
                       alt=""
-                      className="w-[96px] h-[54px] rounded-[10px] object-cover shrink-0 bg-black"
+                      className="w-[96px] h-[54px] rounded-[12px] object-cover shrink-0 bg-black"
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-[8px] flex-wrap">
@@ -701,7 +701,7 @@ export function WidgetsPage() {
                     prev.map((t, i) => (i === idx ? { ...t, title: e.target.value } : t))
                   )
                 }
-                className="bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] font-bold text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] font-bold text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
               <div className="flex items-center gap-[8px]">
                 <input
@@ -730,7 +730,7 @@ export function WidgetsPage() {
                     );
                   }}
                   placeholder="მაგ. 15"
-                  className="w-[100px] bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] font-bold text-[15px] text-[#c8312b] outline-none focus:border-[#c8312b]"
+                  className="w-[100px] bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] font-bold text-[15px] text-[#c8312b] outline-none focus:border-[#c8312b]"
                 />
                 <span className="text-[13px] font-bold text-[#7a675b]">₾ / თვეში</span>
               </div>
@@ -742,7 +742,7 @@ export function WidgetsPage() {
                   )
                 }
                 rows={2}
-                className="bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] text-[13px] text-[#7a675b] outline-none resize-none focus:border-[#c8312b]"
+                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] text-[13px] text-[#7a675b] outline-none resize-none focus:border-[#c8312b]"
               />
             </div>
           ))}
@@ -769,7 +769,7 @@ export function WidgetsPage() {
               value={rewardTitle}
               onChange={(e) => setRewardTitle(e.target.value)}
               placeholder="მაგ. დახურული პოდკასტის ეპიზოდი / Preset pack"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -780,7 +780,7 @@ export function WidgetsPage() {
               value={rewardUrl}
               onChange={(e) => setRewardUrl(e.target.value)}
               placeholder="https://drive.google.com/... ან https://t.me/..."
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -793,7 +793,7 @@ export function WidgetsPage() {
               min={1}
               value={rewardMinKhinkali}
               onChange={(e) => setRewardMinKhinkali(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
         </div>
@@ -816,11 +816,11 @@ export function WidgetsPage() {
               value={telegramChatId}
               onChange={(e) => setTelegramChatId(e.target.value)}
               placeholder="მაგ. 123456789"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
-          <div className="bg-[#fff6e9] border border-[#e6d3b8] rounded-[16px] p-[16px] text-[14px] text-[#7a675b] leading-[22px]">
+          <div className="bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[16px] text-[14px] text-[#7a675b] leading-[22px]">
             <strong className="text-[#2b1b14]">როგორ ჩართო:</strong>
             <br />
             1. მიწერე <code>@userinfobot</code>-ს Telegram-ში შენი <code>Chat ID</code>-ის გასაგებად.

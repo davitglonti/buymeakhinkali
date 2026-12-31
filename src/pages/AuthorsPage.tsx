@@ -70,14 +70,14 @@ export function AuthorsPage() {
         <div className="flex flex-col gap-[20px]">
           {selectedDish && (
             <div
-              className={`rounded-[22px] p-[14px] sm:p-[18px] flex items-center gap-[14px] border ${
+              className={`rounded-[24px] p-[14px] sm:p-[18px] flex items-center gap-[14px] border ${
                 selectedDish.isVip
                   ? 'bg-gradient-to-r from-[#fffaf0] to-[#fdeec8] border-[#d49617]'
                   : 'bg-white border-[#e6d3b8]'
               }`}
             >
               <div
-                className={`size-[52px] rounded-[14px] shrink-0 flex items-center justify-center p-[4px] ${
+                className={`size-[52px] rounded-[12px] shrink-0 flex items-center justify-center p-[4px] ${
                   selectedDish.isVip ? 'bg-white border border-[#d49617]/40' : 'bg-[#fbe9cf]'
                 }`}
               >
@@ -147,7 +147,7 @@ export function AuthorsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ძებნა სახელით..."
-                className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[11px] sm:py-[13px] text-[15px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b] w-full sm:w-[240px]"
+                className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[11px] sm:py-[13px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b] w-full sm:w-[240px]"
               />
             </div>
           </div>
@@ -156,12 +156,12 @@ export function AuthorsPage() {
         {/* Cards Grid */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
-            <SkeletonBlock className="h-[250px] rounded-[28px]" />
-            <SkeletonBlock className="h-[250px] rounded-[28px]" />
-            <SkeletonBlock className="h-[250px] rounded-[28px]" />
+            <SkeletonBlock className="h-[250px] rounded-[24px]" />
+            <SkeletonBlock className="h-[250px] rounded-[24px]" />
+            <SkeletonBlock className="h-[250px] rounded-[24px]" />
           </div>
         ) : activeList.length === 0 ? (
-          <div className="bg-white border border-[#e6d3b8] rounded-[28px] p-[48px] text-center flex flex-col items-center gap-[12px]">
+          <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[48px] text-center flex flex-col items-center gap-[12px]">
             <img
               src="/assets/khinkali-hero-150.svg"
               alt=""
@@ -196,7 +196,7 @@ export function AuthorsPage() {
                 <Link
                   key={c.id}
                   to={selectedDish ? `/${c.slug}?dish=${selectedDish.id}` : `/${c.slug}`}
-                  className="group bg-white border border-[#e6d3b8] rounded-[28px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:border-[#c8312b]/50 hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)]"
+                  className="group bg-white border border-[#e6d3b8] rounded-[24px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:border-[#c8312b]/50 hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)]"
                 >
                   {/* Top row: Rank / New pill + Khinkali counter */}
                   <div className="flex items-center justify-between gap-[10px]">

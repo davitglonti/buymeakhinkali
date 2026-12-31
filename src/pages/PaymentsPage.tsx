@@ -78,19 +78,19 @@ export function PaymentsPage() {
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
         </div>
       )}
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px] items-start w-full">
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[24px] flex flex-col gap-[8px] items-start">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[24px] flex flex-col gap-[8px] items-start">
           <span className="text-[15px] text-[#7a675b]">გასატანი თანხა</span>
           <span className="font-black text-[40px] leading-normal text-[#c8312b]">
             {stats?.availableBalanceGel ?? 0} ₾
@@ -104,14 +104,14 @@ export function PaymentsPage() {
           </Button>
         </div>
 
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[24px] flex flex-col gap-[8px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[24px] flex flex-col gap-[8px]">
           <span className="text-[15px] text-[#7a675b]">მიმდინარე გატანა</span>
           <span className="font-black text-[40px] leading-normal text-[#2b1b14]">
             {stats?.pendingPayoutGel ?? 0} ₾
           </span>
         </div>
 
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[24px] flex flex-col gap-[8px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[24px] flex flex-col gap-[8px]">
           <span className="text-[15px] text-[#7a675b]">სულ მიღებული</span>
           <span className="font-black text-[40px] leading-normal text-[#2b1b14]">
             {(stats?.totalReceivedGel ?? 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₾
@@ -135,7 +135,7 @@ export function PaymentsPage() {
               value={holder}
               onChange={(e) => setHolder(e.target.value)}
               onBlur={handleSaveBank}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -149,53 +149,82 @@ export function PaymentsPage() {
               value={iban}
               onChange={(e) => setIban(e.target.value)}
               onBlur={handleSaveBank}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
         </div>
       </div>
 
-      {/* Payout history table */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] overflow-x-auto w-full">
-        <div className="px-[28px] py-[20px]">
+      {/* Payout history table / mobile cards */}
+      <div className="bg-white border border-[#e6d3b8] rounded-[24px] overflow-hidden w-full">
+        <div className="px-[20px] md:px-[28px] py-[18px] md:py-[20px]">
           <h2 className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal">
             გატანის ისტორია
           </h2>
         </div>
 
-        <div className="min-w-[680px]">
-          <div className="bg-[#fffdf9] flex gap-[16px] px-[28px] py-[12px] text-[13px] font-bold text-[#7a675b]">
-            <div className="w-[200px] shrink-0">თარიღი</div>
-            <div className="w-[140px] shrink-0">თანხა</div>
-            <div className="flex-1 min-w-0">ანგარიში</div>
-            <div className="w-[160px] shrink-0">სტატუსი</div>
-          </div>
-
+        {/* Mobile stacked cards */}
+        <div className="md:hidden flex flex-col divide-y divide-[#e6d3b8] border-t border-[#e6d3b8]">
           {payouts.map((p) => (
-            <div key={p.id}>
-              <div className="bg-[#e6d3b8] h-px w-full" />
-              <div className="flex gap-[16px] items-center px-[28px] py-[16px]">
-                <div className="w-[200px] shrink-0 font-bold text-[#2b1b14] text-[16px]">
-                  {p.date}
-                </div>
-                <div className="w-[140px] shrink-0 text-[#2b1b14] text-[16px]">{p.amount} ₾</div>
-                <div className="flex-1 min-w-0 text-[#2b1b14] text-[16px]">{p.account}</div>
-                <div className="w-[160px] shrink-0 flex">
-                  <span
-                    className={`inline-flex font-bold text-[13px] px-[12px] py-[4px] rounded-[999px] whitespace-nowrap ${
-                      p.status === 'გადარიცხულია'
-                        ? 'bg-[#e3f2e7] text-[#3f7d4e]'
-                        : p.status === 'უარყოფილია'
-                          ? 'bg-[#fdecea] text-[#c8312b]'
-                          : 'bg-[#fbe9cf] text-[#c8312b]'
-                    }`}
-                  >
-                    {p.status}
-                  </span>
-                </div>
+            <div key={p.id} className="px-[20px] py-[16px] flex flex-col gap-[8px]">
+              <div className="flex items-center justify-between gap-[10px]">
+                <span className="font-bold text-[#2b1b14] text-[15px]">{p.date}</span>
+                <span
+                  className={`inline-flex font-bold text-[12px] px-[10px] py-[3px] rounded-[999px] whitespace-nowrap shrink-0 ${
+                    p.status === 'გადარიცხულია'
+                      ? 'bg-[#e3f2e7] text-[#3f7d4e]'
+                      : p.status === 'უარყოფილია'
+                        ? 'bg-[#fdecea] text-[#c8312b]'
+                        : 'bg-[#fbe9cf] text-[#c8312b]'
+                  }`}
+                >
+                  {p.status}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-[10px] text-[14px]">
+                <span className="text-[#7a675b] truncate">{p.account}</span>
+                <span className="font-black text-[#2b1b14] whitespace-nowrap">{p.amount} ₾</span>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto">
+          <div className="min-w-[680px]">
+            <div className="bg-[#fffdf9] flex gap-[16px] px-[28px] py-[12px] text-[13px] font-bold text-[#7a675b]">
+              <div className="w-[200px] shrink-0">თარიღი</div>
+              <div className="w-[140px] shrink-0">თანხა</div>
+              <div className="flex-1 min-w-0">ანგარიში</div>
+              <div className="w-[160px] shrink-0">სტატუსი</div>
+            </div>
+
+            {payouts.map((p) => (
+              <div key={p.id}>
+                <div className="bg-[#e6d3b8] h-px w-full" />
+                <div className="flex gap-[16px] items-center px-[28px] py-[16px]">
+                  <div className="w-[200px] shrink-0 font-bold text-[#2b1b14] text-[16px]">
+                    {p.date}
+                  </div>
+                  <div className="w-[140px] shrink-0 text-[#2b1b14] text-[16px]">{p.amount} ₾</div>
+                  <div className="flex-1 min-w-0 text-[#2b1b14] text-[16px]">{p.account}</div>
+                  <div className="w-[160px] shrink-0 flex">
+                    <span
+                      className={`inline-flex font-bold text-[13px] px-[12px] py-[4px] rounded-[999px] whitespace-nowrap ${
+                        p.status === 'გადარიცხულია'
+                          ? 'bg-[#e3f2e7] text-[#3f7d4e]'
+                          : p.status === 'უარყოფილია'
+                            ? 'bg-[#fdecea] text-[#c8312b]'
+                            : 'bg-[#fbe9cf] text-[#c8312b]'
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </SidebarShell>

@@ -60,7 +60,7 @@ export function ModerationCard({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-[12px]">
-        <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
+        <label className="flex items-start gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
           <input
             type="checkbox"
             checked={profanityFilterEnabled}
@@ -75,7 +75,7 @@ export function ModerationCard({
           </span>
         </label>
 
-        <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
+        <label className="flex items-start gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
           <input
             type="checkbox"
             checked={blockLinksInMessages}
@@ -90,7 +90,7 @@ export function ModerationCard({
           </span>
         </label>
 
-        <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
+        <label className="flex items-start gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
           <input
             type="checkbox"
             checked={alertModerationEnabled}
@@ -105,7 +105,7 @@ export function ModerationCard({
           </span>
         </label>
 
-        <label className="flex items-start gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
+        <label className="flex items-start gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] cursor-pointer">
           <input
             type="checkbox"
             checked={!allowExternalGifs}
@@ -131,7 +131,7 @@ export function ModerationCard({
           value={blockedWords}
           onChange={(e) => setBlockedWords(e.target.value)}
           placeholder="მაგ. სიტყვა1, სიტყვა2, რეკლამა..."
-          className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[10px] h-[72px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
+          className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[10px] h-[72px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
         />
       </div>
 
@@ -152,7 +152,7 @@ export function ModerationCard({
               {pendingAlerts.map((a) => (
                 <div
                   key={a.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[16px] p-[14px]"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[14px]"
                 >
                   <div className="flex items-center gap-[12px] min-w-0">
                     {a.gifUrl && <GifBadge gifUrl={a.gifUrl} size="sm" />}

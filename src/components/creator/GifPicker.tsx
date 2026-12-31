@@ -58,7 +58,7 @@ export function GifPicker({
       )}
 
       {open && (
-        <div className="rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[12px] flex flex-col gap-[10px]">
+        <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[12px] flex flex-col gap-[10px]">
           <div className="grid grid-cols-4 gap-[6px]">
             {GIF_PRESETS.map((preset) => {
               const active = selectedGif === preset.key && !customGifUrl.trim();
@@ -93,7 +93,7 @@ export function GifPicker({
                 if (e.target.value.trim()) setSelectedGif('');
               }}
               placeholder="ან Giphy/Tenor GIF ბმული (https://media.giphy.com/...)"
-              className="bg-white border border-[#e6d3b8] rounded-[10px] px-[12px] py-[8px] text-[13px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] text-[13px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           ) : (
             <p className="m-0 text-[12px] text-[#7a675b]">

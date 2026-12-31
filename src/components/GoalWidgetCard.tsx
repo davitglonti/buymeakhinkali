@@ -87,7 +87,7 @@ export function GoalWidgetCard({
 
   return (
     <div
-      className={`w-full rounded-[20px] flex flex-col ${
+      className={`w-full rounded-[18px] flex flex-col ${
         compact ? 'px-[16px] py-[12px] gap-[8px]' : 'px-[22px] py-[16px] gap-[10px]'
       } ${styles.card}`}
     >

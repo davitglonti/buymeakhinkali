@@ -183,7 +183,7 @@ export function QrPosterBuilder({
               maxLength={80}
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function QrPosterBuilder({
 
         {/* Live Preview */}
         <div className="w-full xl:w-[320px] shrink-0 flex flex-col items-center gap-[10px]">
-          <div className="w-full max-w-[300px] aspect-[1240/1748] rounded-[20px] overflow-hidden border border-[#e6d3b8] shadow-[0_14px_34px_rgba(43,27,20,0.12)] bg-[#fff6e9]">
+          <div className="w-full max-w-[300px] aspect-[1240/1748] rounded-[18px] overflow-hidden border border-[#e6d3b8] shadow-[0_14px_34px_rgba(43,27,20,0.12)] bg-[#fff6e9]">
             {previewUrl ? (
               <img
                 src={previewUrl}

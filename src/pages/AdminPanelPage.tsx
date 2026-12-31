@@ -297,18 +297,18 @@ export function AdminPanelPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ძებნა..."
-            className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[10px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b] sm:w-[240px]"
+            className="bg-white border border-[#e6d3b8] rounded-[999px] px-[18px] py-[10px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b] sm:w-[240px]"
           />
         )}
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
         </div>
       )}
@@ -330,7 +330,7 @@ export function AdminPanelPage() {
               required
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -342,7 +342,7 @@ export function AdminPanelPage() {
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
               placeholder="••••••••"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -362,21 +362,21 @@ export function AdminPanelPage() {
           {/* KPI Stats Row */}
           {activeTab !== 'settings' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[16px] w-full">
-              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[22px] flex flex-col gap-[6px]">
+              <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[22px] flex flex-col gap-[6px]">
                 <span className="text-[14px] text-[#7a675b]">რეგისტრირებული ავტორები</span>
                 <span className="font-black text-[36px] leading-normal text-[#2b1b14]">
                   {data.stats.authorsCount}
                 </span>
               </div>
 
-              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[22px] flex flex-col gap-[6px]">
+              <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[22px] flex flex-col gap-[6px]">
                 <span className="text-[14px] text-[#7a675b]">ამ თვის ბრუნვა</span>
                 <span className="font-black text-[36px] leading-normal text-[#2b1b14]">
                   {data.stats.monthlyTurnoverGel} ₾
                 </span>
               </div>
 
-              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[22px] flex flex-col gap-[6px]">
+              <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[22px] flex flex-col gap-[6px]">
                 <span className="text-[14px] text-[#7a675b]">
                   პლატფორმის საკომისიო ({data.settings?.commissionPercent ?? 5}%)
                 </span>
@@ -385,7 +385,7 @@ export function AdminPanelPage() {
                 </span>
               </div>
 
-              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[22px] flex flex-col gap-[6px]">
+              <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[22px] flex flex-col gap-[6px]">
                 <span className="text-[14px] text-[#7a675b]">მოლოდინში გატანა</span>
                 <span className="font-black text-[36px] leading-normal text-[#c8312b]">
                   {data.stats.pendingCount} ({data.stats.pendingGel} ₾)
@@ -623,7 +623,7 @@ export function AdminPanelPage() {
                   {data?.disputedGreetings.map((g) => (
                     <div
                       key={g.id}
-                      className="rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[16px] flex flex-col md:flex-row md:items-center justify-between gap-[12px]"
+                      className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[16px] flex flex-col md:flex-row md:items-center justify-between gap-[12px]"
                     >
                       <div className="flex flex-col gap-[4px]">
                         <div className="flex flex-wrap items-center gap-[8px] text-[14px]">
@@ -740,7 +740,7 @@ export function AdminPanelPage() {
                     required
                     value={commissionPct}
                     onChange={(e) => setCommissionPct(e.target.value)}
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                   />
                 </div>
 
@@ -755,7 +755,7 @@ export function AdminPanelPage() {
                     required
                     value={minPayoutGel}
                     onChange={(e) => setMinPayoutGel(e.target.value)}
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                   />
                 </div>
 
@@ -770,7 +770,7 @@ export function AdminPanelPage() {
                     required
                     value={defaultPrice}
                     onChange={(e) => setDefaultPrice(e.target.value)}
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                   />
                 </div>
 
@@ -783,7 +783,7 @@ export function AdminPanelPage() {
                     required
                     value={supportEmail}
                     onChange={(e) => setSupportEmail(e.target.value)}
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                   />
                 </div>
 
@@ -812,7 +812,7 @@ export function AdminPanelPage() {
                       value={curPass}
                       onChange={(e) => setCurPass(e.target.value)}
                       placeholder="••••••••"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                     />
                   </div>
 
@@ -825,7 +825,7 @@ export function AdminPanelPage() {
                       value={newPass}
                       onChange={(e) => setNewPass(e.target.value)}
                       placeholder="მინიმუმ 6 სიმბოლო"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                     />
                   </div>
 

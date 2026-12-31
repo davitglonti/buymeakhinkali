@@ -253,17 +253,17 @@ export function GoalPage() {
       {/* Summary KPI strip */}
       {goals.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-[14px]">
-          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+          <div className="bg-white border border-[#e6d3b8] rounded-[18px] px-[20px] py-[16px]">
             <p className="m-0 text-[13px] font-bold text-[#7a675b]">აქტიური მიზნები</p>
             <p className="m-0 text-[28px] font-black text-[#2b1b14] mt-[2px]">
               {activeGoals.length}
             </p>
           </div>
-          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+          <div className="bg-white border border-[#e6d3b8] rounded-[18px] px-[20px] py-[16px]">
             <p className="m-0 text-[13px] font-bold text-[#7a675b]">საუკეთესო პროგრესი</p>
             <p className="m-0 text-[28px] font-black text-[#c8312b] mt-[2px]">{bestPct}%</p>
           </div>
-          <div className="bg-white border border-[#e6d3b8] rounded-[20px] px-[20px] py-[16px]">
+          <div className="bg-white border border-[#e6d3b8] rounded-[18px] px-[20px] py-[16px]">
             <p className="m-0 text-[13px] font-bold text-[#7a675b]">დასრულებული</p>
             <p className="m-0 text-[28px] font-black text-[#3f7d4e] mt-[2px]">
               {completedGoals.length}
@@ -273,12 +273,12 @@ export function GoalPage() {
       )}
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] rounded-[14px] px-[18px] py-[12px] text-[14px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] rounded-[12px] px-[18px] py-[12px] text-[14px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/30 text-[#c8312b] rounded-[14px] px-[18px] py-[12px] text-[14px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/30 text-[#c8312b] rounded-[12px] px-[18px] py-[12px] text-[14px] font-bold">
           {error}
         </div>
       )}
@@ -319,7 +319,7 @@ export function GoalPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="მაგ. ახალი მიკროფონისთვის"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
               <div className="flex flex-wrap gap-[6px]">
                 {TITLE_PRESETS.map((preset) => (
@@ -350,7 +350,7 @@ export function GoalPage() {
                     setTargetInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
                   }
                   placeholder="40"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[18px] font-black text-[#c8312b] outline-none focus:border-[#c8312b]"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[18px] font-black text-[#c8312b] outline-none focus:border-[#c8312b]"
                 />
                 <div className="flex flex-wrap gap-[5px]">
                   {AMOUNT_PRESETS.map((num) => (
@@ -383,7 +383,7 @@ export function GoalPage() {
                     setStartingInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
                   }
                   placeholder="0"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
                 />
                 <span className="text-[12px] text-[#7a675b]">
                   თუ უკვე შეგროვებული გაქვს ნაწილი სხვაგან
@@ -403,7 +403,7 @@ export function GoalPage() {
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="ხინკალი"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
               <div className="flex flex-wrap gap-[6px]">
                 {UNIT_PRESETS.map((u) => {
@@ -437,7 +437,7 @@ export function GoalPage() {
                       key={opt.id}
                       type="button"
                       onClick={() => setTheme(opt.id)}
-                      className={`flex flex-col items-start gap-[2px] rounded-[14px] p-[12px] text-left cursor-pointer transition-all ${
+                      className={`flex flex-col items-start gap-[2px] rounded-[12px] p-[12px] text-left cursor-pointer transition-all ${
                         active
                           ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                           : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#c8312b]/50'
@@ -510,7 +510,7 @@ export function GoalPage() {
       {/* Tabs + Goals List */}
       {!loading && goals.length === 0 && !formOpen ? (
         <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[36px] md:p-[48px] flex flex-col items-center text-center gap-[16px] max-w-[680px]">
-          <div className="size-[64px] rounded-[20px] bg-[#fbe9cf] flex items-center justify-center text-[30px]">
+          <div className="size-[64px] rounded-[18px] bg-[#fbe9cf] flex items-center justify-center text-[30px]">
             🎯
           </div>
           <div className="flex flex-col gap-[6px]">
@@ -555,7 +555,7 @@ export function GoalPage() {
             </div>
 
             {visibleGoals.length === 0 ? (
-              <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[28px] text-center text-[#7a675b] text-[14px]">
+              <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[28px] text-center text-[#7a675b] text-[14px]">
                 {tab === 'active'
                   ? 'აქტიური მიზნები არ გაქვს — დააჭირე „+ ახალი მიზანი“.'
                   : 'დასრულებული მიზნები ჯერ არ არის.'}
@@ -602,7 +602,7 @@ export function GoalPage() {
                       />
 
                       {g.isActive && (
-                        <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] p-[12px] flex flex-col gap-[8px]">
+                        <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] p-[12px] flex flex-col gap-[8px]">
                           <div className="flex items-center justify-between gap-[8px]">
                             <span className="text-[12px] font-bold text-[#2b1b14]">
                               OBS Goal ბმული (600 × 120)
@@ -620,7 +620,7 @@ export function GoalPage() {
                             <input
                               readOnly
                               value={obsUrl}
-                              className="flex-1 bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[12px] text-[#7a675b] outline-none min-w-0"
+                              className="flex-1 bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[12px] text-[#7a675b] outline-none min-w-0"
                             />
                             <button
                               type="button"

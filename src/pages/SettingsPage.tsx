@@ -95,12 +95,12 @@ export function SettingsPage() {
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
         </div>
       )}
@@ -122,14 +122,14 @@ export function SettingsPage() {
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
             <span className="text-[13px] text-[#7a675b]">
               ბმული: <strong className="text-[#2b1b14]">buymeakhinkali.ge/{previewSlug(slug)}</strong>
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[16px] p-[16px]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[16px]">
             <div className="flex flex-col gap-[2px]">
               <span className="font-bold text-[#2b1b14] text-[14px]">კვირის მიზანი</span>
               <span className="text-[13px] text-[#7a675b]">
@@ -158,7 +158,7 @@ export function SettingsPage() {
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
               placeholder="https://instagram.com/username"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -172,7 +172,7 @@ export function SettingsPage() {
               value={youtube}
               onChange={(e) => setYoutube(e.target.value)}
               placeholder="https://youtube.com/@nika"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -186,7 +186,7 @@ export function SettingsPage() {
               value={tiktok}
               onChange={(e) => setTiktok(e.target.value)}
               placeholder="https://tiktok.com/@nika"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -215,7 +215,7 @@ export function SettingsPage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -231,7 +231,7 @@ export function SettingsPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="მინიმუმ 6 სიმბოლო"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 

@@ -115,7 +115,7 @@ export function AlertTiersCard({ alertTiers, setAlertTiers, onToast }: AlertTier
                         prev.map((item, i) => (i === idx ? { ...item, minGel: val } : item))
                       );
                     }}
-                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
                   />
                 </div>
                 <div className="flex flex-col gap-[4px]">
@@ -132,7 +132,7 @@ export function AlertTiersCard({ alertTiers, setAlertTiers, onToast }: AlertTier
                         prev.map((item, i) => (i === idx ? { ...item, maxGel: val } : item))
                       );
                     }}
-                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
                   />
                 </div>
                 <div className="flex flex-col gap-[4px] col-span-2 sm:col-span-1">
@@ -146,7 +146,7 @@ export function AlertTiersCard({ alertTiers, setAlertTiers, onToast }: AlertTier
                         prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
                       )
                     }
-                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
                   />
                 </div>
                 <div className="flex flex-col gap-[4px]">
@@ -160,7 +160,7 @@ export function AlertTiersCard({ alertTiers, setAlertTiers, onToast }: AlertTier
                         )
                       )
                     }
-                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[13px] text-[#2b1b14] outline-none"
                   >
                     {ALERT_SOUND_OPTIONS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -182,7 +182,7 @@ export function AlertTiersCard({ alertTiers, setAlertTiers, onToast }: AlertTier
                         prev.map((item, i) => (i === idx ? { ...item, durationSec: val } : item))
                       );
                     }}
-                    className="bg-white border border-[#e6d3b8] rounded-[10px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[10px] py-[7px] text-[13px] font-bold text-[#2b1b14] outline-none"
                   />
                 </div>
               </div>

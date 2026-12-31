@@ -92,7 +92,7 @@ export function PublicHeader({ active }: PublicHeaderProps) {
 
       {/* Mobile dropdown menu */}
       {menuOpen && (
-        <div className="md:hidden mt-[12px] bg-white border border-[#e6d3b8] rounded-[20px] p-[14px] shadow-[0_14px_32px_rgba(43,27,20,0.12)] flex flex-col gap-[6px]">
+        <div className="md:hidden mt-[12px] bg-white border border-[#e6d3b8] rounded-[18px] p-[14px] shadow-[0_14px_32px_rgba(43,27,20,0.12)] flex flex-col gap-[6px]">
           <Link
             to="/"
             onClick={closeMenu}

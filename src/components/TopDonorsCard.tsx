@@ -37,7 +37,7 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
           return (
             <div
               key={`${donor.name}-${idx}`}
-              className={`flex items-center justify-between gap-[12px] rounded-[16px] px-[16px] py-[12px] w-full ${
+              className={`flex items-center justify-between gap-[12px] rounded-[18px] px-[16px] py-[12px] w-full ${
                 isVip
                   ? 'bg-gradient-to-r from-[#fffaf0] to-[#fdeec8] border-2 border-[#d49617]/75 shadow-[0_6px_18px_rgba(212,150,23,0.12)]'
                   : 'bg-[#fffdf9] border border-[#e6d3b8]/70'

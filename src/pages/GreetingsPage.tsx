@@ -157,31 +157,31 @@ export function GreetingsPage() {
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {toast}
         </div>
       )}
       {error && (
-        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[16px] px-[20px] py-[12px] text-[15px] font-bold">
+        <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
         </div>
       )}
 
       {/* Escrow & Delivered KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">მოლოდინში</span>
           <span className="font-black text-[28px] text-[#c8312b]">{summary.pendingCount}</span>
         </div>
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">დაბლოკილია (Escrow)</span>
           <span className="font-black text-[28px] text-[#2b1b14]">{summary.pendingEscrowGel} ₾</span>
         </div>
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">ჩაბარებული</span>
           <span className="font-black text-[28px] text-[#3f7d4e]">{summary.deliveredCount}</span>
         </div>
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">მიღებული შემოსავალი</span>
           <span className="font-black text-[28px] text-[#3f7d4e]">{summary.deliveredGel} ₾</span>
         </div>
@@ -224,7 +224,7 @@ export function GreetingsPage() {
                   greetingPriceGel: Math.max(5, parseInt(e.target.value, 10) || 5),
                 }))
               }
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[10px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[10px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -241,7 +241,7 @@ export function GreetingsPage() {
                   greetingTurnaroundDays: Math.min(14, Math.max(1, parseInt(e.target.value, 10) || 1)),
                 }))
               }
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[10px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[10px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -332,7 +332,7 @@ export function GreetingsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-[10px] rounded-[16px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] text-[14px]">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[14px] text-[14px]">
                   <div>
                     <span className="text-[#7a675b] text-[12px] block">ვისთვისაა</span>
                     <strong className="text-[#2b1b14]">{item.recipientName}</strong>
@@ -347,7 +347,7 @@ export function GreetingsPage() {
                   </div>
                 </div>
 
-                <p className="m-0 text-[#2b1b14] text-[15px] leading-[24px] bg-[#fff6e9] rounded-[14px] px-[16px] py-[12px]">
+                <p className="m-0 text-[#2b1b14] text-[15px] leading-[24px] bg-[#fff6e9] rounded-[12px] px-[16px] py-[12px]">
                   „{item.instructions}“
                 </p>
 

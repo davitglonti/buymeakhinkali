@@ -89,7 +89,7 @@ export function AnalyticsPage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-[14px]">
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">ჯამური შემოსავალი</span>
           <span className="text-[28px] font-black text-[#2b1b14]">
             {loading ? '—' : `${data?.totals.grossGel ?? 0} ₾`}
@@ -99,7 +99,7 @@ export function AnalyticsPage() {
           </span>
         </div>
 
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">დონაციების რაოდენობა</span>
           <span className="text-[28px] font-black text-[#c8312b]">
             {loading ? '—' : data?.totals.donationsCount ?? 0}
@@ -109,7 +109,7 @@ export function AnalyticsPage() {
           </span>
         </div>
 
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">საშუალო დონაცია</span>
           <span className="text-[28px] font-black text-[#2b1b14]">
             {loading ? '—' : `${data?.totals.avgGel ?? 0} ₾`}
@@ -119,7 +119,7 @@ export function AnalyticsPage() {
           </span>
         </div>
 
-        <div className="bg-white border border-[#e6d3b8] rounded-[20px] p-[20px] flex flex-col gap-[4px]">
+        <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
           <span className="text-[13px] font-bold text-[#7a675b]">ყველაზე პოპულარული</span>
           <span className="text-[20px] font-black text-[#2b1b14] truncate mt-[4px]">
             {loading ? '—' : data?.totals.topDish || '—'}
@@ -255,7 +255,7 @@ export function AnalyticsPage() {
               {data.topDonors.map((donor, idx) => (
                 <div
                   key={donor.name}
-                  className="flex items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[10px]"
+                  className="flex items-center justify-between gap-[12px] bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[10px]"
                 >
                   <div className="flex items-center gap-[10px] min-w-0">
                     <span

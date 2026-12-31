@@ -430,7 +430,7 @@ export function CreatorPage() {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center gap-[24px] px-[20px]">
         <Logo size="lg" />
-        <div className="bg-white border border-[#e6d3b8] rounded-[28px] p-[40px] max-w-[480px] w-full flex flex-col items-center gap-[16px] text-center">
+        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[40px] max-w-[480px] w-full flex flex-col items-center gap-[16px] text-center">
           <h1 className="m-0 font-black text-[28px] text-[#2b1b14]">ავტორი ვერ მოიძებნა</h1>
           <p className="m-0 text-[#7a675b] text-[16px]">
             გვერდი <strong>buymeakhinkali.ge/{slug}</strong> არ არსებობს.
@@ -445,7 +445,7 @@ export function CreatorPage() {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center gap-[20px] px-[20px]">
         <Logo size="lg" />
-        <div className="w-full max-w-[480px] bg-white border border-[#e6d3b8] rounded-[28px] p-[32px] flex flex-col gap-[14px]">
+        <div className="w-full max-w-[480px] bg-white border border-[#e6d3b8] rounded-[24px] p-[32px] flex flex-col gap-[14px]">
           <div className="flex items-center gap-[14px]">
             <div className="size-[64px] rounded-full bg-[#fbe9cf] animate-pulse shrink-0" />
             <div className="flex-1 flex flex-col gap-[8px]">
@@ -609,7 +609,7 @@ export function CreatorPage() {
           {/* Pinned Stream Tamada (VIP) */}
           {activeTamada && (
             <div className="relative overflow-hidden w-full rounded-[24px] p-[20px] md:px-[28px] md:py-[22px] bg-gradient-to-r from-[#fffaf0] via-[#fff2d6] to-[#fde8b6] border-2 border-[#d49617] shadow-[0_12px_32px_rgba(212,150,23,0.2)] flex flex-col sm:flex-row sm:items-center gap-[16px]">
-              <div className="size-[68px] rounded-[20px] bg-white/90 border border-[#d49617]/50 flex items-center justify-center shrink-0">
+              <div className="size-[68px] rounded-[18px] bg-white/90 border border-[#d49617]/50 flex items-center justify-center shrink-0">
                 <SupraIllustration id="tamada" size={58} />
               </div>
               <div className="flex flex-col gap-[4px] min-w-0 flex-1">
@@ -710,7 +710,7 @@ export function CreatorPage() {
         {/* Right column: Support card */}
         <form
           onSubmit={handleOpenCheckout}
-          className="w-full lg:w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] lg:rounded-[28px] p-[20px] lg:p-[32px] flex flex-col gap-[16px] lg:gap-[20px] shrink-0 order-1 lg:order-2"
+          className="w-full lg:w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] lg:rounded-[24px] p-[20px] lg:p-[32px] flex flex-col gap-[16px] lg:gap-[20px] shrink-0 order-1 lg:order-2"
         >
           <h2 className="m-0 font-extrabold text-[#2b1b14] text-[22px] lg:text-[26px] leading-normal">
             {supportMode === 'club'
@@ -725,7 +725,7 @@ export function CreatorPage() {
           </h2>
 
           {/* Khinkali (+ Supra) vs Qeifi (Video) vs Sadghegrdzelo (Greeting) vs Monthly Club toggle */}
-          <div className="grid grid-cols-2 sm:flex gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[20px] sm:rounded-[999px] p-[4px] w-full">
+          <div className="grid grid-cols-2 sm:flex gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] sm:rounded-[999px] p-[4px] w-full">
             <button
               type="button"
               onClick={() => {
@@ -793,7 +793,7 @@ export function CreatorPage() {
 
           {supportMode === 'greeting' ? (
             <>
-              <div className="rounded-[16px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
+              <div className="rounded-[18px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
                 <span className="text-[22px] leading-none shrink-0">🥂</span>
                 <div className="flex flex-col gap-[2px]">
                   <span className="font-extrabold text-[#2b1b14] text-[14px]">
@@ -834,7 +834,7 @@ export function CreatorPage() {
                 <button
                   type="button"
                   onClick={() => setGreetingRush(false)}
-                  className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[14px] text-left transition-colors ${
+                  className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[12px] text-left transition-colors ${
                     !greetingRush
                       ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                       : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -851,7 +851,7 @@ export function CreatorPage() {
                   <button
                     type="button"
                     onClick={() => setGreetingRush(true)}
-                    className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[14px] text-left transition-colors ${
+                    className={`flex flex-col items-start gap-[2px] p-[12px] rounded-[12px] text-left transition-colors ${
                       greetingRush
                         ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                         : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -879,7 +879,7 @@ export function CreatorPage() {
                     value={greetingRecipient}
                     onChange={(e) => setGreetingRecipient(e.target.value)}
                     placeholder="მაგ. ჩემს დას, ნინოს"
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                   />
                 </div>
                 <div className="flex flex-col gap-[6px]">
@@ -893,7 +893,7 @@ export function CreatorPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="მაგ. დათოსგან"
-                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                    className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                   />
                 </div>
               </div>
@@ -909,7 +909,7 @@ export function CreatorPage() {
                   value={greetingContact}
                   onChange={(e) => setGreetingContact(e.target.value)}
                   placeholder="dato@example.com ან @dato"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[11px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                 />
               </div>
 
@@ -923,7 +923,7 @@ export function CreatorPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="მაგ. 25 წლის ხდება, ძალიან უყვარს შენი სტრიმები და ხინკალი..."
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[11px] h-[84px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[11px] h-[84px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
                 />
               </div>
 
@@ -947,7 +947,7 @@ export function CreatorPage() {
                       key={tier.id}
                       type="button"
                       onClick={() => setSelectedClubTierId(tier.id)}
-                      className={`w-full text-left rounded-[16px] p-[14px] flex flex-col gap-[4px] transition-colors ${
+                      className={`w-full text-left rounded-[18px] p-[14px] flex flex-col gap-[4px] transition-colors ${
                         active
                           ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                           : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -968,7 +968,7 @@ export function CreatorPage() {
               </div>
 
               {user ? (
-                <div className="w-full rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] px-[16px] py-[12px] flex items-center gap-[10px]">
+                <div className="w-full rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] px-[16px] py-[12px] flex items-center gap-[10px]">
                   <span className="size-[32px] rounded-full bg-[#c8312b] text-white font-black text-[13px] flex items-center justify-center shrink-0">
                     {(user.slug || user.email)[0]?.toUpperCase() || 'U'}
                   </span>
@@ -994,7 +994,7 @@ export function CreatorPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="მაგ. გიო"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                     />
                   </div>
 
@@ -1009,7 +1009,7 @@ export function CreatorPage() {
                       value={memberEmail}
                       onChange={(e) => setMemberEmail(e.target.value)}
                       placeholder="gio@example.com"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                     />
                   </div>
                 </>
@@ -1025,7 +1025,7 @@ export function CreatorPage() {
             <>
               {supportMode === 'qeifi' ? (
                 <div className="flex flex-col gap-[14px] w-full">
-                  <div className="rounded-[16px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
+                  <div className="rounded-[18px] bg-[#fff6e9] border border-[#e6d3b8] px-[14px] py-[12px] flex items-start gap-[10px]">
                     <span className="text-[22px] leading-none shrink-0">🎬</span>
                     <div className="flex flex-col gap-[2px]">
                       <span className="font-extrabold text-[#2b1b14] text-[14px]">
@@ -1058,7 +1058,7 @@ export function CreatorPage() {
                             setQeifiCustomGel(String(pkgGel));
                             setError(null);
                           }}
-                          className={`flex flex-col items-center justify-center gap-[4px] py-[12px] px-[8px] rounded-[16px] transition-colors text-center ${
+                          className={`flex flex-col items-center justify-center gap-[4px] py-[12px] px-[8px] rounded-[18px] transition-colors text-center ${
                             active
                               ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                               : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -1079,7 +1079,7 @@ export function CreatorPage() {
                   </div>
 
                   {/* Custom higher amount input */}
-                  <div className="flex items-center justify-between gap-[10px] rounded-[14px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[10px]">
+                  <div className="flex items-center justify-between gap-[10px] rounded-[12px] bg-[#fffdf9] border border-[#e6d3b8] px-[14px] py-[10px]">
                     <div className="flex flex-col">
                       <span className="font-bold text-[#2b1b14] text-[13px]">
                         ან ჩაწერე სხვა თანხა (₾)
@@ -1137,11 +1137,11 @@ export function CreatorPage() {
                         setError(null);
                       }}
                       placeholder="https://youtu.be/... ან youtube.com/watch?v=..."
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[14px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
                     />
 
                     {ytId && (
-                      <div className="flex items-center gap-[12px] rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] p-[10px]">
+                      <div className="flex items-center gap-[12px] rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] p-[10px]">
                         <img
                           src={getYouTubeThumb(ytId)}
                           alt="YouTube preview"
@@ -1174,7 +1174,7 @@ export function CreatorPage() {
                   key={num}
                   type="button"
                   onClick={() => setSelectedPreset(num)}
-                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[14px] lg:rounded-[16px] transition-colors ${
+                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-colors ${
                     active
                       ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                       : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -1202,7 +1202,7 @@ export function CreatorPage() {
             <button
               type="button"
               onClick={() => setSelectedPreset('custom')}
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[14px] lg:rounded-[16px] transition-colors ${
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-colors ${
                 selectedPreset === 'custom'
                   ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                   : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -1234,7 +1234,7 @@ export function CreatorPage() {
                 min={1}
                 value={customCount}
                 onChange={(e) => setCustomCount(e.target.value)}
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
             </div>
           )}
@@ -1259,7 +1259,7 @@ export function CreatorPage() {
                         setSelectedPreset('customTier');
                         setSelectedCustomTierId(tier.id);
                       }}
-                      className={`flex items-center gap-[8px] p-[10px] rounded-[14px] text-left transition-all cursor-pointer ${
+                      className={`flex items-center gap-[8px] p-[10px] rounded-[12px] text-left transition-all cursor-pointer ${
                         active
                           ? 'bg-[#fdecea] border-2 border-[#c8312b]'
                           : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
@@ -1326,7 +1326,7 @@ export function CreatorPage() {
                       setSelectedPreset('supra');
                       setSelectedDishId(dish.id);
                     }}
-                    className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[16px] transition-all text-center ${
+                    className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[18px] transition-all text-center ${
                       dish.isVip
                         ? active
                           ? 'bg-gradient-to-b from-[#fffaf0] to-[#fde4b0] border-2 border-[#d49617] shadow-[0_6px_16px_rgba(212,150,23,0.22)]'
@@ -1364,7 +1364,7 @@ export function CreatorPage() {
             </div>
 
             {selectedPreset === 'supra' && selectedDish.isVip && selectedDish.benefits && (
-              <div className="rounded-[16px] bg-gradient-to-br from-[#fffaf0] via-[#fff2d6] to-[#fde8b6] border-2 border-[#d49617]/80 px-[14px] py-[12px] flex flex-col gap-[8px]">
+              <div className="rounded-[18px] bg-gradient-to-br from-[#fffaf0] via-[#fff2d6] to-[#fde8b6] border-2 border-[#d49617]/80 px-[14px] py-[12px] flex flex-col gap-[8px]">
                 <div className="flex items-center justify-between gap-[8px]">
                   <span className="inline-flex items-center gap-[5px] rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[10px] py-[2px] text-[11px] font-black">
                     👑 VIP პაკეტის ბენეფიტები
@@ -1382,7 +1382,7 @@ export function CreatorPage() {
             )}
 
             {selectedPreset === 'supra' && (
-              <div className="flex items-center justify-between gap-[10px] rounded-[14px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[10px]">
+              <div className="flex items-center justify-between gap-[10px] rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[10px]">
                 <div className="flex items-center gap-[8px] min-w-0">
                   <SupraIllustration id={selectedDish.id} size={34} />
                   <div className="min-w-0">
@@ -1450,7 +1450,7 @@ export function CreatorPage() {
 
           {/* Digital Reward teaser */}
           {creator.hasReward && creator.rewardTitle && (
-            <div className="w-full rounded-[16px] bg-[#e3f2e7]/80 border border-[#3f7d4e]/25 px-[14px] py-[10px] flex items-center gap-[10px] text-[13px] text-[#2b1b14]">
+            <div className="w-full rounded-[18px] bg-[#e3f2e7]/80 border border-[#3f7d4e]/25 px-[14px] py-[10px] flex items-center gap-[10px] text-[13px] text-[#2b1b14]">
               <span className="text-[18px] shrink-0">🎁</span>
               <span>
                 <strong>{creator.rewardMinKhinkali}+ ხინკალზე</strong> გაიხსნება ბონუსი:{' '}
@@ -1469,7 +1469,7 @@ export function CreatorPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="მაგ. გიო"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -1482,7 +1482,7 @@ export function CreatorPage() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="დაწერე რამე სასიამოვნო..."
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] h-[80px] lg:h-[96px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none resize-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] h-[80px] lg:h-[96px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
             />
           </div>
 

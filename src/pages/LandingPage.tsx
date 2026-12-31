@@ -127,9 +127,9 @@ export function LandingPage() {
         {/* Preview Card */}
         <Link
           to={profile ? `/${profile.slug}` : '/authors'}
-          className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[28px] p-[24px] lg:p-[32px] flex flex-col gap-[20px] shrink-0 no-underline hover:border-[#d9c3a5] transition-colors"
+          className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] lg:p-[32px] flex flex-col gap-[20px] shrink-0 no-underline hover:border-[#d9c3a5] transition-colors"
         >
-          <div className="bg-[#fbe9cf] rounded-[20px] h-[220px] w-full flex items-center justify-center">
+          <div className="bg-[#fbe9cf] rounded-[18px] h-[220px] w-full flex items-center justify-center">
             <img
               src="/assets/khinkali-hero-150.svg"
               alt="ხინკალი"
@@ -288,7 +288,7 @@ export function LandingPage() {
               }`}
             >
               <div className="w-full flex items-center justify-between gap-[8px]">
-                <div className="size-[46px] rounded-[14px] bg-[#fbe9cf] flex items-center justify-center text-[24px] shrink-0">
+                <div className="size-[46px] rounded-[12px] bg-[#fbe9cf] flex items-center justify-center text-[24px] shrink-0">
                   {feat.icon}
                 </div>
                 <span className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[11px] font-bold text-[#c8312b]">
@@ -367,7 +367,7 @@ export function LandingPage() {
                 </span>
               )}
               <div
-                className={`rounded-[20px] w-full aspect-square flex items-center justify-center p-[8px] ${
+                className={`rounded-[18px] w-full aspect-square flex items-center justify-center p-[8px] ${
                   dish.isVip ? 'bg-white/80' : 'bg-[#fbe9cf]'
                 }`}
               >

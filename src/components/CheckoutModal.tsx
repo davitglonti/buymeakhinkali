@@ -56,7 +56,7 @@ export function CheckoutModal({
           </button>
         </div>
 
-        <div className="bg-[#fbe9cf] rounded-[16px] px-[20px] py-[14px] flex items-center justify-between gap-[12px] font-bold text-[16px]">
+        <div className="bg-[#fbe9cf] rounded-[18px] px-[20px] py-[14px] flex items-center justify-between gap-[12px] font-bold text-[16px]">
           <span className="text-[#2b1b14] truncate">
             {itemLabel?.trim() ? itemLabel.trim() : `${khinkaliCount} ხინკალი`}
           </span>
@@ -70,7 +70,7 @@ export function CheckoutModal({
               type="text"
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>
 
@@ -81,7 +81,7 @@ export function CheckoutModal({
                 type="text"
                 value={expiry}
                 onChange={(e) => setExpiry(e.target.value)}
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
             </div>
             <div className="flex flex-col gap-[6px]">
@@ -90,7 +90,7 @@ export function CheckoutModal({
                 type="text"
                 value={cvc}
                 onChange={(e) => setCvc(e.target.value)}
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[14px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
               />
             </div>
           </div>

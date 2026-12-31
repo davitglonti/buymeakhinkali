@@ -100,7 +100,7 @@ export function GreetingGiftPage() {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center p-[24px] gap-[20px]">
         <Logo size="lg" />
-        <SkeletonBlock className="w-full max-w-[640px] h-[420px] rounded-[28px]" />
+        <SkeletonBlock className="w-full max-w-[640px] h-[420px] rounded-[24px]" />
       </div>
     );
   }
@@ -109,7 +109,7 @@ export function GreetingGiftPage() {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center p-[24px] gap-[20px]">
         <Logo size="lg" />
-        <div className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[28px] p-[36px] flex flex-col items-center gap-[14px] text-center">
+        <div className="w-full max-w-[520px] bg-white border border-[#e6d3b8] rounded-[24px] p-[36px] flex flex-col items-center gap-[14px] text-center">
           <span className="text-[48px]">🥂</span>
           <h1 className="m-0 font-black text-[26px] text-[#2b1b14]">სადღეგრძელო ვერ მოიძებნა</h1>
           <p className="m-0 text-[#7a675b] text-[15px]">
@@ -163,17 +163,17 @@ export function GreetingGiftPage() {
         greeting.status === 'disputed' ? (
           <>
             {actionMsg && (
-              <div className="w-full rounded-[14px] bg-[#e3f2e7] border border-[#3f7d4e]/30 px-[16px] py-[10px] text-[14px] font-bold text-[#3f7d4e] text-center">
+              <div className="w-full rounded-[12px] bg-[#e3f2e7] border border-[#3f7d4e]/30 px-[16px] py-[10px] text-[14px] font-bold text-[#3f7d4e] text-center">
                 {actionMsg}
               </div>
             )}
             {actionErr && (
-              <div className="w-full rounded-[14px] bg-[#fdecea] border border-[#c8312b]/25 px-[16px] py-[10px] text-[14px] font-bold text-[#c8312b] text-center">
+              <div className="w-full rounded-[12px] bg-[#fdecea] border border-[#c8312b]/25 px-[16px] py-[10px] text-[14px] font-bold text-[#c8312b] text-center">
                 {actionErr}
               </div>
             )}
 
-            <div className="w-full rounded-[22px] overflow-hidden bg-[#1a110d] border border-[#e6d3b8]">
+            <div className="w-full rounded-[24px] overflow-hidden bg-[#1a110d] border border-[#e6d3b8]">
               {isLocalOrDirectVideo ? (
                 <video
                   src={greeting.videoUrl}
@@ -207,7 +207,7 @@ export function GreetingGiftPage() {
             </div>
 
             {greeting.creatorNote && (
-              <div className="w-full rounded-[16px] bg-[#fff6e9] border border-[#e6d3b8] px-[18px] py-[14px] text-center">
+              <div className="w-full rounded-[18px] bg-[#fff6e9] border border-[#e6d3b8] px-[18px] py-[14px] text-center">
                 <p className="m-0 text-[#2b1b14] font-bold text-[15px]">
                   „{greeting.creatorNote}“ — {creator.shortName}
                 </p>
@@ -216,7 +216,7 @@ export function GreetingGiftPage() {
 
             {/* 12-hour delivery confirmation box */}
             {greeting.status === 'delivered' && (
-              <div className="w-full rounded-[20px] bg-[#fff6e9] border-2 border-[#f2a93b] p-[18px] flex flex-col gap-[12px]">
+              <div className="w-full rounded-[18px] bg-[#fff6e9] border-2 border-[#f2a93b] p-[18px] flex flex-col gap-[12px]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[6px]">
                   <span className="font-extrabold text-[#2b1b14] text-[15px]">
                     🕒 დაადასტურე ვიდეოს მიღება
@@ -280,13 +280,13 @@ export function GreetingGiftPage() {
             )}
 
             {greeting.status === 'confirmed' && (
-              <div className="w-full rounded-[14px] bg-[#e3f2e7] border border-[#3f7d4e]/30 px-[16px] py-[10px] text-center text-[13px] font-bold text-[#3f7d4e]">
+              <div className="w-full rounded-[12px] bg-[#e3f2e7] border border-[#3f7d4e]/30 px-[16px] py-[10px] text-center text-[13px] font-bold text-[#3f7d4e]">
                 ✓ მიღება დადასტურებულია{greeting.confirmedAt ? ` (${greeting.confirmedAt})` : ''}
               </div>
             )}
 
             {greeting.status === 'disputed' && (
-              <div className="w-full rounded-[16px] bg-[#fdecea] border border-[#c8312b]/25 px-[16px] py-[12px] text-center flex flex-col gap-[4px]">
+              <div className="w-full rounded-[18px] bg-[#fdecea] border border-[#c8312b]/25 px-[16px] py-[12px] text-center flex flex-col gap-[4px]">
                 <span className="font-bold text-[#c8312b] text-[14px]">
                   ⚠ შეკვეთა გასაჩივრებულია — ავტო-ჩარიცხვა შეჩერებულია
                 </span>
@@ -316,7 +316,7 @@ export function GreetingGiftPage() {
             </div>
           </>
         ) : greeting.status === 'pending' ? (
-          <div className="w-full rounded-[22px] bg-[#fff6e9] border border-[#e6d3b8] p-[28px] flex flex-col items-center gap-[12px] text-center">
+          <div className="w-full rounded-[24px] bg-[#fff6e9] border border-[#e6d3b8] p-[28px] flex flex-col items-center gap-[12px] text-center">
             <span className="text-[48px]">⏳</span>
             <h2 className="m-0 font-extrabold text-[#2b1b14] text-[20px]">
               {creator.shortName} ამზადებს სადღეგრძელოს!
@@ -343,7 +343,7 @@ export function GreetingGiftPage() {
             </div>
           </div>
         ) : (
-          <div className="w-full rounded-[22px] bg-[#fdecea] border border-[#c8312b]/25 p-[24px] text-center flex flex-col gap-[8px]">
+          <div className="w-full rounded-[24px] bg-[#fdecea] border border-[#c8312b]/25 p-[24px] text-center flex flex-col gap-[8px]">
             <h2 className="m-0 font-extrabold text-[#c8312b] text-[19px]">
               შეკვეთა გაუქმებულია
             </h2>

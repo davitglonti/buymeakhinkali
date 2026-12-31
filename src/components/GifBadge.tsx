@@ -13,8 +13,8 @@ export function GifBadge({ gifUrl, size = 'md' }: GifBadgeProps) {
     size === 'sm'
       ? 'h-[40px] px-[10px] text-[22px] rounded-[12px]'
       : size === 'lg'
-        ? 'h-[110px] px-[20px] text-[56px] rounded-[20px]'
-        : 'h-[68px] px-[16px] text-[36px] rounded-[16px]';
+        ? 'h-[110px] px-[20px] text-[56px] rounded-[18px]'
+        : 'h-[68px] px-[16px] text-[36px] rounded-[18px]';
 
   if (preset) {
     return (
@@ -36,7 +36,7 @@ export function GifBadge({ gifUrl, size = 'md' }: GifBadgeProps) {
       size === 'sm'
         ? 'max-h-[40px] max-w-[64px] rounded-[8px]'
         : size === 'lg'
-          ? 'max-h-[150px] max-w-[260px] rounded-[16px]'
+          ? 'max-h-[150px] max-w-[260px] rounded-[18px]'
           : 'max-h-[84px] max-w-[140px] rounded-[12px]';
     return (
       <img

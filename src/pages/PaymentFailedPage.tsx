@@ -14,7 +14,7 @@ export function PaymentFailedPage() {
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
       <Logo size="lg" />
 
-      <div className="w-full max-w-[560px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[40px] flex flex-col gap-[18px] items-center">
+      <div className="w-full max-w-[560px] bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] sm:p-[40px] flex flex-col gap-[18px] items-center">
         <div className="size-[96px] rounded-[48px] bg-[#fdecea] flex items-center justify-center shrink-0">
           <span className="font-black text-[#c8312b] text-[52px] leading-none">!</span>
         </div>

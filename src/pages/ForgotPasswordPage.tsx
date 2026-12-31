@@ -30,7 +30,7 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
       <Logo size="lg" />
 
-      <div className="w-full max-w-[480px] bg-white border border-[#e6d3b8] rounded-[28px] p-[28px] sm:p-[40px] flex flex-col gap-[18px]">
+      <div className="w-full max-w-[480px] bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] sm:p-[40px] flex flex-col gap-[18px]">
         <div className="flex flex-col gap-[6px]">
           <h1 className="m-0 font-black text-[#2b1b14] text-[26px] leading-tight">
             პაროლის აღდგენა
@@ -42,12 +42,12 @@ export function ForgotPasswordPage() {
 
         {message ? (
           <div className="flex flex-col gap-[14px]">
-            <div className="bg-[#e3f2e7] border border-[#3f7d4e]/25 text-[#3f7d4e] rounded-[16px] p-[16px] text-[15px] font-bold leading-[22px]">
+            <div className="bg-[#e3f2e7] border border-[#3f7d4e]/25 text-[#3f7d4e] rounded-[18px] p-[16px] text-[15px] font-bold leading-[22px]">
               {message}
             </div>
 
             {devResetUrl && (
-              <div className="bg-[#fff6e9] border border-[#e6d3b8] rounded-[16px] p-[16px] flex flex-col gap-[10px]">
+              <div className="bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[16px] flex flex-col gap-[10px]">
                 <span className="text-[13px] font-bold text-[#7a675b]">
                   ლოკალური რეჟიმი (ელფოსტის ნაცვლად):
                 </span>
@@ -77,7 +77,7 @@ export function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nika@example.com"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[14px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#a89686] outline-none focus:border-[#c8312b]"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
               />
             </div>
 
