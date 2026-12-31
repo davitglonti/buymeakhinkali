@@ -5,10 +5,12 @@ import { PublicHeader } from '../components/PublicHeader';
 import { LinkButton } from '../components/Button';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
+import { SupraAuthorPickerModal } from '../components/SupraAuthorPickerModal';
 import {
   SUPRA_CATEGORIES,
   SUPRA_DISHES,
   type SupraCategory,
+  type SupraDish,
 } from '../data/supraCatalog';
 import { useApp } from '../context/AppContext';
 import { api, type ApiCreator } from '../lib/api';
@@ -66,9 +68,10 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage() {
-  const { featuredCreator: profile, user } = useApp();
+  const { featuredCreator: profile, user, dashboard } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
+  const [selectedSupraDish, setSelectedSupraDish] = useState<SupraDish | null>(null);
   const filteredSupra =
     supraCategory === 'all'
       ? SUPRA_DISHES
@@ -301,7 +304,7 @@ export function LandingPage() {
             </p>
           </div>
           <Link
-            to={`/${profile.slug}?dish=mtsvadi`}
+            to="/authors?dish=mtsvadi"
             className="text-[15px] font-bold text-[#c8312b] hover:underline whitespace-nowrap no-underline"
           >
             სცადე სუფრიდან →
@@ -334,10 +337,11 @@ export function LandingPage() {
 
         <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-[16px]">
           {filteredSupra.map((dish) => (
-            <Link
+            <button
               key={dish.id}
-              to={`/${profile.slug}?dish=${dish.id}`}
-              className={`relative group rounded-[24px] p-[12px] flex flex-col items-center gap-[10px] no-underline hover:-translate-y-[2px] transition-all ${
+              type="button"
+              onClick={() => setSelectedSupraDish(dish)}
+              className={`relative group rounded-[24px] p-[12px] flex flex-col items-center gap-[10px] hover:-translate-y-[2px] transition-all cursor-pointer text-center ${
                 dish.isVip
                   ? 'bg-gradient-to-b from-[#fffaf0] to-[#fdeec8] border-2 border-[#d49617] shadow-[0_10px_28px_rgba(212,150,23,0.18)]'
                   : 'bg-white border border-[#e6d3b8] hover:border-[#c8312b]/60'
@@ -365,7 +369,7 @@ export function LandingPage() {
               >
                 {dish.defaultKhinkali} ₾
               </span>
-            </Link>
+            </button>
           ))}
         </div>
       </section>
@@ -471,8 +475,8 @@ export function LandingPage() {
         <div className="w-full max-w-[1440px] mx-auto px-[20px] md:px-[48px] lg:px-[80px] py-[28px] flex flex-col sm:flex-row items-center justify-between gap-[16px]">
           <Logo size="sm" />
           <div className="flex flex-wrap items-center gap-[20px] text-[14px] text-[#7a675b]">
-            <Link to="/nika" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              მაგალითი
+            <Link to="/authors" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
+              ავტორები
             </Link>
             <Link to="/dashboard" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
               ავტორის პანელი
@@ -484,6 +488,13 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+
+      <SupraAuthorPickerModal
+        dish={selectedSupraDish}
+        creators={creators}
+        mySlug={dashboard?.creator.slug || null}
+        onClose={() => setSelectedSupraDish(null)}
+      />
     </div>
   );
 }

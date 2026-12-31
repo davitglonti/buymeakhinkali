@@ -1,19 +1,33 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { PublicHeader } from '../components/PublicHeader';
 import { SkeletonBlock } from '../components/Skeleton';
+import { SupraIllustration } from '../components/SupraIllustration';
 import { VerifiedBadge } from '../components/VerifiedBadge';
+import { SUPRA_DISHES } from '../data/supraCatalog';
 import { api, type ApiDirectoryCreator } from '../lib/api';
 
 type AuthorTab = 'top' | 'newest';
 
 export function AuthorsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [topCreators, setTopCreators] = useState<ApiDirectoryCreator[]>([]);
   const [newestCreators, setNewestCreators] = useState<ApiDirectoryCreator[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<AuthorTab>('top');
+
+  const dishParam = searchParams.get('dish');
+  const selectedDish = dishParam
+    ? SUPRA_DISHES.find((d) => d.id === dishParam) ?? null
+    : null;
+
+  const clearDish = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('dish');
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     document.title = 'ავტორები — BuyMeAKhinkali';
@@ -54,6 +68,43 @@ export function AuthorsPage() {
       <main className="w-full max-w-[1440px] mx-auto flex-1 flex flex-col gap-[24px] sm:gap-[32px] px-[16px] sm:px-[20px] md:px-[48px] lg:px-[80px] py-[20px] sm:py-[28px] lg:py-[44px]">
         {/* Header + Controls */}
         <div className="flex flex-col gap-[20px]">
+          {selectedDish && (
+            <div
+              className={`rounded-[22px] p-[14px] sm:p-[18px] flex items-center gap-[14px] border ${
+                selectedDish.isVip
+                  ? 'bg-gradient-to-r from-[#fffaf0] to-[#fdeec8] border-[#d49617]'
+                  : 'bg-white border-[#e6d3b8]'
+              }`}
+            >
+              <div
+                className={`size-[52px] rounded-[14px] shrink-0 flex items-center justify-center p-[4px] ${
+                  selectedDish.isVip ? 'bg-white border border-[#d49617]/40' : 'bg-[#fbe9cf]'
+                }`}
+              >
+                <SupraIllustration id={selectedDish.id} size={44} className="max-w-full max-h-full" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="m-0 font-black text-[#2b1b14] text-[15px] sm:text-[17px] leading-snug">
+                  არჩეული გაქვს: {selectedDish.name}{' '}
+                  <span className={selectedDish.isVip ? 'text-[#b57909]' : 'text-[#c8312b]'}>
+                    ({selectedDish.defaultKhinkali} ₾-დან)
+                  </span>
+                </p>
+                <p className="m-0 text-[13px] text-[#7a675b]">
+                  აირჩიე ავტორი ქვემოთ, რომ გაუგზავნო ეს კერძი.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearDish}
+                aria-label="კერძის გაუქმება"
+                className="rounded-[999px] bg-[#fbe9cf] hover:bg-[#f5dcba] text-[#2b1b14] px-[12px] py-[6px] text-[13px] font-bold shrink-0 cursor-pointer transition-colors"
+              >
+                გაუქმება ×
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-[18px]">
             <div className="flex flex-col gap-[6px]">
               <h1 className="m-0 font-black text-[#2b1b14] text-[30px] sm:text-[34px] lg:text-[46px] leading-tight">
@@ -144,7 +195,7 @@ export function AuthorsPage() {
               return (
                 <Link
                   key={c.id}
-                  to={`/${c.slug}`}
+                  to={selectedDish ? `/${c.slug}?dish=${selectedDish.id}` : `/${c.slug}`}
                   className="group bg-white border border-[#e6d3b8] rounded-[28px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:border-[#c8312b]/50 hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)]"
                 >
                   {/* Top row: Rank / New pill + Khinkali counter */}
