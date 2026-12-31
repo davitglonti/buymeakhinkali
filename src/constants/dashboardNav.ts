@@ -12,6 +12,7 @@ const DASHBOARD_NAV_ITEMS: (Omit<SidebarItem, 'active'> & { moduleKey?: 'greetin
   // სამუშაო სივრცე
   { label: 'მთავარი', to: '/dashboard', group: 'სამუშაო სივრცე', icon: 'home' },
   { label: 'მხარდამჭერები', to: '/dashboard/supporters', group: 'სამუშაო სივრცე', icon: 'heart' },
+  { label: 'გაცემული თანხები', to: '/dashboard/sent', group: 'სამუშაო სივრცე', icon: 'send' },
   { label: 'ანალიტიკა', to: '/dashboard/analytics', group: 'სამუშაო სივრცე', icon: 'chart' },
   { label: 'გადახდები', to: '/dashboard/payments', group: 'სამუშაო სივრცე', icon: 'wallet' },
 

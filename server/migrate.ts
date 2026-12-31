@@ -67,6 +67,8 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS is_club_member BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS creator_reply TEXT NOT NULL DEFAULT '';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS replied_at TIMESTAMPTZ;
+    ALTER TABLE supports ADD COLUMN IF NOT EXISTS supporter_user_id UUID REFERENCES users(id) ON DELETE SET NULL;
+    CREATE INDEX IF NOT EXISTS idx_supports_supporter_user_id ON supports(supporter_user_id, created_at DESC);
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS dispute_reason TEXT NOT NULL DEFAULT '';
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS auto_confirm_at TIMESTAMPTZ;
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;

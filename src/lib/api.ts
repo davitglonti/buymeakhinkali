@@ -855,4 +855,41 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+  getSentDonations: () =>
+    request<{
+      totals: {
+        totalGel: number;
+        donationsCount: number;
+        uniqueCreatorsCount: number;
+        khinkaliCount: number;
+        activeMembershipsCount: number;
+      };
+      donations: Array<{
+        id: string;
+        creatorName: string;
+        creatorSlug: string;
+        creatorAvatarUrl: string | null;
+        creatorVerified: boolean;
+        khinkaliCount: number;
+        amountGel: number;
+        message: string;
+        tierLabel: string;
+        gifUrl: string;
+        isClubMember: boolean;
+        creatorReply: string;
+        date: string;
+        createdAt: string;
+      }>;
+      memberships: Array<{
+        id: string;
+        creatorName: string;
+        creatorSlug: string;
+        creatorAvatarUrl: string | null;
+        tierId: string;
+        tierTitle: string;
+        monthlyGel: number;
+        status: 'active' | 'cancelled';
+        date: string;
+      }>;
+    }>('/api/me/sent-donations'),
 };

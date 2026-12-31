@@ -93,11 +93,13 @@ CREATE TABLE IF NOT EXISTS supports (
   creator_reply TEXT NOT NULL DEFAULT '',
   replied_at TIMESTAMPTZ,
   hidden BOOLEAN NOT NULL DEFAULT FALSE,
+  supporter_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   paid_at TIMESTAMPTZ
 );
 
 CREATE INDEX IF NOT EXISTS idx_supports_creator_status ON supports(creator_id, payment_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_supports_supporter_user_id ON supports(supporter_user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS payouts (
   id UUID PRIMARY KEY,

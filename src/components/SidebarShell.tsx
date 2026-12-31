@@ -15,7 +15,8 @@ export type SidebarIconName =
   | 'settings'
   | 'users'
   | 'shield'
-  | 'grid';
+  | 'grid'
+  | 'send';
 
 export interface SidebarItem {
   label: string;
@@ -124,6 +125,13 @@ function SidebarIcon({ name, active }: { name: SidebarIconName; active?: boolean
           <rect x="14" y="3" width="7" height="7" rx="1.5" />
           <rect x="14" y="14" width="7" height="7" rx="1.5" />
           <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case 'send':
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 2 11 13" />
+          <path d="M22 2 15 22l-4-9-9-4 20-7z" />
         </svg>
       );
   }

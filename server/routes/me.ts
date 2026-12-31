@@ -42,6 +42,7 @@ import { getCreatorForUser } from './me/helpers';
 import { analyticsRoutes } from './me/analytics';
 import { moderationRoutes } from './me/moderation';
 import { moduleRoutes } from './me/modules';
+import { sentDonationsRoutes } from './me/sentDonations';
 
 export const meRoutes = new Hono<AppEnv>();
 
@@ -50,6 +51,7 @@ meRoutes.use('*', requireAuth);
 meRoutes.route('/', analyticsRoutes);
 meRoutes.route('/', moderationRoutes);
 meRoutes.route('/', moduleRoutes);
+meRoutes.route('/', sentDonationsRoutes);
 
 meRoutes.get('/dashboard', async (c) => {
   const user = c.get('user');

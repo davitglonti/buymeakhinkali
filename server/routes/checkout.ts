@@ -63,6 +63,8 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   const unitPrice = creator.khinkali_price;
   const amountGel = parsed.data.khinkaliCount * unitPrice;
 
+  const sessionUser = await getSessionUser(c).catch(() => null);
+
   // Validate optional GIF against allowlist and creator setting
   const gifUrl = parsed.data.gifUrl || '';
   const gifCheck = isAllowedGifUrl(gifUrl, creator.allow_external_gifs !== false);
@@ -70,7 +72,6 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     return c.json({ error: gifCheck.error || 'არასწორი GIF ბმული' }, 400);
   }
   if (isClubOnlyGif(gifUrl)) {
-    const sessionUser = await getSessionUser(c).catch(() => null);
     let hasMembership = false;
     if (sessionUser?.email) {
       const memRes = await query(
@@ -117,8 +118,8 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
        message, tier_label, gif_url, youtube_video_id, youtube_url, youtube_start_seconds,
-       payment_status, provider_tx_id
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13)`,
+       payment_status, provider_tx_id, supporter_user_id
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13, $14)`,
     [
       supportId,
       creator.id,
@@ -133,6 +134,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
       ytUrl,
       ytStartSeconds,
       providerTxId,
+      sessionUser?.id ?? null,
     ]
   );
 
@@ -445,8 +447,8 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   await query(
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
-       message, tier_label, is_club_member, payment_status, provider_tx_id, paid_at
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, 'paid', $9, NOW())`,
+       message, tier_label, is_club_member, payment_status, provider_tx_id, supporter_user_id, paid_at
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, 'paid', $9, $10, NOW())`,
     [
       supportId,
       creator.id,
@@ -457,6 +459,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
       message,
       tierLabel,
       providerTxId,
+      sessionUser?.id ?? null,
     ]
   );
 

@@ -25,6 +25,7 @@ import { OverlayMediaPage } from './pages/OverlayMediaPage';
 import { OverlayCreditsPage } from './pages/OverlayCreditsPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { ModulesPage } from './pages/ModulesPage';
+import { MyDonationsPage } from './pages/MyDonationsPage';
 
 export default function App() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/dashboard" element={<CreatorDashboardPage />} />
           <Route path="/dashboard/modules" element={<ModulesPage />} />
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
+          <Route path="/dashboard/sent" element={<MyDonationsPage />} />
           <Route path="/dashboard/greetings" element={<GreetingsPage />} />
           <Route path="/dashboard/goal" element={<GoalPage />} />
           <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
