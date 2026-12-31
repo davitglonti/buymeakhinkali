@@ -14,7 +14,8 @@ export type SidebarIconName =
   | 'edit'
   | 'settings'
   | 'users'
-  | 'shield';
+  | 'shield'
+  | 'grid';
 
 export interface SidebarItem {
   label: string;
@@ -116,6 +117,15 @@ function SidebarIcon({ name, active }: { name: SidebarIconName; active?: boolean
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
       );
+    case 'grid':
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
   }
 }
 
@@ -147,15 +157,25 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
   }, [mobileOpen]);
 
   const groups = useMemo(() => {
+    const c = user?.role !== 'admin' ? dashboard?.creator : null;
+    const visibleItems = items.filter((item) => {
+      if (!c || item.active) return true;
+      if (item.to === '/dashboard/greetings') return Boolean(c.greetingEnabled);
+      if (item.to === '/dashboard/goal') return c.goalsEnabled !== false;
+      if (item.to === '/dashboard/widgets') {
+        return Boolean(c.obsEnabled !== false || c.mediaShareEnabled || c.membershipEnabled);
+      }
+      return true;
+    });
     const map = new Map<string, SidebarItem[]>();
-    for (const item of items) {
+    for (const item of visibleItems) {
       const key = item.group || '';
       const arr = map.get(key) ?? [];
       arr.push(item);
       map.set(key, arr);
     }
     return Array.from(map.entries());
-  }, [items]);
+  }, [items, dashboard?.creator, user?.role]);
 
   const handleLogout = async () => {
     await logout();

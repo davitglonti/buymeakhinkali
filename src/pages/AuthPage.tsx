@@ -36,8 +36,12 @@ export function AuthPage() {
       } else {
         await api.login({ email, password });
       }
-      const user = await refreshAuth();
-      navigate(user?.role === 'admin' ? '/admin' : '/dashboard');
+      const loggedIn = await refreshAuth();
+      if (mode === 'signup' && loggedIn?.role !== 'admin') {
+        navigate('/onboarding');
+      } else {
+        navigate(loggedIn?.role === 'admin' ? '/admin' : '/dashboard');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ავტორიზაცია ვერ შესრულდა');
     } finally {

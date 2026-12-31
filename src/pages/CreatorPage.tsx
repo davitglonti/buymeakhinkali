@@ -223,7 +223,7 @@ export function CreatorPage() {
             : selectedDish.name
           : '';
   const total = count * creator.khinkaliPrice;
-  const hasGoal = creator.weeklyGoal > 0;
+  const hasGoal = creator.goalsEnabled !== false && creator.weeklyGoal > 0;
 
   const ytId = extractYouTubeId(youtubeUrl);
 

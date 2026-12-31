@@ -152,6 +152,9 @@ export interface ApiCreator {
   greetingPriceGel: number;
   greetingTurnaroundDays: number;
   greetingRushEnabled: boolean;
+  onboardingCompleted?: boolean;
+  goalsEnabled?: boolean;
+  obsEnabled?: boolean;
   accountHolder: string;
   iban: string;
   socialInstagram: string;
@@ -833,4 +836,23 @@ export const api = {
         body: JSON.stringify({ reason }),
       }
     ),
+  completeOnboarding: (payload: {
+    presets: Array<'streamer' | 'creator' | 'influencer' | 'minimal'>;
+    greetingPriceGel?: number;
+  }) =>
+    request<{ ok: boolean; creator: ApiCreator }>('/api/me/onboarding', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateModules: (payload: {
+    goalsEnabled?: boolean;
+    obsEnabled?: boolean;
+    mediaShareEnabled?: boolean;
+    greetingEnabled?: boolean;
+    membershipEnabled?: boolean;
+  }) =>
+    request<{ ok: boolean; creator: ApiCreator }>('/api/me/modules', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 };

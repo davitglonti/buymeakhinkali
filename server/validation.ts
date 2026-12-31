@@ -337,3 +337,19 @@ export const moderationSettingsSchema = z.object({
   allowExternalGifs: z.boolean(),
   blockLinksInMessages: z.boolean(),
 });
+
+export const modulesUpdateSchema = z.object({
+  goalsEnabled: z.boolean().optional(),
+  obsEnabled: z.boolean().optional(),
+  mediaShareEnabled: z.boolean().optional(),
+  greetingEnabled: z.boolean().optional(),
+  membershipEnabled: z.boolean().optional(),
+});
+
+export const onboardingSchema = z.object({
+  presets: z
+    .array(z.enum(['streamer', 'creator', 'influencer', 'minimal']))
+    .min(1, 'აირჩიეთ მინიმუმ ერთი ვარიანტი')
+    .max(4),
+  greetingPriceGel: z.coerce.number().int().min(5).max(5000).optional(),
+});

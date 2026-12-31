@@ -23,6 +23,8 @@ import { OverlayAlertPage } from './pages/OverlayAlertPage';
 import { OverlayGoalPage } from './pages/OverlayGoalPage';
 import { OverlayMediaPage } from './pages/OverlayMediaPage';
 import { OverlayCreditsPage } from './pages/OverlayCreditsPage';
+import { OnboardingPage } from './pages/OnboardingPage';
+import { ModulesPage } from './pages/ModulesPage';
 
 export default function App() {
   return (
@@ -32,7 +34,9 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/authors" element={<AuthorsPage />} />
           <Route path="/creator" element={<Navigate to="/authors" replace />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/dashboard" element={<CreatorDashboardPage />} />
+          <Route path="/dashboard/modules" element={<ModulesPage />} />
           <Route path="/dashboard/supporters" element={<SupportersPage />} />
           <Route path="/dashboard/greetings" element={<GreetingsPage />} />
           <Route path="/dashboard/goal" element={<GoalPage />} />

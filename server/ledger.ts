@@ -84,6 +84,9 @@ export interface CreatorRow {
   alert_moderation_enabled?: boolean;
   allow_external_gifs?: boolean;
   block_links_in_messages?: boolean;
+  onboarding_completed?: boolean;
+  goals_enabled?: boolean;
+  obs_enabled?: boolean;
   opening_khinkali_month: number;
   opening_income_month_gel: number;
   opening_balance_gel: number;
@@ -363,6 +366,9 @@ export function serializeCreator(
     greetingPriceGel: creator.greeting_price_gel ?? 50,
     greetingTurnaroundDays: creator.greeting_turnaround_days ?? 3,
     greetingRushEnabled: creator.greeting_rush_enabled !== false,
+    onboardingCompleted: creator.onboarding_completed !== false,
+    goalsEnabled: creator.goals_enabled !== false,
+    obsEnabled: creator.obs_enabled !== false,
     socialInstagram: creator.social_instagram || '',
     socialYoutube: creator.social_youtube || '',
     socialTiktok: creator.social_tiktok || '',

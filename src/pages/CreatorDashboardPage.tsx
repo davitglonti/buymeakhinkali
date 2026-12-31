@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
@@ -11,6 +11,13 @@ export function CreatorDashboardPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [sharedOnce, setSharedOnce] = useState(() => {
+    try {
+      return localStorage.getItem('bmak_shared_once') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState(false);
@@ -29,6 +36,40 @@ export function CreatorDashboardPage() {
   const supporters = dashboard?.supporters ?? [];
   const pageUrl = profile?.slug ? `buymeakhinkali.ge/${profile.slug}` : 'buymeakhinkali.ge/...';
 
+  const checklistSteps = profile
+    ? [
+        { label: 'პირადი ბმულის შექმნა', done: Boolean(profile.slug), to: '/dashboard/settings' },
+        {
+          label: 'ფოტოს ან აღწერის დამატება',
+          done: Boolean(profile.avatarUrl || (profile.tagline && profile.tagline !== 'ავტორი, საქართველო')),
+          to: '/dashboard/profile',
+        },
+        {
+          label: 'მოდულის ან მიზნის ჩართვა',
+          done: Boolean(
+            profile.goalsEnabled !== false ||
+              profile.obsEnabled !== false ||
+              profile.mediaShareEnabled ||
+              profile.greetingEnabled ||
+              profile.membershipEnabled
+          ),
+          to: '/dashboard/modules',
+        },
+        {
+          label: 'IBAN-ის დამატება',
+          done: Boolean(profile.iban && !profile.iban.includes('0000 0000')),
+          to: '/dashboard/payments',
+        },
+        {
+          label: 'ბმულის კოპირება / გაზიარება',
+          done: sharedOnce,
+          to: '/dashboard/profile',
+        },
+      ]
+    : [];
+  const checklistDone = checklistSteps.filter((s) => s.done).length;
+  const showChecklist = Boolean(profile && checklistDone < checklistSteps.length);
+
   const handleCopy = async () => {
     if (!profile?.slug) return;
     try {
@@ -37,6 +78,12 @@ export function CreatorDashboardPage() {
       // Fallback silently
     }
     setCopied(true);
+    setSharedOnce(true);
+    try {
+      localStorage.setItem('bmak_shared_once', '1');
+    } catch {
+      // Ignore storage errors
+    }
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -55,7 +102,7 @@ export function CreatorDashboardPage() {
     }
   };
 
-  const sidebarItems = getDashboardNav('/dashboard');
+  const sidebarItems = getDashboardNav('/dashboard', profile);
 
   return (
     <SidebarShell items={sidebarItems}>
@@ -88,6 +135,51 @@ export function CreatorDashboardPage() {
       {error && (
         <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
           {error}
+        </div>
+      )}
+
+      {/* Smart Setup Checklist */}
+      {showChecklist && (
+        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] sm:p-[24px] flex flex-col gap-[14px] w-full">
+          <div className="flex items-center justify-between gap-[12px] flex-wrap">
+            <div>
+              <h2 className="m-0 font-bold text-[#2b1b14] text-[17px]">
+                გვერდი {Math.round((checklistDone / checklistSteps.length) * 100)}%-ით მზადაა
+              </h2>
+              <p className="m-0 text-[13px] text-[#7a675b]">
+                შეასრულე დარჩენილი ნაბიჯები მაქსიმალური შედეგისთვის.
+              </p>
+            </div>
+            <span className="rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[12px] py-[4px] text-[13px] font-black">
+              {checklistDone} / {checklistSteps.length}
+            </span>
+          </div>
+
+          <div className="h-[8px] w-full rounded-[999px] bg-[#fbe9cf] overflow-hidden">
+            <div
+              className="h-[8px] rounded-[999px] bg-[#3f7d4e] transition-all"
+              style={{ width: `${Math.round((checklistDone / checklistSteps.length) * 100)}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[8px]">
+            {checklistSteps.map((step) => (
+              <Link
+                key={step.label}
+                to={step.to}
+                className={`flex items-center gap-[8px] rounded-[12px] px-[12px] py-[9px] text-[13px] font-bold no-underline border transition-colors ${
+                  step.done
+                    ? 'bg-[#e3f2e7]/65 border-[#3f7d4e]/25 text-[#3f7d4e]'
+                    : 'bg-[#fffdf9] border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b]/50'
+                }`}
+              >
+                <span className="shrink-0">{step.done ? '✓' : '○'}</span>
+                <span className={`truncate ${step.done ? 'line-through opacity-80' : ''}`}>
+                  {step.label}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 
