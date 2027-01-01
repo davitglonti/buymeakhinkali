@@ -849,12 +849,13 @@ meRoutes.post('/goals', async (c) => {
     }
     await tx.query(
       `INSERT INTO goals (
-         id, creator_id, title, target_amount, unit, theme, starting_amount, is_primary, is_active, started_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, NOW())`,
+         id, creator_id, title, description, target_amount, unit, theme, starting_amount, is_primary, is_active, started_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, NOW())`,
       [
         id,
         creator.id,
         parsed.data.title,
+        parsed.data.description || '',
         parsed.data.targetAmount,
         parsed.data.unit,
         parsed.data.theme,
@@ -911,17 +912,19 @@ meRoutes.patch('/goals/:id', async (c) => {
     await tx.query(
       `UPDATE goals
        SET title = $1,
-           target_amount = $2,
-           unit = $3,
-           theme = $4,
-           starting_amount = $5,
-           is_primary = $6,
-           is_active = $7,
-           completed_at = $8,
+           description = $2,
+           target_amount = $3,
+           unit = $4,
+           theme = $5,
+           starting_amount = $6,
+           is_primary = $7,
+           is_active = $8,
+           completed_at = $9,
            updated_at = NOW()
-       WHERE id = $9 AND creator_id = $10`,
+       WHERE id = $10 AND creator_id = $11`,
       [
         parsed.data.title ?? existing.title,
+        parsed.data.description ?? existing.description ?? '',
         parsed.data.targetAmount ?? existing.target_amount,
         parsed.data.unit ?? existing.unit,
         parsed.data.theme ?? existing.theme,

@@ -259,9 +259,9 @@ export function AuthorsPage() {
                     </div>
                   </div>
 
-                  {/* Bio */}
+                  {/* Goal description or creator bio fallback */}
                   <p className="m-0 text-[#7a675b] text-[15px] leading-[24px] line-clamp-2 min-h-[48px]">
-                    {c.about}
+                    {pg?.description?.trim() || c.about}
                   </p>
 
                   {/* Weekly goal progress */}

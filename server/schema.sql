@@ -196,6 +196,7 @@ CREATE TABLE IF NOT EXISTS goals (
   id UUID PRIMARY KEY,
   creator_id UUID NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
   target_amount INTEGER NOT NULL CHECK (target_amount >= 1),
   unit TEXT NOT NULL DEFAULT 'ხინკალი',
   theme TEXT NOT NULL DEFAULT 'classic' CHECK (theme IN ('classic', 'dark', 'gold', 'minimal')),

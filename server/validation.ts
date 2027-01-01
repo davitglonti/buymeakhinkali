@@ -292,6 +292,7 @@ export const goalThemeSchema = z.enum(['classic', 'dark', 'gold', 'minimal']);
 
 export const goalCreateSchema = z.object({
   title: z.string().trim().min(2, 'სათაური ძალიან მოკლეა').max(80),
+  description: z.string().trim().max(160, 'აღწერა მაქსიმუმ 160 სიმბოლო').optional().default(''),
   targetAmount: z.coerce
     .number()
     .int()
@@ -305,6 +306,7 @@ export const goalCreateSchema = z.object({
 
 export const goalUpdateSchema = z.object({
   title: z.string().trim().min(2, 'სათაური ძალიან მოკლეა').max(80).optional(),
+  description: z.string().trim().max(160, 'აღწერა მაქსიმუმ 160 სიმბოლო').optional(),
   targetAmount: z.coerce.number().int().min(1).max(100000).optional(),
   unit: z.string().trim().min(1).max(30).optional(),
   theme: goalThemeSchema.optional(),

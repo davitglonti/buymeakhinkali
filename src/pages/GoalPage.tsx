@@ -35,6 +35,7 @@ export function GoalPage() {
   const [formOpen, setFormOpen] = useState(shouldOpenCreate);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [title, setTitle] = useState(shouldOpenCreate ? '' : 'ახალი მიკროფონისთვის');
+  const [description, setDescription] = useState('');
   const [targetInput, setTargetInput] = useState('40');
   const [unit, setUnit] = useState('ხინკალი');
   const [startingInput, setStartingInput] = useState('0');
@@ -55,6 +56,7 @@ export function GoalPage() {
       setGoals(res.goals);
       if (res.goals.length === 0 || shouldOpenCreate) {
         setTitle('');
+        setDescription('');
         setIsPrimary(res.goals.filter((g) => g.isActive).length === 0);
         setShowAdvanced(false);
         setFormOpen(true);
@@ -98,6 +100,7 @@ export function GoalPage() {
   const openCreate = () => {
     setEditingGoalId(null);
     setTitle('');
+    setDescription('');
     setTargetInput('40');
     setUnit('ხინკალი');
     setStartingInput('0');
@@ -111,6 +114,7 @@ export function GoalPage() {
   const openEdit = (g: ApiGoal) => {
     setEditingGoalId(g.id);
     setTitle(g.title);
+    setDescription(g.description || '');
     setTargetInput(String(g.targetAmount));
     setUnit(g.unit || 'ხინკალი');
     setStartingInput(String(g.startingAmount || 0));
@@ -128,6 +132,7 @@ export function GoalPage() {
       setError('მიუთითე მიზნის სათაური (მინიმუმ 2 სიმბოლო)');
       return;
     }
+    const trimmedDescription = description.trim();
     const targetAmount = parseInt(targetInput, 10);
     if (!Number.isFinite(targetAmount) || targetAmount < 1 || targetAmount > 100000) {
       setError('რაოდენობა უნდა იყოს 1-დან 100,000-მდე');
@@ -141,6 +146,7 @@ export function GoalPage() {
       if (editingGoalId) {
         const res = await api.updateGoal(editingGoalId, {
           title: trimmedTitle,
+          description: trimmedDescription,
           targetAmount,
           unit: unit.trim() || 'ხინკალი',
           theme,
@@ -152,6 +158,7 @@ export function GoalPage() {
       } else {
         const res = await api.createGoal({
           title: trimmedTitle,
+          description: trimmedDescription,
           targetAmount,
           unit: unit.trim() || 'ხინკალი',
           theme,
@@ -323,9 +330,10 @@ export function GoalPage() {
                   setEditingGoalId(null);
                   setError(null);
                 }}
-                className="text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 cursor-pointer"
+                className="inline-flex items-center gap-[4px] whitespace-nowrap shrink-0 text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 cursor-pointer"
               >
-                დახურვა ✕
+                <span>დახურვა</span>
+                <span aria-hidden="true">✕</span>
               </button>
             </div>
 
@@ -355,6 +363,30 @@ export function GoalPage() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Optional Description */}
+            <div className="flex flex-col gap-[6px]">
+              <div className="flex items-center justify-between gap-[8px]">
+                <label htmlFor="goal-description" className="font-bold text-[#2b1b14] text-[14px]">
+                  მოკლე აღწერა <span className="font-normal text-[#8e7a6c]">(არასავალდებულო)</span>
+                </label>
+                <span className="text-[11px] font-bold text-[#8e7a6c] tabular-nums">
+                  {description.length}/160
+                </span>
+              </div>
+              <textarea
+                id="goal-description"
+                rows={2}
+                maxLength={160}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="მაგ. შეგროვებული თანხა მოხმარდება უკეთეს ხმას და ახალ ვიდეოებს!"
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[10px] text-[14px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
+              />
+              <span className="text-[11px] text-[#8e7a6c]">
+                გამოჩნდება შენს გვერდზე და ავტორების ბარათზე (თუ ცარიელია — გამოჩნდება შენი ბიო).
+              </span>
             </div>
 
             {/* Amount & Unit side by side */}
@@ -628,6 +660,7 @@ export function GoalPage() {
 
                       <GoalWidgetCard
                         title={g.title}
+                        description={g.description}
                         currentAmount={g.currentAmount}
                         targetAmount={g.targetAmount}
                         unit={g.unit}

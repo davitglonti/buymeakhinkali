@@ -20,6 +20,7 @@ export function getGoalThemeLabel(theme: GoalTheme): string {
 
 interface GoalWidgetCardProps {
   title: string;
+  description?: string;
   currentAmount: number;
   targetAmount: number;
   unit: string;
@@ -31,6 +32,7 @@ interface GoalWidgetCardProps {
 
 export function GoalWidgetCard({
   title,
+  description,
   currentAmount,
   targetAmount,
   unit,
@@ -46,6 +48,7 @@ export function GoalWidgetCard({
   const unitLabel = unit?.trim() || 'ხინკალი';
   const dishIcon = unitLabel !== '₾' ? findSupraDish(unitLabel) : undefined;
   const reached = safeCurrent >= safeTarget;
+  const cleanDescription = (description || '').trim();
 
   const styles =
     theme === 'dark'
@@ -123,6 +126,12 @@ export function GoalWidgetCard({
             : `${safeCurrent} / ${safeTarget} ${unitLabel}`}
         </span>
       </div>
+
+      {cleanDescription && !isOverlay && (
+        <p className={`m-0 text-[12px] leading-relaxed line-clamp-2 ${styles.sub}`}>
+          {cleanDescription}
+        </p>
+      )}
 
       <div className={`w-full rounded-[999px] overflow-hidden ${compact ? 'h-[10px]' : 'h-[16px]'} ${styles.track}`}>
         <div

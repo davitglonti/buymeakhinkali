@@ -76,6 +76,7 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
     ALTER TABLE greetings DROP CONSTRAINT IF EXISTS greetings_status_check;
     ALTER TABLE greetings ADD CONSTRAINT greetings_status_check CHECK (status IN ('pending', 'delivered', 'confirmed', 'disputed', 'rejected'));
+    ALTER TABLE goals ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
   `);
 
   // Backfill receipt_code for existing supports

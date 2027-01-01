@@ -45,6 +45,7 @@ export interface ApiGoal {
   id: string;
   creatorId: string;
   title: string;
+  description?: string;
   targetAmount: number;
   currentAmount: number;
   unit: string;
@@ -613,6 +614,7 @@ export const api = {
   getMyGoals: () => request<{ goals: ApiGoal[] }>('/api/me/goals'),
   createGoal: (payload: {
     title: string;
+    description?: string;
     targetAmount: number;
     unit: string;
     theme: GoalTheme;
@@ -627,6 +629,7 @@ export const api = {
     id: string,
     payload: {
       title?: string;
+      description?: string;
       targetAmount?: number;
       unit?: string;
       theme?: GoalTheme;

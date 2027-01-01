@@ -9,6 +9,7 @@ export type GoalRow = {
   id: string;
   creator_id: string;
   title: string;
+  description?: string | null;
   target_amount: number;
   unit: string;
   theme: GoalTheme;
@@ -25,6 +26,7 @@ export interface SerializedGoal {
   id: string;
   creatorId: string;
   title: string;
+  description: string;
   targetAmount: number;
   currentAmount: number;
   unit: string;
@@ -72,6 +74,7 @@ function serializeWithCurrent(row: GoalRow, rawCurrent: number): SerializedGoal 
     id: row.id,
     creatorId: row.creator_id,
     title: row.title || 'ამ კვირის მიზანი',
+    description: (row.description || '').trim(),
     targetAmount: target,
     currentAmount: current,
     unit: row.unit?.trim() || 'ხინკალი',

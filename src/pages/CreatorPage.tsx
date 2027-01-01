@@ -612,6 +612,7 @@ export function CreatorPage() {
                   <GoalWidgetCard
                     key={g.id}
                     title={g.title}
+                    description={g.description}
                     currentAmount={g.currentAmount}
                     targetAmount={g.targetAmount}
                     unit={g.unit}
