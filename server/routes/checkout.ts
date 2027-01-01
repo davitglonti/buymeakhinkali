@@ -21,6 +21,7 @@ import { isAllowedGifUrl, parseBlockedWords, sanitizeDonationText } from '../mod
 import { isClubOnlyGif, isProOnlyGif } from '../../src/data/gifLibrary';
 import { checkMessageEmojiAccess } from '../../src/data/brandEmojiMeta';
 import { getClubTierLevel } from '../../src/utils/clubTier';
+import { getMessageMaxLength, MESSAGE_MAX_LENGTH } from '../../src/utils/alertTiming';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -82,7 +83,8 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   const needsClubCheck =
     isClubOnlyGif(gifUrl) ||
     isProOnlyGif(gifUrl) ||
-    !checkMessageEmojiAccess(message, null).ok;
+    !checkMessageEmojiAccess(message, null).ok ||
+    message.length > MESSAGE_MAX_LENGTH.guest;
 
   let supporterClubLevel: 'bronze' | 'silver' | 'gold' | null = null;
   if (needsClubCheck && sessionUser?.email) {
@@ -108,6 +110,16 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
           isClubMember: true,
         }) || 'bronze';
     }
+  }
+
+  const maxMessageLen = getMessageMaxLength(supporterClubLevel);
+  if (message.length > maxMessageLen) {
+    return c.json(
+      {
+        error: `შეტყობინების მაქსიმალური სიგრძეა ${maxMessageLen} სიმბოლო (კლუბის წევრისთვის 260, VIP-ისთვის 400).`,
+      },
+      403
+    );
   }
 
   if (isProOnlyGif(gifUrl) && supporterClubLevel !== 'gold') {

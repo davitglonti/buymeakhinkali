@@ -5,6 +5,12 @@ import { GifBadge } from '../components/GifBadge';
 import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
 import { CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
+import {
+  ALERT_GAP_MS,
+  computeAlertDurationMs,
+  getAlertQueuePriority,
+  insertAlertByPriority,
+} from '../utils/alertTiming';
 import type { AlertTier, AlertTierSound, AlertTierStyle } from '../lib/api';
 
 interface LiveAlert {
@@ -132,11 +138,10 @@ function playChime(sound: AlertTierSound = 'chime', isVip = false) {
   }
 }
 
-function speakAlert(alert: LiveAlert, isVip: boolean) {
-  if (!alert.ttsEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    return;
-  }
+function speakAlert(alert: LiveAlert, isVip: boolean, onDone?: () => void): boolean {
+  if (!alert.ttsEnabled) return false;
   try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     window.speechSynthesis.cancel();
     const itemText = alert.tierLabel?.trim()
       ? alert.tierLabel.trim()
@@ -149,9 +154,14 @@ function speakAlert(alert: LiveAlert, isVip: boolean) {
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ka-GE';
     utter.rate = isVip ? 0.94 : 0.98;
+    if (onDone) {
+      utter.onend = () => onDone();
+      utter.onerror = () => onDone();
+    }
     window.speechSynthesis.speak(utter);
+    return true;
   } catch {
-    // Ignore TTS failures
+    return false;
   }
 }
 
@@ -202,22 +212,57 @@ export function OverlayAlertPage() {
     const processQueue = () => {
       if (showingRef.current || queueRef.current.length === 0) return;
       const next = queueRef.current.shift()!;
-      const vip = Boolean(next.isVip || isTamadaVip(next.tierLabel, next.amountGel));
-      const durationMs = vip
-        ? 15000
-        : Math.max(3000, Math.min(20000, (next.alertTier?.durationSec || 6.5) * 1000));
+      const vip = Boolean(
+        next.isVip || next.clubTier === 'gold' || isTamadaVip(next.tierLabel, next.amountGel)
+      );
+      const durationMs = computeAlertDurationMs({
+        message: next.message,
+        tierDurationSec: next.alertTier?.durationSec,
+        isVip: vip,
+        clubTier: next.clubTier,
+      });
+
       showingRef.current = true;
       setCurrentAlert({ ...next, isVip: vip });
       playChime(next.alertTier?.sound || 'chime', vip);
-      speakAlert(next, vip);
 
       clearTimers();
-      timerRef.current = window.setTimeout(() => {
+      let dismissed = false;
+      let timerDone = false;
+      let ttsDone = true;
+
+      const dismiss = () => {
+        if (dismissed) return;
+        dismissed = true;
+        clearTimers();
         setCurrentAlert(null);
         nextTimerRef.current = window.setTimeout(() => {
           showingRef.current = false;
           processQueue();
-        }, 400);
+        }, ALERT_GAP_MS);
+      };
+
+      const maybeFinish = () => {
+        if (timerDone && ttsDone) {
+          dismiss();
+        }
+      };
+
+      const startedTts = speakAlert(next, vip, () => {
+        window.setTimeout(() => {
+          ttsDone = true;
+          maybeFinish();
+        }, 1200);
+      });
+      if (startedTts) {
+        ttsDone = false;
+        // Safety cap so a hung browser SpeechSynthesis can never freeze the queue
+        nextTimerRef.current = window.setTimeout(dismiss, durationMs + 5000);
+      }
+
+      timerRef.current = window.setTimeout(() => {
+        timerDone = true;
+        maybeFinish();
       }, durationMs);
     };
 
@@ -228,12 +273,14 @@ export function OverlayAlertPage() {
     es.addEventListener('donation', (e) => {
       try {
         const parsed = JSON.parse((e as MessageEvent).data) as LiveAlert;
-        const vip = Boolean(parsed.isVip || isTamadaVip(parsed.tierLabel, parsed.amountGel));
-        if (vip) {
-          queueRef.current.unshift({ ...parsed, isVip: true });
-        } else {
-          queueRef.current.push(parsed);
-        }
+        const vip = Boolean(
+          parsed.isVip || parsed.clubTier === 'gold' || isTamadaVip(parsed.tierLabel, parsed.amountGel)
+        );
+        insertAlertByPriority(
+          queueRef.current,
+          { ...parsed, isVip: vip },
+          (item) => getAlertQueuePriority({ isVip: item.isVip, clubTier: item.clubTier })
+        );
         processQueue();
       } catch {
         // Ignore malformed event

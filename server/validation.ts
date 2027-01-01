@@ -149,7 +149,7 @@ export function parseYouTubeUrl(
 export const checkoutSchema = z.object({
   khinkaliCount: z.coerce.number().int().min(1, 'მინიმუმ 1 ხინკალი').max(5000),
   supporterName: z.string().trim().max(60).optional().default(''),
-  message: z.string().trim().max(300).optional().default(''),
+  message: z.string().trim().max(400).optional().default(''),
   tierLabel: z.string().trim().max(80).optional().default(''),
   youtubeUrl: z.string().trim().max(300).optional().default(''),
   gifUrl: z

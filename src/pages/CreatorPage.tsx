@@ -28,6 +28,7 @@ import {
 } from '../data/supraCatalog';
 import { extractYouTubeId, getYouTubeThumb } from '../utils/youtube';
 import { applyClubDiscount, CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
+import { getMessageMaxLength } from '../utils/alertTiming';
 import { useApp } from '../context/AppContext';
 import {
   api,
@@ -1704,11 +1705,18 @@ export function CreatorPage() {
           </div>
 
           <div className="flex flex-col gap-[8px] w-full">
-            <label htmlFor="supporter-message" className="font-bold text-[#2b1b14] text-[14px]">
-              შეტყობინება
-            </label>
+            <div className="flex items-center justify-between gap-[8px]">
+              <label htmlFor="supporter-message" className="font-bold text-[#2b1b14] text-[14px]">
+                შეტყობინება
+              </label>
+              <span className="text-[11px] font-bold text-[#8e7a6c] tabular-nums">
+                {message.length}/{getMessageMaxLength(myClubTier?.level ?? null)}
+                {myClubTier?.level !== 'gold' ? ' · VIP: 400' : ''}
+              </span>
+            </div>
             <textarea
               id="supporter-message"
+              maxLength={getMessageMaxLength(myClubTier?.level ?? null)}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="დაწერე რამე სასიამოვნო... (მაგ. გაუმარჯოს :gaumarjos:)"
