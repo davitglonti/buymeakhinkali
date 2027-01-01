@@ -97,7 +97,7 @@ export function CreatorPage() {
   const initialModeParam = searchParams.get('mode');
 
   const slug = routeSlug || '';
-  const { user, logout, setLastSupport, refreshFeaturedCreator } = useApp();
+  const { user, dashboard, logout, setLastSupport, refreshFeaturedCreator } = useApp();
   const navigate = useNavigate();
 
   const [creator, setCreator] = useState<ApiCreator>(EMPTY_CREATOR);
@@ -154,6 +154,7 @@ export function CreatorPage() {
   const [selectedCustomTierId, setSelectedCustomTierId] = useState<string | null>(null);
   const [customCount, setCustomCount] = useState<string>('10');
   const [name, setName] = useState('');
+  const [sendAnonymous, setSendAnonymous] = useState(false);
   const [message, setMessage] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [gifPickerOpen, setGifPickerOpen] = useState(false);
@@ -426,12 +427,13 @@ export function CreatorPage() {
 
       const checkout = await api.createCheckout(creator.slug, {
         khinkaliCount: count,
-        supporterName: name,
+        supporterName: sendAnonymous ? '' : name,
         message,
         tierLabel: activeTierLabel,
         youtubeUrl: supportMode === 'qeifi' ? youtubeUrl.trim() || undefined : undefined,
         gifUrl: effectiveGif,
         simulateOutcome: outcome,
+        isAnonymous: sendAnonymous,
       });
 
       const webhookRes = await api.deliverSandboxWebhook(
@@ -1691,17 +1693,54 @@ export function CreatorPage() {
           )}
 
           <div className="flex flex-col gap-[8px] w-full">
-            <label htmlFor="supporter-name" className="font-bold text-[#2b1b14] text-[14px]">
-              სახელი (არასავალდებულო)
-            </label>
-            <input
-              id="supporter-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="მაგ. გიო"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-            />
+            <div className="flex items-center justify-between gap-[8px] flex-wrap">
+              <label htmlFor="supporter-name" className="font-bold text-[#2b1b14] text-[14px]">
+                {user ? 'გაგზავნა სახელით' : 'სახელი (არასავალდებულო)'}
+              </label>
+              <label className="inline-flex items-center gap-[6px] text-[12px] font-bold text-[#7a675b] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={sendAnonymous}
+                  onChange={(e) => setSendAnonymous(e.target.checked)}
+                  className="size-[15px] accent-[#c8312b] cursor-pointer"
+                />
+                <span>ანონიმურად გაგზავნა</span>
+              </label>
+            </div>
+            {sendAnonymous ? (
+              <div className="rounded-[12px] bg-[#f5eee4] border border-[#e6d3b8] px-[14px] py-[11px] text-[13px] text-[#7a675b]">
+                სტრიმსა და გვერდზე გამოჩნდება როგორც <strong className="text-[#2b1b14]">ანონიმური</strong>.
+                {user ? ' შენს „გაცემულ თანხებში“ მაინც შეინახება.' : ''}
+              </div>
+            ) : (
+              <>
+                <input
+                  id="supporter-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={
+                    user
+                      ? dashboard?.creator?.name?.trim() ||
+                        user.slug ||
+                        user.email.split('@')[0]
+                      : 'მაგ. გიო'
+                  }
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
+                />
+                {user && !name.trim() && (
+                  <span className="text-[11px] text-[#7a675b]">
+                    ცარიელზე ავტომატურად გაიგზავნება როგორც{' '}
+                    <strong className="text-[#2b1b14]">
+                      {dashboard?.creator?.name?.trim() ||
+                        user.slug ||
+                        user.email.split('@')[0]}
+                    </strong>
+                    {myClubTier ? ` (${CLUB_TIER_META[myClubTier.level].badge})` : ''}.
+                  </span>
+                )}
+              </>
+            )}
           </div>
 
           <div className="flex flex-col gap-[8px] w-full">

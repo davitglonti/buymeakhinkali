@@ -101,6 +101,30 @@ export async function runMigrationsAndSeed(): Promise<void> {
       WHERE status = 'active';
   `);
 
+  // Backfill legacy logged-in supports that were accidentally saved as 'ანონიმური' before the anonymous toggle existed
+  await execSql(`
+    UPDATE supports s
+    SET supporter_name = COALESCE(
+      NULLIF(TRIM((SELECT c.name FROM creators c WHERE c.user_id = s.supporter_user_id LIMIT 1)), ''),
+      NULLIF(TRIM((SELECT c.slug FROM creators c WHERE c.user_id = s.supporter_user_id LIMIT 1)), ''),
+      SPLIT_PART(u.email, '@', 1)
+    )
+    FROM users u
+    WHERE s.supporter_user_id = u.id
+      AND (TRIM(s.supporter_name) = '' OR LOWER(TRIM(s.supporter_name)) = 'ანონიმური');
+
+    UPDATE supports s
+    SET is_club_member = TRUE
+    FROM users u
+    JOIN memberships m
+      ON LOWER(m.member_email) = LOWER(u.email)
+     AND m.status = 'active'
+    WHERE s.supporter_user_id = u.id
+      AND s.creator_id = m.creator_id
+      AND s.is_club_member = FALSE
+      AND LOWER(TRIM(s.supporter_name)) <> 'ანონიმური';
+  `);
+
   // Backfill receipt_code for existing supports
   const missingReceipts = await query<{ id: string }>(
     `SELECT id FROM supports WHERE receipt_code IS NULL OR receipt_code = ''`

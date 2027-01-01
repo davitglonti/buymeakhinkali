@@ -163,6 +163,7 @@ export const checkoutSchema = z.object({
       'არასწორი GIF ბმული'
     ),
   simulateOutcome: z.enum(['paid', 'failed']).optional().default('paid'),
+  isAnonymous: z.boolean().optional().default(false),
 });
 
 export const mediaSettingsSchema = z.object({

@@ -21,7 +21,7 @@ import { isAllowedGifUrl, parseBlockedWords, sanitizeDonationText } from '../mod
 import { isClubOnlyGif, isProOnlyGif } from '../../src/data/gifLibrary';
 import { checkMessageEmojiAccess } from '../../src/data/brandEmojiMeta';
 import { getClubTierLevel } from '../../src/utils/clubTier';
-import { getMessageMaxLength, MESSAGE_MAX_LENGTH } from '../../src/utils/alertTiming';
+import { getMessageMaxLength } from '../../src/utils/alertTiming';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
@@ -49,10 +49,32 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     return c.json({ error: 'ეს გვერდი დროებით შეჩერებულია' }, 403);
   }
 
+  const sessionUser = await getSessionUser(c).catch(() => null);
+  const isAnonymous = Boolean(parsed.data.isAnonymous);
+
   const supportId = crypto.randomUUID();
   const providerTxId = `bmak_${crypto.randomBytes(8).toString('hex')}`;
   const customWords = parseBlockedWords(creator.blocked_words);
-  const sanitizedName = sanitizeDonationText(parsed.data.supporterName || 'ანონიმური', {
+
+  let resolvedName = (parsed.data.supporterName || '').trim();
+  if (isAnonymous) {
+    resolvedName = 'ანონიმური';
+  } else if (!resolvedName && sessionUser) {
+    if (sessionUser.creatorId) {
+      const ownCreator = await query<{ name: string }>(
+        'SELECT name FROM creators WHERE id = $1',
+        [sessionUser.creatorId]
+      );
+      resolvedName =
+        ownCreator.rows[0]?.name?.trim() ||
+        sessionUser.slug ||
+        sessionUser.email.split('@')[0];
+    } else {
+      resolvedName = sessionUser.slug || sessionUser.email.split('@')[0];
+    }
+  }
+
+  const sanitizedName = sanitizeDonationText(resolvedName || 'ანონიმური', {
     profanityFilterEnabled: creator.profanity_filter_enabled !== false,
     customBlockedWords: customWords,
     blockLinks: creator.block_links_in_messages !== false,
@@ -64,13 +86,11 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     blockLinks: creator.block_links_in_messages !== false,
     collapseSpam: true,
   });
-  const supporterName = sanitizedName.text || 'ანონიმური';
+  const supporterName = isAnonymous ? 'ანონიმური' : sanitizedName.text || 'ანონიმური';
   const message = sanitizedMsg.text || 'მხარდაჭერა ავტორს!';
   const tierLabel = parsed.data.tierLabel || '';
   const unitPrice = creator.khinkali_price;
   const amountGel = parsed.data.khinkaliCount * unitPrice;
-
-  const sessionUser = await getSessionUser(c).catch(() => null);
 
   // Validate optional GIF against allowlist and creator setting
   const gifUrl = parsed.data.gifUrl || '';
@@ -79,15 +99,9 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     return c.json({ error: gifCheck.error || 'არასწორი GIF ბმული' }, 400);
   }
 
-  // Resolve supporter's active club tier strictly for THIS creator
-  const needsClubCheck =
-    isClubOnlyGif(gifUrl) ||
-    isProOnlyGif(gifUrl) ||
-    !checkMessageEmojiAccess(message, null).ok ||
-    message.length > MESSAGE_MAX_LENGTH.guest;
-
+  // Always resolve supporter's active club tier strictly for THIS creator when logged in
   let supporterClubLevel: 'bronze' | 'silver' | 'gold' | null = null;
-  if (needsClubCheck && sessionUser?.email) {
+  if (sessionUser?.email) {
     const memRes = await query<{
       tier_id: string;
       tier_title: string;
@@ -96,7 +110,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
       `SELECT tier_id, tier_title, monthly_gel
        FROM memberships
        WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
-       ORDER BY monthly_gel DESC
+       ORDER BY monthly_gel DESC, created_at DESC
        LIMIT 1`,
       [creator.id, sessionUser.email]
     );
@@ -170,8 +184,8 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
        message, tier_label, gif_url, youtube_video_id, youtube_url, youtube_start_seconds,
-       payment_status, provider_tx_id, supporter_user_id, receipt_code
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13, $14, $15)`,
+       is_club_member, payment_status, provider_tx_id, supporter_user_id, receipt_code
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'pending', $14, $15, $16)`,
     [
       supportId,
       creator.id,
@@ -185,6 +199,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
       ytVideoId,
       ytUrl,
       ytStartSeconds,
+      !isAnonymous && Boolean(supporterClubLevel),
       providerTxId,
       sessionUser?.id ?? null,
       receiptCode,
@@ -253,6 +268,8 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     youtube_video_id: string;
     youtube_url: string;
     youtube_start_seconds: number;
+    is_club_member: boolean;
+    supporter_user_id: string | null;
     payment_status: string;
     receipt_code: string | null;
   }>(
@@ -261,7 +278,8 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
          paid_at = CASE WHEN $1 = 'paid' THEN NOW() ELSE paid_at END
      WHERE id = $2 AND provider_tx_id = $3 AND payment_status = 'pending'
      RETURNING id, creator_id, supporter_name, khinkali_count, amount_gel, message, tier_label,
-               gif_url, youtube_video_id, youtube_url, youtube_start_seconds, payment_status, receipt_code`,
+               gif_url, youtube_video_id, youtube_url, youtube_start_seconds,
+               is_club_member, supporter_user_id, payment_status, receipt_code`,
     [status, supportId, providerTxId]
   );
 
@@ -293,7 +311,35 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     if (creator) {
       const stats = await computeCreatorStats(creator);
 
+      let clubTier: 'bronze' | 'silver' | 'gold' | null = null;
+      if (row.is_club_member && row.supporter_user_id && row.supporter_name !== 'ანონიმური') {
+        const memRes = await query<{
+          tier_id: string;
+          tier_title: string;
+          monthly_gel: number;
+        }>(
+          `SELECT m.tier_id, m.tier_title, m.monthly_gel
+           FROM memberships m
+           JOIN users u ON LOWER(u.email) = LOWER(m.member_email)
+           WHERE m.creator_id = $1 AND m.status = 'active' AND u.id = $2
+           ORDER BY m.monthly_gel DESC, m.created_at DESC
+           LIMIT 1`,
+          [creator.id, row.supporter_user_id]
+        );
+        const mem = memRes.rows[0];
+        if (mem) {
+          clubTier =
+            getClubTierLevel({
+              tierId: mem.tier_id,
+              tierTitle: mem.tier_title,
+              monthlyGel: mem.monthly_gel,
+              isClubMember: true,
+            }) || 'bronze';
+        }
+      }
+
       const isVip =
+        clubTier === 'gold' ||
         (row.tier_label || '').toLowerCase().includes('თამად') ||
         (row.tier_label || '').toLowerCase().includes('tamada') ||
         row.amount_gel >= 250;
@@ -324,6 +370,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
           tierLabel: row.tier_label || undefined,
           gifUrl: row.gif_url || undefined,
           alertTier,
+          clubTier,
           weeklyCurrent: primaryGoal ? primaryGoal.currentAmount : stats.weeklyCurrent,
           weeklyGoal: primaryGoal ? primaryGoal.targetAmount : creator.weekly_goal,
           khinkaliPrice: creator.khinkali_price,

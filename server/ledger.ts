@@ -405,31 +405,42 @@ export interface TopDonorSummary {
   totalGel: number;
   donationsCount: number;
   isTamada: boolean;
+  clubTier?: 'bronze' | 'silver' | 'gold' | null;
   items: TopDonorItem[];
 }
 
-export async function computeTopDonors(
-  creatorId: string,
-  options?: { includeHidden?: boolean; limit?: number }
-): Promise<TopDonorSummary[]> {
-  const includeHidden = Boolean(options?.includeHidden);
-  const limit = options?.limit ?? 5;
+export interface RawSupportForTopDonors {
+  supporter_user_id?: string | null;
+  supporter_name: string;
+  khinkali_count: number;
+  amount_gel: number;
+  tier_label: string;
+  created_at?: string;
+}
 
-  const res = await query<{
-    supporter_name: string;
-    khinkali_count: number;
-    amount_gel: number;
-    tier_label: string;
-  }>(
-    `SELECT supporter_name, khinkali_count, amount_gel, COALESCE(tier_label, '') AS tier_label
-     FROM supports
-     WHERE creator_id = $1 AND payment_status = 'paid' ${includeHidden ? '' : 'AND hidden = FALSE'}`,
-    [creatorId]
-  );
+export function isAnonymousSupporterName(name: string): boolean {
+  const clean = (name || '').trim().toLowerCase();
+  return !clean || clean === 'ანონიმური' || clean === 'anonymous';
+}
+
+export function aggregateTopDonors(
+  rows: RawSupportForTopDonors[],
+  options?: {
+    limit?: number;
+    clubTierByUserId?: Map<string, 'bronze' | 'silver' | 'gold'>;
+    clubTierByNameLower?: Map<string, 'bronze' | 'silver' | 'gold'>;
+    displayNameByUserId?: Map<string, string>;
+  }
+): TopDonorSummary[] {
+  const limit = options?.limit ?? 5;
+  const clubTierByUserId = options?.clubTierByUserId;
+  const clubTierByNameLower = options?.clubTierByNameLower;
+  const displayNameByUserId = options?.displayNameByUserId;
 
   const bySupporter = new Map<
     string,
     {
+      userId: string | null;
       name: string;
       totalKhinkali: number;
       totalGel: number;
@@ -440,12 +451,22 @@ export async function computeTopDonors(
     }
   >();
 
-  for (const row of res.rows) {
-    const key = row.supporter_name.trim() || 'ანონიმური';
+  for (const row of rows) {
+    const rawName = (row.supporter_name || '').trim();
+    if (isAnonymousSupporterName(rawName)) {
+      // Anonymous gifts still count in creator stats/goals, but never merge into a fake leaderboard slot
+      continue;
+    }
+
+    const userId = row.supporter_user_id || null;
+    const key = userId ? `user:${userId}` : `name:${rawName.toLowerCase()}`;
+    const preferredName = (userId && displayNameByUserId?.get(userId)) || rawName;
+
     let entry = bySupporter.get(key);
     if (!entry) {
       entry = {
-        name: key,
+        userId,
+        name: preferredName,
         totalKhinkali: 0,
         totalGel: 0,
         donationsCount: 0,
@@ -488,14 +509,95 @@ export async function computeTopDonors(
       if (entry.plainKhinkali > 0) {
         items.push({ label: 'ხინკალი', count: entry.plainKhinkali, isDish: false });
       }
+      const clubTier =
+        (entry.userId ? clubTierByUserId?.get(entry.userId) : undefined) ||
+        clubTierByNameLower?.get(entry.name.toLowerCase()) ||
+        null;
       return {
         name: entry.name,
         totalKhinkali: entry.totalKhinkali,
         totalGel: entry.totalGel,
         donationsCount: entry.donationsCount,
         isTamada: entry.isTamada,
+        clubTier,
         items,
       };
     });
+}
+
+function resolveClubLevel(tierId: string, tierTitle: string, monthlyGel: number): 'bronze' | 'silver' | 'gold' {
+  const text = `${tierId || ''} ${tierTitle || ''}`.toLowerCase();
+  if (monthlyGel >= 30 || text.includes('vip') || text.includes('თამად') || text.includes('ოქრო')) {
+    return 'gold';
+  }
+  if (monthlyGel >= 15 || text.includes('ფან') || text.includes('ვერცხლ')) {
+    return 'silver';
+  }
+  return 'bronze';
+}
+
+export async function computeTopDonors(
+  creatorId: string,
+  options?: { includeHidden?: boolean; limit?: number }
+): Promise<TopDonorSummary[]> {
+  const includeHidden = Boolean(options?.includeHidden);
+  const limit = options?.limit ?? 5;
+
+  const [res, memRes] = await Promise.all([
+    query<RawSupportForTopDonors>(
+      `SELECT supporter_user_id,
+              supporter_name,
+              khinkali_count,
+              amount_gel,
+              COALESCE(tier_label, '') AS tier_label,
+              COALESCE(paid_at, created_at) AS created_at
+       FROM supports
+       WHERE creator_id = $1 AND payment_status = 'paid' ${includeHidden ? '' : 'AND hidden = FALSE'}
+       ORDER BY COALESCE(paid_at, created_at) DESC`,
+      [creatorId]
+    ),
+    query<{
+      user_id: string | null;
+      member_name: string;
+      tier_id: string;
+      tier_title: string;
+      monthly_gel: number;
+    }>(
+      `SELECT u.id AS user_id,
+              m.member_name,
+              m.tier_id,
+              m.tier_title,
+              m.monthly_gel
+       FROM memberships m
+       LEFT JOIN users u ON LOWER(u.email) = LOWER(m.member_email)
+       WHERE m.creator_id = $1 AND m.status = 'active'
+       ORDER BY m.monthly_gel DESC, m.created_at DESC`,
+      [creatorId]
+    ),
+  ]);
+
+  const clubTierByUserId = new Map<string, 'bronze' | 'silver' | 'gold'>();
+  const clubTierByNameLower = new Map<string, 'bronze' | 'silver' | 'gold'>();
+  const displayNameByUserId = new Map<string, string>();
+  for (const m of memRes.rows) {
+    const level = resolveClubLevel(m.tier_id, m.tier_title, Number(m.monthly_gel) || 0);
+    if (m.user_id && !clubTierByUserId.has(m.user_id)) {
+      clubTierByUserId.set(m.user_id, level);
+    }
+    const lowerName = (m.member_name || '').trim().toLowerCase();
+    if (lowerName && !clubTierByNameLower.has(lowerName)) {
+      clubTierByNameLower.set(lowerName, level);
+    }
+    if (m.user_id && m.member_name?.trim() && !displayNameByUserId.has(m.user_id)) {
+      displayNameByUserId.set(m.user_id, m.member_name.trim());
+    }
+  }
+
+  return aggregateTopDonors(res.rows, {
+    limit,
+    clubTierByUserId,
+    clubTierByNameLower,
+    displayNameByUserId,
+  });
 }
 

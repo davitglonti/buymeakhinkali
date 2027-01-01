@@ -259,6 +259,7 @@ export interface ApiTopDonor {
   totalGel: number;
   donationsCount: number;
   isTamada?: boolean;
+  clubTier?: 'bronze' | 'silver' | 'gold' | null;
   items?: ApiTopDonorItem[];
 }
 
@@ -494,6 +495,7 @@ export const api = {
       youtubeUrl?: string;
       gifUrl?: string;
       simulateOutcome?: 'paid' | 'failed';
+      isAnonymous?: boolean;
     }
   ) =>
     request<{
