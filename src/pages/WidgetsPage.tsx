@@ -272,19 +272,13 @@ export function WidgetsPage() {
 
   return (
     <SidebarShell items={sidebarItems}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[16px] w-full">
-        <div className="flex flex-col gap-[4px]">
-          <h1 className="m-0 font-extrabold text-[#2b1b14] text-[28px] lg:text-[32px] leading-normal">
-            სტრიმი და ბონუსები
-          </h1>
-          <p className="m-0 font-normal text-[#7a675b] text-[15px] sm:text-[16px] leading-normal">
-            მართე OBS ალერტები, ვიდეოები სტრიმზე, კლუბის წევრობა და მოდერაცია.
-          </p>
-        </div>
-
-        <Button onClick={() => handleSave()} disabled={saving}>
-          {saving ? 'ინახება...' : 'შენახვა'}
-        </Button>
+      <div className="flex flex-col gap-[4px] w-full">
+        <h1 className="m-0 font-extrabold text-[#2b1b14] text-[28px] lg:text-[32px] leading-normal">
+          სტრიმი და ბონუსები
+        </h1>
+        <p className="m-0 font-normal text-[#7a675b] text-[15px] sm:text-[16px] leading-normal">
+          მართე OBS ალერტები, ვიდეოები სტრიმზე, კლუბის წევრობა და მოდერაცია.
+        </p>
       </div>
 
       {/* Clean 4-tab switcher */}
@@ -917,6 +911,14 @@ export function WidgetsPage() {
         </div>
       </div>
       )}
+
+      <div className="flex justify-end w-full pt-[4px]">
+        <div className="w-full sm:w-auto">
+          <Button fullWidth onClick={() => handleSave()} disabled={saving}>
+            {saving ? 'ინახება...' : 'შენახვა'}
+          </Button>
+        </div>
+      </div>
     </SidebarShell>
   );
 }
