@@ -38,7 +38,6 @@ export function GoalPage() {
   const [description, setDescription] = useState('');
   const [targetInput, setTargetInput] = useState('40');
   const [unit, setUnit] = useState('ხინკალი');
-  const [startingInput, setStartingInput] = useState('0');
   const [theme, setTheme] = useState<GoalTheme>('classic');
   const [isPrimary, setIsPrimary] = useState(true);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -103,7 +102,6 @@ export function GoalPage() {
     setDescription('');
     setTargetInput('40');
     setUnit('ხინკალი');
-    setStartingInput('0');
     setTheme('classic');
     setIsPrimary(activeGoals.length === 0);
     setShowAdvanced(false);
@@ -117,7 +115,6 @@ export function GoalPage() {
     setDescription(g.description || '');
     setTargetInput(String(g.targetAmount));
     setUnit(g.unit || 'ხინკალი');
-    setStartingInput(String(g.startingAmount || 0));
     setTheme(g.theme);
     setIsPrimary(g.isPrimary);
     setShowAdvanced(true);
@@ -138,7 +135,6 @@ export function GoalPage() {
       setError('რაოდენობა უნდა იყოს 1-დან 100,000-მდე');
       return;
     }
-    const startingAmount = Math.max(0, Math.min(100000, parseInt(startingInput, 10) || 0));
     setSaving(true);
     setError(null);
 
@@ -150,7 +146,7 @@ export function GoalPage() {
           targetAmount,
           unit: unit.trim() || 'ხინკალი',
           theme,
-          startingAmount,
+          startingAmount: 0,
           isPrimary,
         });
         setGoals(res.goals);
@@ -162,7 +158,7 @@ export function GoalPage() {
           targetAmount,
           unit: unit.trim() || 'ხინკალი',
           theme,
-          startingAmount,
+          startingAmount: 0,
           isPrimary,
         });
         setGoals(res.goals);
@@ -255,8 +251,9 @@ export function GoalPage() {
   const sidebarItems = getDashboardNav('/dashboard/goal');
 
   const previewTarget = Math.max(1, parseInt(targetInput, 10) || 40);
-  const previewStarting = Math.max(0, parseInt(startingInput, 10) || 0);
-  const previewCurrent = previewStarting > 0 ? previewStarting : Math.round(previewTarget * 0.45);
+  const previewCurrent = editingGoalId
+    ? (goals.find((g) => g.id === editingGoalId)?.currentAmount ?? 0)
+    : 0;
 
   return (
     <SidebarShell items={sidebarItems}>
@@ -466,28 +463,25 @@ export function GoalPage() {
               className="self-start inline-flex items-center gap-[6px] text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 p-0 cursor-pointer"
             >
               <span>{showAdvanced ? '▾' : '▸'}</span>
-              <span>დამატებითი პარამეტრები (დიზაინი, საწყისი ნაშთი)</span>
+              <span>დამატებითი პარამეტრები (დიზაინი)</span>
             </button>
 
             {showAdvanced && (
               <div className="flex flex-col gap-[16px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[16px]">
                 <div className="flex flex-col gap-[6px]">
                   <label htmlFor="goal-start" className="font-bold text-[#2b1b14] text-[14px]">
-                    საწყისი ნაშთი (არასავალდებულო)
+                    საწყისი ნაშთი
                   </label>
                   <input
                     id="goal-start"
                     type="text"
-                    inputMode="numeric"
-                    value={startingInput}
-                    onChange={(e) =>
-                      setStartingInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
-                    }
-                    placeholder="0"
-                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[16px] py-[11px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                    value="0"
+                    readOnly
+                    disabled
+                    className="bg-[#f5eee4] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[11px] text-[16px] font-bold text-[#7a675b] outline-none cursor-not-allowed tabular-nums"
                   />
                   <span className="text-[12px] text-[#7a675b]">
-                    თუ უკვე შეგროვებული გაქვს ნაწილი სხვაგან
+                    🔒 მიზანი ყოველთვის 0-დან იწყება და საწყისი ნაშთი ხელით არ იცვლება.
                   </span>
                 </div>
 

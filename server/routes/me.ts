@@ -862,7 +862,7 @@ meRoutes.post('/goals', async (c) => {
         parsed.data.targetAmount,
         parsed.data.unit,
         parsed.data.theme,
-        parsed.data.startingAmount,
+        0,
         isPrimary,
       ]
     );
@@ -931,7 +931,7 @@ meRoutes.patch('/goals/:id', async (c) => {
         parsed.data.targetAmount ?? existing.target_amount,
         parsed.data.unit ?? existing.unit,
         parsed.data.theme ?? existing.theme,
-        parsed.data.startingAmount ?? existing.starting_amount,
+        0,
         nextPrimary,
         nextActive,
         nextCompletedAt,
