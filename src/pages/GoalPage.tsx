@@ -37,6 +37,7 @@ export function GoalPage() {
   const [startingInput, setStartingInput] = useState('0');
   const [theme, setTheme] = useState<GoalTheme>('classic');
   const [isPrimary, setIsPrimary] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -94,6 +95,7 @@ export function GoalPage() {
     setStartingInput('0');
     setTheme('classic');
     setIsPrimary(activeGoals.length === 0);
+    setShowAdvanced(false);
     setError(null);
     setFormOpen(true);
   };
@@ -106,6 +108,7 @@ export function GoalPage() {
     setStartingInput(String(g.startingAmount || 0));
     setTheme(g.theme);
     setIsPrimary(g.isPrimary);
+    setShowAdvanced(true);
     setError(null);
     setFormOpen(true);
   };
@@ -340,7 +343,7 @@ export function GoalPage() {
               </div>
             </div>
 
-            {/* Amount & Starting Offset */}
+            {/* Amount & Unit side by side */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[14px]">
               <div className="flex flex-col gap-[8px]">
                 <label htmlFor="goal-target" className="font-bold text-[#2b1b14] text-[14px]">
@@ -376,95 +379,108 @@ export function GoalPage() {
               </div>
 
               <div className="flex flex-col gap-[8px]">
-                <label htmlFor="goal-start" className="font-bold text-[#2b1b14] text-[14px]">
-                  საწყისი ნაშთი (არასავალდებულო)
+                <label htmlFor="goal-unit" className="font-bold text-[#2b1b14] text-[14px]">
+                  ერთეული
                 </label>
                 <input
-                  id="goal-start"
+                  id="goal-unit"
                   type="text"
-                  inputMode="numeric"
-                  value={startingInput}
-                  onChange={(e) =>
-                    setStartingInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
-                  }
-                  placeholder="0"
-                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                  maxLength={30}
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  placeholder="ხინკალი"
+                  className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
                 />
-                <span className="text-[12px] text-[#7a675b]">
-                  თუ უკვე შეგროვებული გაქვს ნაწილი სხვაგან
-                </span>
+                <div className="flex flex-wrap gap-[6px]">
+                  {UNIT_PRESETS.map((u) => {
+                    const active = unit.trim() === u;
+                    return (
+                      <button
+                        key={u}
+                        type="button"
+                        onClick={() => setUnit(u)}
+                        className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold cursor-pointer ${
+                          active
+                            ? 'bg-[#c8312b] text-white'
+                            : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
+                        }`}
+                      >
+                        {u}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            {/* Unit */}
-            <div className="flex flex-col gap-[8px]">
-              <label htmlFor="goal-unit" className="font-bold text-[#2b1b14] text-[14px]">
-                ერთეული
-              </label>
-              <input
-                id="goal-unit"
-                type="text"
-                maxLength={30}
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="ხინკალი"
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-              <div className="flex flex-wrap gap-[6px]">
-                {UNIT_PRESETS.map((u) => {
-                  const active = unit.trim() === u;
-                  return (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setUnit(u)}
-                      className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold cursor-pointer ${
-                        active
-                          ? 'bg-[#c8312b] text-white'
-                          : 'bg-[#fff6e9] text-[#2b1b14] border border-[#e6d3b8] hover:border-[#c8312b]/60'
-                      }`}
-                    >
-                      {u}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* Collapsible advanced settings */}
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              className="self-start inline-flex items-center gap-[6px] text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 p-0 cursor-pointer"
+            >
+              <span>{showAdvanced ? '▾' : '▸'}</span>
+              <span>დამატებითი პარამეტრები (დიზაინი, საწყისი ნაშთი)</span>
+            </button>
 
-            {/* Design Theme Picker */}
-            <div className="flex flex-col gap-[8px]">
-              <span className="font-bold text-[#2b1b14] text-[14px]">OBS დიზაინის თემა</span>
-              <div className="grid grid-cols-2 gap-[10px]">
-                {GOAL_THEME_OPTIONS.map((opt) => {
-                  const active = theme === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setTheme(opt.id)}
-                      className={`flex flex-col items-start gap-[2px] rounded-[12px] p-[12px] text-left cursor-pointer transition-all ${
-                        active
-                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
-                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#c8312b]/50'
-                      }`}
-                    >
-                      <span className="font-bold text-[#2b1b14] text-[13px]">{opt.label}</span>
-                      <span className="text-[11px] text-[#7a675b]">{opt.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {showAdvanced && (
+              <div className="flex flex-col gap-[16px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[16px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label htmlFor="goal-start" className="font-bold text-[#2b1b14] text-[14px]">
+                    საწყისი ნაშთი (არასავალდებულო)
+                  </label>
+                  <input
+                    id="goal-start"
+                    type="text"
+                    inputMode="numeric"
+                    value={startingInput}
+                    onChange={(e) =>
+                      setStartingInput(e.target.value.replace(/[^\d]/g, '').slice(0, 6))
+                    }
+                    placeholder="0"
+                    className="bg-white border border-[#e6d3b8] rounded-[12px] px-[16px] py-[11px] text-[16px] font-bold text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                  />
+                  <span className="text-[12px] text-[#7a675b]">
+                    თუ უკვე შეგროვებული გაქვს ნაწილი სხვაგან
+                  </span>
+                </div>
 
-            <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isPrimary}
-                onChange={(e) => setIsPrimary(e.target.checked)}
-                className="accent-[#c8312b] size-[16px]"
-              />
-              მთავარ მიზნად დაყენება (ჩანს ავტორების ბარათსა და მთავარ OBS ბმულზე)
-            </label>
+                {/* Design Theme Picker */}
+                <div className="flex flex-col gap-[8px]">
+                  <span className="font-bold text-[#2b1b14] text-[14px]">OBS დიზაინის თემა</span>
+                  <div className="grid grid-cols-2 gap-[10px]">
+                    {GOAL_THEME_OPTIONS.map((opt) => {
+                      const active = theme === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setTheme(opt.id)}
+                          className={`flex flex-col items-start gap-[2px] rounded-[12px] p-[12px] text-left cursor-pointer transition-all ${
+                            active
+                              ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                              : 'bg-white border border-[#e6d3b8] hover:border-[#c8312b]/50'
+                          }`}
+                        >
+                          <span className="font-bold text-[#2b1b14] text-[13px]">{opt.label}</span>
+                          <span className="text-[11px] text-[#7a675b]">{opt.description}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPrimary}
+                    onChange={(e) => setIsPrimary(e.target.checked)}
+                    className="accent-[#c8312b] size-[16px]"
+                  />
+                  მთავარ მიზნად დაყენება (ჩანს ავტორების ბარათსა და მთავარ OBS ბმულზე)
+                </label>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-[12px] pt-[4px]">
               <Button type="submit" disabled={saving}>
