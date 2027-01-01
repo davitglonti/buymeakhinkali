@@ -48,6 +48,11 @@ export function GoalPage() {
     try {
       const res = await api.getMyGoals();
       setGoals(res.goals);
+      if (res.goals.length === 0) {
+        setTitle('');
+        setIsPrimary(true);
+        setFormOpen(true);
+      }
     } catch {
       // ignore initial error
     } finally {

@@ -45,15 +45,9 @@ export function CreatorDashboardPage() {
           to: '/dashboard/profile',
         },
         {
-          label: 'მოდულის ან მიზნის ჩართვა',
-          done: Boolean(
-            profile.goalsEnabled !== false ||
-              profile.obsEnabled !== false ||
-              profile.mediaShareEnabled ||
-              profile.greetingEnabled ||
-              profile.membershipEnabled
-          ),
-          to: '/dashboard/modules',
+          label: 'პირველი მიზნის შექმნა',
+          done: Boolean((profile.weeklyGoal ?? 0) > 0),
+          to: '/dashboard/goal',
         },
         {
           label: 'IBAN-ის დამატება',

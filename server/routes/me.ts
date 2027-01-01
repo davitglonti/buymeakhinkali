@@ -863,6 +863,9 @@ meRoutes.post('/goals', async (c) => {
       ]
     );
     await syncLegacyGoalFields(creator.id, tx);
+    await tx.query('UPDATE creators SET goals_enabled = TRUE, updated_at = NOW() WHERE id = $1', [
+      creator.id,
+    ]);
   });
 
   await emitGoalsUpdated(creator);

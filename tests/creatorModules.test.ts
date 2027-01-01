@@ -36,30 +36,24 @@ describe('creatorModules: resolveModulesFromPresets', () => {
   });
 });
 
-describe('dashboardNav adaptive filtering', () => {
-  it('hides disabled optional modules from sidebar except active page', () => {
-    const minimalNav = getDashboardNav('/dashboard', {
+describe('dashboardNav always-visible structure', () => {
+  it('keeps all key pages discoverable even when optional modules are off', () => {
+    const nav = getDashboardNav('/dashboard', {
       goalsEnabled: false,
       obsEnabled: false,
       mediaShareEnabled: false,
       greetingEnabled: false,
       membershipEnabled: false,
     });
-    const labels = minimalNav.map((i) => i.label);
+    const labels = nav.map((i) => i.label);
+    assert.equal(labels.includes('მთავარი'), true);
+    assert.equal(labels.includes('გაცემული თანხები'), true);
+    assert.equal(labels.includes('მიზნები'), true);
+    assert.equal(labels.includes('სადღეგრძელოები'), true);
+    assert.equal(labels.includes('სტრიმი და ბონუსები'), true);
     assert.equal(labels.includes('მოდულები'), true);
-    assert.equal(labels.includes('მიზნები'), false);
-    assert.equal(labels.includes('სადღეგრძელოები'), false);
-    assert.equal(labels.includes('სტრიმი და ბონუსები'), false);
-
-    // Keeps active page visible even if module disabled
-    const activeGoalsNav = getDashboardNav('/dashboard/goal', {
-      goalsEnabled: false,
-      obsEnabled: false,
-      mediaShareEnabled: false,
-      greetingEnabled: false,
-      membershipEnabled: false,
-    });
-    assert.equal(activeGoalsNav.some((i) => i.to === '/dashboard/goal'), true);
+    assert.equal(labels.includes('გვერდის რედაქტირება'), true);
+    assert.equal(labels.includes('პარამეტრები'), true);
   });
 });
 

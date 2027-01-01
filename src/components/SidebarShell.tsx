@@ -165,25 +165,30 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
   }, [mobileOpen]);
 
   const groups = useMemo(() => {
-    const c = user?.role !== 'admin' ? dashboard?.creator : null;
-    const visibleItems = items.filter((item) => {
-      if (!c || item.active) return true;
-      if (item.to === '/dashboard/greetings') return Boolean(c.greetingEnabled);
-      if (item.to === '/dashboard/goal') return c.goalsEnabled !== false;
-      if (item.to === '/dashboard/widgets') {
-        return Boolean(c.obsEnabled !== false || c.mediaShareEnabled || c.membershipEnabled);
-      }
-      return true;
-    });
     const map = new Map<string, SidebarItem[]>();
-    for (const item of visibleItems) {
+    for (const item of items) {
       const key = item.group || '';
       const arr = map.get(key) ?? [];
       arr.push(item);
       map.set(key, arr);
     }
     return Array.from(map.entries());
-  }, [items, dashboard?.creator, user?.role]);
+  }, [items]);
+
+  const getItemBadge = (to: string): string | null => {
+    const c = user?.role !== 'admin' ? dashboard?.creator : null;
+    if (!c) return null;
+    if (to === '/dashboard/greetings' && !c.greetingEnabled) return 'OFF';
+    if (
+      to === '/dashboard/widgets' &&
+      c.obsEnabled === false &&
+      !c.mediaShareEnabled &&
+      !c.membershipEnabled
+    ) {
+      return 'OFF';
+    }
+    return null;
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -193,43 +198,51 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
 
   const renderSidebarBody = (closeOnNavigate: boolean) => (
     <>
-      <nav className="flex flex-col gap-[16px] w-full flex-1 overflow-y-auto">
+      <nav className="flex flex-col gap-[12px] w-full flex-1">
         {groups.map(([groupName, groupItems]) => (
-          <div key={groupName || 'default'} className="flex flex-col gap-[4px]">
+          <div key={groupName || 'default'} className="flex flex-col gap-[2px]">
             {groupName && (
               <span className="px-[12px] pb-[2px] text-[11px] font-bold uppercase tracking-[0.06em] text-[#7a675b]">
                 {groupName}
               </span>
             )}
-            {groupItems.map((item) => (
-              <Link
-                key={item.to + item.label}
-                to={item.to}
-                onClick={() => {
-                  if (closeOnNavigate) setMobileOpen(false);
-                }}
-                className={`flex items-center gap-[10px] px-[12px] py-[10px] rounded-[12px] w-full text-[15px] leading-snug whitespace-nowrap no-underline transition-colors ${
-                  item.active
-                    ? 'bg-[#fbe9cf] font-bold text-[#c8312b]'
-                    : 'font-medium text-[#2b1b14] hover:bg-[#fff6e9]'
-                }`}
-              >
-                {item.icon && <SidebarIcon name={item.icon} active={item.active} />}
-                <span className="truncate">{item.label}</span>
-              </Link>
-            ))}
+            {groupItems.map((item) => {
+              const badge = getItemBadge(item.to);
+              return (
+                <Link
+                  key={item.to + item.label}
+                  to={item.to}
+                  onClick={() => {
+                    if (closeOnNavigate) setMobileOpen(false);
+                  }}
+                  className={`flex items-center gap-[10px] px-[12px] py-[8px] rounded-[12px] w-full text-[14px] leading-snug whitespace-nowrap no-underline transition-colors ${
+                    item.active
+                      ? 'bg-[#fbe9cf] font-bold text-[#c8312b]'
+                      : 'font-medium text-[#2b1b14] hover:bg-[#fff6e9]'
+                  }`}
+                >
+                  {item.icon && <SidebarIcon name={item.icon} active={item.active} />}
+                  <span className="truncate flex-1 min-w-0">{item.label}</span>
+                  {badge && (
+                    <span className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[6px] py-[1px] text-[10px] font-bold text-[#7a675b] shrink-0">
+                      {badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         ))}
       </nav>
 
-      <div className="pt-[14px] mt-[14px] border-t border-[#e6d3b8] flex flex-col gap-[8px] w-full shrink-0">
+      <div className="pt-[12px] mt-[12px] border-t border-[#e6d3b8] flex flex-col gap-[6px] w-full shrink-0">
         {mySlug && user?.role !== 'admin' && (
           <Link
             to={`/${mySlug}`}
             onClick={() => {
               if (closeOnNavigate) setMobileOpen(false);
             }}
-            className="flex items-center justify-between gap-[8px] px-[12px] py-[9px] rounded-[12px] bg-[#fff6e9] hover:bg-[#fbe9cf] border border-[#e6d3b8] text-[14px] font-bold text-[#2b1b14] no-underline transition-colors"
+            className="flex items-center justify-between gap-[8px] px-[12px] py-[8px] rounded-[12px] bg-[#fff6e9] hover:bg-[#fbe9cf] border border-[#e6d3b8] text-[14px] font-bold text-[#2b1b14] no-underline transition-colors"
           >
             <span className="truncate">ჩემი გვერდი</span>
             <span className="text-[#c8312b] shrink-0">↗</span>
@@ -237,22 +250,22 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
         )}
 
         {user && (
-          <div className="flex flex-col gap-[6px]">
+          <div className="flex flex-col gap-[4px]">
             <div className="flex items-center gap-[10px] px-[6px] py-[4px]">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt=""
-                  className="size-[32px] rounded-full object-cover shrink-0 ring-1 ring-[#e6d3b8]"
+                  className="size-[30px] rounded-full object-cover shrink-0 ring-1 ring-[#e6d3b8]"
                 />
               ) : (
-                <div className="size-[32px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
-                  <span className="font-bold text-white text-[13px] leading-none">
+                <div className="size-[30px] rounded-full bg-[#f2a93b] flex items-center justify-center shrink-0">
+                  <span className="font-bold text-white text-[12px] leading-none">
                     {userInitial}
                   </span>
                 </div>
               )}
-              <span className="text-[13px] text-[#7a675b] truncate min-w-0 flex-1">
+              <span className="text-[12px] text-[#7a675b] truncate min-w-0 flex-1">
                 {user.email}
               </span>
             </div>
@@ -260,7 +273,7 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-[10px] px-[12px] py-[9px] rounded-[12px] w-full text-[14px] font-bold text-[#c8312b] hover:bg-[#fdecea] transition-colors text-left cursor-pointer"
+              className="flex items-center gap-[10px] px-[12px] py-[8px] rounded-[12px] w-full text-[14px] font-bold text-[#c8312b] hover:bg-[#fdecea] transition-colors text-left cursor-pointer"
             >
               <svg
                 className="size-[17px] shrink-0"
@@ -322,8 +335,8 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
             className="fixed inset-0 bg-[#2b1b14]/45 backdrop-blur-[2px] bmak-fade-in"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-[290px] max-w-[85vw] h-full bg-white border-l border-[#e6d3b8] shadow-[0_0_40px_rgba(43,27,20,0.2)] flex flex-col px-[16px] py-[16px] bmak-slide-in-right">
-            <div className="flex items-center justify-between pb-[14px] mb-[14px] border-b border-[#e6d3b8]">
+          <aside className="relative z-10 w-[290px] max-w-[85vw] h-[100dvh] bg-white border-l border-[#e6d3b8] shadow-[0_0_40px_rgba(43,27,20,0.2)] flex flex-col overflow-y-auto px-[14px] py-[14px] bmak-slide-in-right">
+            <div className="flex items-center justify-between pb-[12px] mb-[12px] border-b border-[#e6d3b8] shrink-0">
               <Logo size="sm" />
               <button
                 type="button"
@@ -343,8 +356,8 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
       )}
 
       {/* Desktop sticky sidebar */}
-      <aside className="hidden lg:flex sticky top-0 h-screen bg-white border-r border-[#e6d3b8] flex-col px-[18px] py-[28px] shrink-0 w-[272px]">
-        <div className="flex items-center px-[6px] mb-[26px]">
+      <aside className="hidden lg:flex sticky top-0 h-screen overflow-y-auto bg-white border-r border-[#e6d3b8] flex-col px-[16px] py-[24px] shrink-0 w-[272px]">
+        <div className="flex items-center px-[6px] mb-[20px] shrink-0">
           <Logo size="md" />
         </div>
         {renderSidebarBody(false)}
