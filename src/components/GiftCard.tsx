@@ -1,4 +1,4 @@
-import { BRAND_EMOJI_BY_ID, type BrandEmojiDef } from '../utils/brandEmojis';
+import { BRAND_EMOJI_BY_ID, renderMessageWithEmojis, type BrandEmojiDef } from '../utils/brandEmojis';
 
 interface GiftCardProps {
   title?: string;
@@ -120,7 +120,7 @@ export function GiftCard({
 
         {message && message.trim().length > 0 && (
           <p className="m-0 text-[#2b1b14] text-[15px] leading-relaxed pt-[4px]">
-            „{message.trim()}“
+            „{renderMessageWithEmojis(message.trim(), 22)}“
           </p>
         )}
 

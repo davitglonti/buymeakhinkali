@@ -144,7 +144,8 @@ function speakAlert(alert: LiveAlert, isVip: boolean) {
     const prefix = isVip
       ? `ყურადღება! სტრიმის თამადა! ${alert.supporterName} გიგზავნის ${itemText}, ${alert.amountGel} ლარი.`
       : `${alert.supporterName} გამოგიგზავნა ${itemText}.`;
-    const text = `${prefix} ${alert.message}`;
+    const spokenMessage = (alert.message || '').replace(/:[a-z0-9_]+:/g, '').trim();
+    const text = `${prefix} ${spokenMessage}`.trim();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ka-GE';
     utter.rate = isVip ? 0.94 : 0.98;

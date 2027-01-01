@@ -5,6 +5,7 @@ import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
 import { EmptySupportersState } from '../components/EmptySupportersState';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
@@ -250,7 +251,7 @@ export function CreatorDashboardPage() {
                 </span>
               </div>
               <div className="text-[14px] font-bold text-[#c8312b]">{s.count} ხინკალი</div>
-              {s.message && <p className="m-0 text-[14px] text-[#7a675b] leading-snug">{s.message}</p>}
+              {s.message && <p className="m-0 text-[14px] text-[#7a675b] leading-snug">{renderMessageWithEmojis(s.message, 20)}</p>}
             </div>
           ))}
         </div>
@@ -275,7 +276,7 @@ export function CreatorDashboardPage() {
                   <div className="w-[120px] shrink-0 text-[#2b1b14] text-[16px]">
                     {s.count} ხინკალი
                   </div>
-                  <div className="flex-1 min-w-0 text-[#7a675b] text-[16px]">{s.message}</div>
+                  <div className="flex-1 min-w-0 text-[#7a675b] text-[16px]">{renderMessageWithEmojis(s.message, 20)}</div>
                   <div className="w-[120px] shrink-0 flex">
                     <span className="inline-flex bg-[#e3f2e7] text-[#3f7d4e] font-bold text-[13px] px-[12px] py-[4px] rounded-[999px] whitespace-nowrap">
                       {s.status}

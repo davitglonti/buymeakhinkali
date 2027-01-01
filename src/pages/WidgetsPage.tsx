@@ -5,6 +5,7 @@ import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { ModerationCard } from '../components/widgets/ModerationCard';
 import { AlertTiersCard } from '../components/widgets/AlertTiersCard';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { useApp } from '../context/AppContext';
 import {
   api,
@@ -676,7 +677,7 @@ export function WidgetsPage() {
                       </div>
                       {item.message && (
                         <p className="m-0 text-[13px] text-[#7a675b] truncate mt-[2px]">
-                          „{item.message}“
+                          „{renderMessageWithEmojis(item.message, 18)}“
                         </p>
                       )}
                       <a

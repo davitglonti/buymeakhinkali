@@ -1,4 +1,5 @@
 import { GifBadge } from '../GifBadge';
+import { renderMessageWithEmojis } from '../../utils/brandEmojis';
 import { api, type ApiPendingAlert } from '../../lib/api';
 
 interface ModerationCardProps {
@@ -165,7 +166,7 @@ export function ModerationCard({
                       </p>
                       {a.message && (
                         <p className="m-0 text-[13px] text-[#7a675b] break-words">
-                          „{a.message}“
+                          „{renderMessageWithEmojis(a.message, 18)}“
                         </p>
                       )}
                     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 
 interface ActiveMedia {
   id: string;
@@ -138,7 +139,7 @@ export function OverlayMediaPage() {
 
         {active.message && (
           <div className="px-[20px] py-[12px] bg-[#fff6e9] text-[#2b1b14] font-bold text-[15px] text-center">
-            „{active.message}“
+            „{renderMessageWithEmojis(active.message, 22)}“
           </div>
         )}
       </div>

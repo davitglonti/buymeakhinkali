@@ -642,7 +642,7 @@ export function CreatorPage() {
                 </p>
                 {activeTamada.message && (
                   <p className="m-0 text-[14px] font-semibold text-[#5b3d18] leading-snug">
-                    „{activeTamada.message}“
+                    „{renderMessageWithEmojis(activeTamada.message, 20)}“
                   </p>
                 )}
               </div>
