@@ -1,9 +1,12 @@
+import { BRAND_EMOJI_BY_ID, type BrandEmojiDef } from '../utils/brandEmojis';
+
 interface GiftCardProps {
   title?: string;
   badgeText: string;
   message?: string;
   supporterName: string;
   creatorSlug: string;
+  stickerId?: BrandEmojiDef['id'];
 }
 
 function HappyKhinkaliSvg() {
@@ -98,7 +101,9 @@ export function GiftCard({
   message,
   supporterName,
   creatorSlug,
+  stickerId,
 }: GiftCardProps) {
+  const sticker = stickerId ? BRAND_EMOJI_BY_ID[stickerId] : null;
   return (
     <div className="w-full bg-white border border-[#e6d3b8] rounded-[24px] overflow-hidden flex flex-col sm:flex-row shadow-[0_8px_28px_rgba(43,27,20,0.06)]">
       {/* Left white info panel */}
@@ -128,7 +133,15 @@ export function GiftCard({
 
       {/* Right red illustration panel */}
       <div className="sm:w-[36%] min-h-[180px] sm:min-h-[240px] bg-[#c8312b] flex items-center justify-center p-[20px] shrink-0">
-        <HappyKhinkaliSvg />
+        {sticker ? (
+          <img
+            src={sticker.png512}
+            alt={sticker.label}
+            className="w-[155px] sm:w-[180px] h-auto object-contain select-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.22)]"
+          />
+        ) : (
+          <HappyKhinkaliSvg />
+        )}
       </div>
     </div>
   );

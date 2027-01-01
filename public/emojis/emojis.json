@@ -1,0 +1,151 @@
+{
+  "pack": "BuyMeAKhinkali Custom Emojis",
+  "version": "1.0.0",
+  "count": 12,
+  "emojis": [
+    {
+      "id": "khinkali",
+      "shortcode": ":khinkali:",
+      "label_ka": "ხინკალი",
+      "label_en": "Khinkali",
+      "category": "food",
+      "files": {
+        "webp_128": "/emojis/webp-128/khinkali.webp",
+        "png_128": "/emojis/png-128/khinkali.png",
+        "png_512": "/emojis/png-512/khinkali.png"
+      }
+    },
+    {
+      "id": "kantsi",
+      "shortcode": ":kantsi:",
+      "label_ka": "ყანწი",
+      "label_en": "Kantsi",
+      "category": "drink",
+      "files": {
+        "webp_128": "/emojis/webp-128/kantsi.webp",
+        "png_128": "/emojis/png-128/kantsi.png",
+        "png_512": "/emojis/png-512/kantsi.png"
+      }
+    },
+    {
+      "id": "acharuli",
+      "shortcode": ":acharuli:",
+      "label_ka": "აჭარული ხაჭაპური",
+      "label_en": "Adjarian Khachapuri",
+      "category": "food",
+      "files": {
+        "webp_128": "/emojis/webp-128/acharuli.webp",
+        "png_128": "/emojis/png-128/acharuli.png",
+        "png_512": "/emojis/png-512/acharuli.png"
+      }
+    },
+    {
+      "id": "churchkhela",
+      "shortcode": ":churchkhela:",
+      "label_ka": "ჩურჩხელა",
+      "label_en": "Churchkhela",
+      "category": "food",
+      "files": {
+        "webp_128": "/emojis/webp-128/churchkhela.webp",
+        "png_128": "/emojis/png-128/churchkhela.png",
+        "png_512": "/emojis/png-512/churchkhela.png"
+      }
+    },
+    {
+      "id": "gaumarjos",
+      "shortcode": ":gaumarjos:",
+      "label_ka": "გაუმარჯოს!",
+      "label_en": "Cheers!",
+      "category": "drink",
+      "files": {
+        "webp_128": "/emojis/webp-128/gaumarjos.webp",
+        "png_128": "/emojis/png-128/gaumarjos.png",
+        "png_512": "/emojis/png-512/gaumarjos.png"
+      }
+    },
+    {
+      "id": "khinkali_love",
+      "shortcode": ":khinkali_love:",
+      "label_ka": "ხინკალი გულით",
+      "label_en": "Khinkali Love",
+      "category": "reaction",
+      "files": {
+        "webp_128": "/emojis/webp-128/khinkali_love.webp",
+        "png_128": "/emojis/png-128/khinkali_love.png",
+        "png_512": "/emojis/png-512/khinkali_love.png"
+      }
+    },
+    {
+      "id": "qvevri",
+      "shortcode": ":qvevri:",
+      "label_ka": "ქვევრი",
+      "label_en": "Qvevri",
+      "category": "drink",
+      "files": {
+        "webp_128": "/emojis/webp-128/qvevri.webp",
+        "png_128": "/emojis/png-128/qvevri.png",
+        "png_512": "/emojis/png-512/qvevri.png"
+      }
+    },
+    {
+      "id": "mtsvadi",
+      "shortcode": ":mtsvadi:",
+      "label_ka": "მწვადი",
+      "label_en": "Mtsvadi",
+      "category": "food",
+      "files": {
+        "webp_128": "/emojis/webp-128/mtsvadi.webp",
+        "png_128": "/emojis/png-128/mtsvadi.png",
+        "png_512": "/emojis/png-512/mtsvadi.png"
+      }
+    },
+    {
+      "id": "tamada",
+      "shortcode": ":tamada:",
+      "label_ka": "თამადა",
+      "label_en": "Tamada",
+      "category": "culture",
+      "files": {
+        "webp_128": "/emojis/webp-128/tamada.webp",
+        "png_128": "/emojis/png-128/tamada.png",
+        "png_512": "/emojis/png-512/tamada.png"
+      }
+    },
+    {
+      "id": "khinkali_fire",
+      "shortcode": ":khinkali_fire:",
+      "label_ka": "ცეცხლოვანი ხინკალი",
+      "label_en": "Fire Khinkali",
+      "category": "reaction",
+      "files": {
+        "webp_128": "/emojis/webp-128/khinkali_fire.webp",
+        "png_128": "/emojis/png-128/khinkali_fire.png",
+        "png_512": "/emojis/png-512/khinkali_fire.png"
+      }
+    },
+    {
+      "id": "khinkali_cool",
+      "shortcode": ":khinkali_cool:",
+      "label_ka": "მაგარი ხინკალი",
+      "label_en": "Cool Khinkali",
+      "category": "reaction",
+      "files": {
+        "webp_128": "/emojis/webp-128/khinkali_cool.webp",
+        "png_128": "/emojis/png-128/khinkali_cool.png",
+        "png_512": "/emojis/png-512/khinkali_cool.png"
+      }
+    },
+    {
+      "id": "supra",
+      "shortcode": ":supra:",
+      "label_ka": "ქართული სუფრა",
+      "label_en": "Georgian Supra",
+      "category": "culture",
+      "files": {
+        "webp_128": "/emojis/webp-128/supra.webp",
+        "png_128": "/emojis/png-128/supra.png",
+        "png_512": "/emojis/png-512/supra.png"
+      }
+    }
+  ]
+}

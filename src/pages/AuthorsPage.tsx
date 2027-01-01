@@ -5,6 +5,7 @@ import { PublicFooter } from '../components/PublicFooter';
 import { SkeletonBlock } from '../components/Skeleton';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { VerifiedBadge } from '../components/VerifiedBadge';
+import { BrandEmoji } from '../utils/brandEmojis';
 import { SUPRA_DISHES } from '../data/supraCatalog';
 import { api, type ApiDirectoryCreator } from '../lib/api';
 
@@ -283,7 +284,7 @@ export function AuthorsPage() {
 
                   {c.greetingEnabled && (
                     <div className="inline-flex items-center gap-[6px] self-start rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[12px] font-bold text-[#2b1b14] tabular-nums">
-                      <span>🥂</span>
+                      <BrandEmoji id="gaumarjos" size={16} />
                       <span>იღებს სადღეგრძელოს · {c.greetingPriceGel} ₾</span>
                     </div>
                   )}

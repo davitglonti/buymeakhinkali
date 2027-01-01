@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { Button, LinkButton } from '../components/Button';
 import { GiftCard } from '../components/GiftCard';
+import { matchBrandEmojiForLabel } from '../utils/brandEmojis';
 import { useApp } from '../context/AppContext';
 import { downloadStoryCardPng } from '../utils/storyCard';
 
@@ -69,6 +70,10 @@ export function ThankYouPage() {
     : 'ვუყიდე ხინკალი...';
   const giftBadge = `${lastSupport.tierLabel || `${lastSupport.count} ხინკალი`} · ${lastSupport.total} ₾`;
 
+  const matchedSticker = matchBrandEmojiForLabel(lastSupport.tierLabel);
+  const giftStickerId =
+    matchedSticker && matchedSticker.id !== 'khinkali' ? matchedSticker.id : undefined;
+
   return (
     <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[24px] items-center justify-center px-[16px] sm:px-[24px] py-[36px]">
       <Logo size="lg" />
@@ -80,6 +85,7 @@ export function ThankYouPage() {
           message={lastSupport.message}
           supporterName={lastSupport.name}
           creatorSlug={lastSupport.creatorSlug}
+          stickerId={giftStickerId}
         />
 
         <div className="w-full max-w-[560px] mx-auto bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[14px] items-center">

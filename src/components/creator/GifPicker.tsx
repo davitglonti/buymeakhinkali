@@ -101,7 +101,12 @@ export function GifPicker({
                       {locked ? '🔒' : 'VIP'}
                     </span>
                   )}
-                  <span className="text-[22px] leading-none">{preset.emoji}</span>
+                  <img
+                    src={preset.webp}
+                    alt={preset.label}
+                    className="size-[42px] object-contain select-none"
+                    loading="lazy"
+                  />
                   <span className="mt-[4px] text-[10px] font-bold text-[#2b1b14] truncate max-w-full">
                     {preset.label}
                   </span>

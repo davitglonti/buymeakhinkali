@@ -1,4 +1,5 @@
 import { SupraIllustration } from './SupraIllustration';
+import { BrandEmoji, matchBrandEmojiForLabel } from '../utils/brandEmojis';
 import { findSupraDish } from '../data/supraCatalog';
 import type { GoalTheme } from '../lib/api';
 
@@ -93,15 +94,16 @@ export function GoalWidgetCard({
     >
       <div className="flex items-center justify-between gap-[12px]">
         <div className="flex items-center gap-[8px] min-w-0">
-          {dishIcon ? (
-            <SupraIllustration id={dishIcon.id} size={compact ? 24 : 28} />
-          ) : (
-            <img
-              src="/assets/khinkali-logo-32.svg"
-              alt=""
-              className={`${compact ? 'size-[22px]' : 'size-[26px]'} shrink-0`}
-            />
-          )}
+          {(() => {
+            const matched = matchBrandEmojiForLabel(unitLabel) || matchBrandEmojiForLabel(title);
+            if (matched) {
+              return <BrandEmoji id={matched.id} size={compact ? 24 : 30} />;
+            }
+            if (dishIcon) {
+              return <SupraIllustration id={dishIcon.id} size={compact ? 24 : 28} />;
+            }
+            return <BrandEmoji id="khinkali" size={compact ? 24 : 28} />;
+          })()}
           <span
             className={`font-black truncate ${compact ? 'text-[14px]' : 'text-[17px]'} ${styles.title}`}
           >

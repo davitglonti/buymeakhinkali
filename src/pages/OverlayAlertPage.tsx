@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { GifBadge } from '../components/GifBadge';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
 import { CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
 import type { AlertTier, AlertTierSound, AlertTierStyle } from '../lib/api';
@@ -372,7 +373,7 @@ export function OverlayAlertPage() {
 
         {currentAlert.message && (
           <p className={`m-0 font-bold leading-snug rounded-[18px] px-[18px] py-[12px] w-full text-[19px] ${theme.msg}`}>
-            „{currentAlert.message}“
+            „{renderMessageWithEmojis(currentAlert.message, 26)}“
           </p>
         )}
       </div>

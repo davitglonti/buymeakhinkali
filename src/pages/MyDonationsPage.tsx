@@ -6,6 +6,7 @@ import { LinkButton } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { GifBadge } from '../components/GifBadge';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { CLUB_TIER_META, getClubTierLevel } from '../utils/clubTier';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
@@ -199,7 +200,7 @@ export function MyDonationsPage() {
                     <span>{d.tierLabel || `${d.khinkaliCount} ხინკალი`}</span>
                     <span>{d.date}</span>
                   </div>
-                  {d.message && <p className="m-0 text-[14px] text-[#2b1b14]">{d.message}</p>}
+                  {d.message && <p className="m-0 text-[14px] text-[#2b1b14]">{renderMessageWithEmojis(d.message, 20)}</p>}
                   {d.gifUrl && (
                     <div className="pt-[2px]">
                       <GifBadge gifUrl={d.gifUrl} size="sm" />
@@ -245,7 +246,7 @@ export function MyDonationsPage() {
                           {d.amountGel} ₾
                         </div>
                         <div className="flex-1 min-w-0 text-[#7a675b] text-[14px] flex items-center gap-[8px]">
-                          <span className="truncate">{d.message}</span>
+                          <span className="truncate">{renderMessageWithEmojis(d.message, 20)}</span>
                           {d.gifUrl && <GifBadge gifUrl={d.gifUrl} size="sm" />}
                         </div>
                         <div className="w-[110px] shrink-0 text-right text-[13px] text-[#7a675b] whitespace-nowrap">

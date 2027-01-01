@@ -12,6 +12,11 @@ import { SupraIllustration } from '../components/SupraIllustration';
 import { GoalWidgetCard } from '../components/GoalWidgetCard';
 import { GifPicker } from '../components/creator/GifPicker';
 import {
+  BRAND_EMOJIS,
+  BrandEmoji,
+  renderMessageWithEmojis,
+} from '../utils/brandEmojis';
+import {
   findSupraDish,
   SUPRA_BY_ID,
   SUPRA_CATEGORIES,
@@ -722,7 +727,7 @@ export function CreatorPage() {
                         )}
                       </p>
                       <p className="m-0 font-normal text-[#7a675b] text-[14px] md:text-[15px] leading-normal">
-                        {s.message}
+                        {renderMessageWithEmojis(s.message, 22)}
                       </p>
                       {s.creatorReply && (
                         <div className="mt-[8px] rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[8px] text-[14px] text-[#2b1b14]">
@@ -783,13 +788,14 @@ export function CreatorPage() {
                 setSupportMode('once');
                 setError(null);
               }}
-              className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+              className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors inline-flex items-center justify-center gap-[5px] ${
                 supportMode === 'once'
                   ? 'bg-[#c8312b] text-white'
                   : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
               }`}
             >
-              🥟 ხინკალი
+              <BrandEmoji id="khinkali" size={18} />
+              <span>ხინკალი</span>
             </button>
             {creator.greetingEnabled && (
               <button
@@ -798,13 +804,14 @@ export function CreatorPage() {
                   setSupportMode('greeting');
                   setError(null);
                 }}
-                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors inline-flex items-center justify-center gap-[5px] ${
                   supportMode === 'greeting'
                     ? 'bg-[#c8312b] text-white'
                     : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
                 }`}
               >
-                🥂 სადღეგრძელო
+                <BrandEmoji id="gaumarjos" size={18} />
+                <span>სადღეგრძელო</span>
               </button>
             )}
             {creator.mediaShareEnabled && (
@@ -815,13 +822,14 @@ export function CreatorPage() {
                   setQeifiCustomGel(String(mediaMinGel));
                   setError(null);
                 }}
-                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors inline-flex items-center justify-center gap-[5px] ${
                   supportMode === 'qeifi'
                     ? 'bg-[#c8312b] text-white'
                     : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
                 }`}
               >
-                🎉 ქეიფი
+                <BrandEmoji id="supra" size={18} />
+                <span>ქეიფი</span>
               </button>
             )}
             {creator.membershipEnabled && (creator.membershipTiers?.length ?? 0) > 0 && (
@@ -831,13 +839,14 @@ export function CreatorPage() {
                   setSupportMode('club');
                   setError(null);
                 }}
-                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors ${
+                className={`flex-1 rounded-[999px] py-[8px] px-[6px] text-[12px] font-bold whitespace-nowrap transition-colors inline-flex items-center justify-center gap-[5px] ${
                   supportMode === 'club'
                     ? 'bg-[#c8312b] text-white'
                     : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
                 }`}
               >
-                👑 კლუბი
+                <BrandEmoji id="tamada" size={18} />
+                <span>კლუბი</span>
               </button>
             )}
           </div>
@@ -1540,9 +1549,33 @@ export function CreatorPage() {
               id="supporter-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="დაწერე რამე სასიამოვნო..."
+              placeholder="დაწერე რამე სასიამოვნო... (მაგ. გაუმარჯოს :gaumarjos:)"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] h-[80px] lg:h-[96px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
             />
+            <div className="flex items-center gap-[5px] overflow-x-auto pb-[2px]">
+              {BRAND_EMOJIS.map((em) => (
+                <button
+                  key={em.id}
+                  type="button"
+                  title={`${em.label} (${em.shortcode})`}
+                  onClick={() =>
+                    setMessage((prev) =>
+                      prev && !prev.endsWith(' ')
+                        ? `${prev} ${em.shortcode} `
+                        : `${prev}${em.shortcode} `
+                    )
+                  }
+                  className="size-[34px] rounded-[10px] bg-[#fff6e9] hover:bg-[#fbe9cf] border border-[#e6d3b8] flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-95"
+                >
+                  <img
+                    src={em.webp}
+                    alt={em.label}
+                    className="size-[24px] object-contain"
+                    loading="lazy"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Optional GIF Picker */}
@@ -1612,7 +1645,7 @@ export function CreatorPage() {
           }}
           className="w-full rounded-[999px] bg-[#c8312b] hover:bg-[#b22a24] active:scale-[0.98] text-white font-bold text-[15px] py-[13px] px-[20px] transition-all cursor-pointer tabular-nums flex items-center justify-center gap-[8px]"
         >
-          <span>🥟</span>
+          <BrandEmoji id="khinkali" size={20} />
           <span>გაუგზავნე ხინკალი · {checkoutTotal} ₾</span>
         </button>
       </div>

@@ -5,6 +5,7 @@ import { getDashboardNav } from '../constants/dashboardNav';
 import { SkeletonBlock } from '../components/Skeleton';
 import { TopDonorsCard } from '../components/TopDonorsCard';
 import { EmptySupportersState } from '../components/EmptySupportersState';
+import { renderMessageWithEmojis } from '../utils/brandEmojis';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
@@ -240,7 +241,7 @@ export function SupportersPage() {
                 <span className="font-black text-[#c8312b] text-[15px] whitespace-nowrap">{s.amountGel} ₾</span>
               </div>
               <div className="text-[13px] font-bold text-[#7a675b]">{s.count} ხინკალი</div>
-              {s.message && <p className="m-0 text-[14px] text-[#2b1b14] leading-snug">{s.message}</p>}
+              {s.message && <p className="m-0 text-[14px] text-[#2b1b14] leading-snug">{renderMessageWithEmojis(s.message, 20)}</p>}
               {s.creatorReply && replyingId !== s.id && (
                 <div className="rounded-[12px] bg-[#fff6e9] border border-[#e6d3b8] px-[12px] py-[8px] text-[13px] text-[#2b1b14]">
                   <strong className="text-[#c8312b]">შენი პასუხი:</strong> {s.creatorReply}
@@ -311,7 +312,7 @@ export function SupportersPage() {
                     <div className="w-[100px] shrink-0 font-bold text-[#c8312b] text-[16px]">
                       {s.amountGel} ₾
                     </div>
-                    <div className="flex-1 min-w-0 text-[#7a675b] text-[16px]">{s.message}</div>
+                    <div className="flex-1 min-w-0 text-[#7a675b] text-[16px]">{renderMessageWithEmojis(s.message, 20)}</div>
                     <div className="w-[140px] shrink-0 flex justify-end">
                       <button
                         type="button"

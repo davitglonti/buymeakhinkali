@@ -6,6 +6,7 @@ import { LinkButton } from '../components/Button';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { SupraAuthorPickerModal } from '../components/SupraAuthorPickerModal';
+import { BrandEmoji, type BrandEmojiDef } from '../utils/brandEmojis';
 import {
   SUPRA_CATEGORIES,
   SUPRA_DISHES,
@@ -15,33 +16,38 @@ import {
 import { useApp } from '../context/AppContext';
 import { api, type ApiCreator } from '../lib/api';
 
-const PLATFORM_FEATURES = [
+const PLATFORM_FEATURES: {
+  sticker: BrandEmojiDef['id'];
+  tag: string;
+  title: string;
+  desc: string;
+}[] = [
   {
-    icon: '🥟',
+    sticker: 'khinkali',
     tag: 'მხარდაჭერა',
     title: 'ხინკალი და ქართული სუფრა',
     desc: 'მხარდამჭერი რეგისტრაციის გარეშე, 15 წამში აგზავნის ხინკალს ან ირჩევს 20 ილუსტრირებული კერძიდან — მწვადი, ხაჭაპური, ლობიო, ჭაჭა, ყანწი და სხვა.',
   },
   {
-    icon: '🥂',
+    sticker: 'gaumarjos',
     tag: 'უსაფრთხო · 12 სთ დაცვა',
     title: 'პერსონალური სადღეგრძელო',
     desc: 'ვიდეო-მილოცვის შეკვეთა დაბადების დღისთვის, ქორწილისთვის ან ხუმრობისთვის (⚡ 24 სთ სასწრაფო). იქმნება სასაჩუქრე გვერდი და თანხა ირიცხება მიღების დადასტურების შემდეგ.',
   },
   {
-    icon: '🎉',
+    sticker: 'supra',
     tag: 'სტრიმერებისთვის',
     title: 'ქეიფი — ვიდეო სტრიმზე',
     desc: 'YouTube ვიდეოს, სიმღერის ან ვიდეო-რეკლამის გაშვება პირდაპირ სტრიმზე OBS-ით — ავტორის გაშვება/გამოტოვების კონტროლითა და ფასის მიხედვით გაზრდილი დროით.',
   },
   {
-    icon: '📺',
+    sticker: 'khinkali_fire',
     tag: 'OBS / YouTube / Twitch',
     title: 'Live ალერტები და მიზნის ზოლი',
     desc: 'დონაციის წამში სტრიმზე ამოდის ხინკლის ან არჩეული კერძის ანიმაცია, შეტყობინების ხმით წაკითხვა (TTS) და რეალურ დროში შევსებადი კვირის მიზნის ზოლი.',
   },
   {
-    icon: '👑',
+    sticker: 'tamada',
     tag: 'ყოველთვიური შემოსავალი',
     title: 'ხინკლის კლუბი (წევრობა)',
     desc: 'სტაბილური თვიური მხარდაჭერა (5 ₾ / 15 ₾ / 30 ₾ თვეში) — მხარდამჭერები იღებენ „კლუბის წევრის“ ბეჯს და ავტორის ექსკლუზიურ ბონუსებს.',
@@ -291,8 +297,8 @@ export function LandingPage() {
               }`}
             >
               <div className="w-full flex items-center justify-between gap-[8px]">
-                <div className="size-[46px] rounded-[12px] bg-[#fbe9cf] flex items-center justify-center text-[24px] shrink-0">
-                  {feat.icon}
+                <div className="size-[50px] rounded-[14px] bg-[#fbe9cf] flex items-center justify-center shrink-0">
+                  <BrandEmoji id={feat.sticker} size={36} />
                 </div>
                 <span className="rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[11px] font-bold text-[#c8312b]">
                   {feat.tag}
