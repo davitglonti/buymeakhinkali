@@ -114,7 +114,7 @@ export function GoalWidgetCard({
           )}
         </div>
         <span
-          className={`font-black whitespace-nowrap ${compact ? 'text-[14px]' : 'text-[17px]'} ${styles.amount}`}
+          className={`font-black whitespace-nowrap tabular-nums ${compact ? 'text-[14px]' : 'text-[17px]'} ${styles.amount}`}
         >
           {unitLabel === '₾'
             ? `${safeCurrent} / ${safeTarget} ₾`
@@ -130,7 +130,7 @@ export function GoalWidgetCard({
       </div>
 
       {showPercent && (
-        <div className={`flex items-center justify-between text-[11px] font-bold ${styles.sub}`}>
+        <div className={`flex items-center justify-between text-[11px] font-bold tabular-nums ${styles.sub}`}>
           <span>{reached ? 'მიზანი შესრულებულია! 🎉' : `${pct}% შესრულებული`}</span>
           <span>
             {reached

@@ -226,7 +226,7 @@ export function AuthorsPage() {
                       </span>
                     )}
 
-                    <span className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8]/80 px-[12px] py-[4px] text-[13px] font-bold text-[#2b1b14]">
+                    <span className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8]/80 px-[12px] py-[4px] text-[13px] font-bold text-[#2b1b14] tabular-nums">
                       <img src="/assets/khinkali-mobile-24.svg" alt="" className="size-[16px]" />
                       {c.monthlyKhinkali} ხინკალი
                     </span>
@@ -248,8 +248,8 @@ export function AuthorsPage() {
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="m-0 font-extrabold text-[#2b1b14] text-[19px] leading-snug inline-flex items-center gap-[6px]">
-                        <span>{c.name}</span>
+                      <p className="m-0 font-extrabold text-[#2b1b14] text-[19px] leading-snug inline-flex items-center gap-1.5 max-w-full">
+                        <span className="truncate">{c.name}</span>
                         {c.verified && <VerifiedBadge size="sm" />}
                       </p>
                       <p className="m-0 text-[#7a675b] text-[14px] leading-snug mt-[2px]">
@@ -268,7 +268,7 @@ export function AuthorsPage() {
                     <div className="flex flex-col gap-[8px] pt-[2px]">
                       <div className="flex items-center justify-between gap-[8px] text-[13px] font-bold">
                         <span className="text-[#7a675b] truncate">{goalLabel}</span>
-                        <span className="text-[#2b1b14] whitespace-nowrap">
+                        <span className="text-[#2b1b14] whitespace-nowrap tabular-nums">
                           {goalCurrent} / {goalTarget} {goalUnit}
                         </span>
                       </div>
@@ -282,7 +282,7 @@ export function AuthorsPage() {
                   )}
 
                   {c.greetingEnabled && (
-                    <div className="inline-flex items-center gap-[6px] self-start rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[12px] font-bold text-[#2b1b14]">
+                    <div className="inline-flex items-center gap-[6px] self-start rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] px-[10px] py-[4px] text-[12px] font-bold text-[#2b1b14] tabular-nums">
                       <span>🥂</span>
                       <span>იღებს სადღეგრძელოს · {c.greetingPriceGel} ₾</span>
                     </div>
@@ -290,7 +290,7 @@ export function AuthorsPage() {
 
                   {/* Footer row */}
                   <div className="mt-auto pt-[14px] border-t border-[#e6d3b8]/70 flex items-center justify-between">
-                    <span className="text-[14px] font-bold text-[#7a675b]">
+                    <span className="text-[14px] font-bold text-[#7a675b] tabular-nums">
                       1 ხინკალი · <strong className="text-[#2b1b14]">{c.khinkaliPrice} ₾</strong>
                     </span>
                     <span className="inline-flex items-center gap-[4px] rounded-[999px] bg-[#fbe9cf] group-hover:bg-[#c8312b] text-[#c8312b] group-hover:text-white px-[14px] py-[6px] text-[13px] font-bold transition-colors">

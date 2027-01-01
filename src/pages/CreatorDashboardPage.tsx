@@ -218,8 +218,15 @@ export function CreatorDashboardPage() {
         </div>
       )}
 
-      {/* Table / Mobile Cards / Empty State */}
-      {dashboard && supporters.length === 0 ? (
+      {/* Table / Mobile Cards / Skeleton / Empty State */}
+      {!dashboard ? (
+        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[24px] flex flex-col gap-[12px] w-full">
+          <SkeletonBlock className="h-[24px] w-[180px]" />
+          <SkeletonBlock className="h-[54px] w-full" />
+          <SkeletonBlock className="h-[54px] w-full" />
+          <SkeletonBlock className="h-[54px] w-full" />
+        </div>
+      ) : supporters.length === 0 ? (
         <EmptySupportersState
           pageUrl={profile?.slug ? `${window.location.origin}/${profile.slug}` : undefined}
           onCopy={handleCopy}

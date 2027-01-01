@@ -488,9 +488,11 @@ export function CreatorPage() {
               </span>
             </div>
           )}
-          <h1 className="m-0 font-extrabold text-[#2b1b14] text-[26px] leading-normal text-center inline-flex items-center justify-center gap-[8px]">
-            <span>{creator.name}</span>
-            {creator.verified && <VerifiedBadge size="md" />}
+          <h1 className="m-0 font-extrabold text-[#2b1b14] text-[26px] leading-tight text-center max-w-full px-[8px]">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-w-full">
+              <span className="truncate">{creator.name}</span>
+              {creator.verified && <VerifiedBadge size="md" />}
+            </span>
           </h1>
           <p className="m-0 font-normal text-[#7a675b] text-[15px] leading-normal text-center">
             {creator.tagline}
@@ -516,9 +518,11 @@ export function CreatorPage() {
                 </div>
               )}
               <div className="flex flex-col gap-[6px] min-w-0">
-                <h1 className="m-0 font-extrabold text-[#2b1b14] text-[36px] leading-normal inline-flex items-center gap-[10px]">
-                  <span>{creator.name}</span>
-                  {creator.verified && <VerifiedBadge size="lg" />}
+                <h1 className="m-0 font-extrabold text-[#2b1b14] text-[36px] leading-tight">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-w-full">
+                    <span className="truncate">{creator.name}</span>
+                    {creator.verified && <VerifiedBadge size="lg" />}
+                  </span>
                 </h1>
                 <p className="m-0 font-normal text-[#7a675b] text-[18px] leading-normal">
                   {creator.tagline}
@@ -742,8 +746,9 @@ export function CreatorPage() {
 
         {/* Right column: Support card */}
         <form
+          id="support-card"
           onSubmit={handleOpenCheckout}
-          className="w-full lg:w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] lg:rounded-[24px] p-[20px] lg:p-[32px] flex flex-col gap-[16px] lg:gap-[20px] shrink-0 order-1 lg:order-2"
+          className="w-full lg:w-[460px] bg-white border border-[#e6d3b8] rounded-[24px] lg:rounded-[24px] p-[20px] lg:p-[32px] flex flex-col gap-[16px] lg:gap-[20px] shrink-0 order-1 lg:order-2 scroll-mt-[20px]"
         >
           <h2 className="m-0 font-extrabold text-[#2b1b14] text-[22px] lg:text-[26px] leading-normal">
             {supportMode === 'club'
@@ -1223,9 +1228,9 @@ export function CreatorPage() {
                   key={num}
                   type="button"
                   onClick={() => setSelectedPreset(num)}
-                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-colors ${
+                  className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(43,27,20,0.08)] active:scale-[0.97] ${
                     active
-                      ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                      ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)]'
                       : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
                   }`}
                 >
@@ -1235,13 +1240,13 @@ export function CreatorPage() {
                     className="size-[24px] lg:size-[30px] block shrink-0"
                   />
                   <span
-                    className={`font-bold text-[16px] lg:text-[20px] leading-normal ${
+                    className={`font-bold text-[16px] lg:text-[20px] leading-normal tabular-nums ${
                       active ? 'text-[#c8312b]' : 'text-[#2b1b14]'
                     }`}
                   >
                     {num}
                   </span>
-                  <span className="hidden lg:inline font-normal text-[#7a675b] text-[13px] leading-normal">
+                  <span className="hidden lg:inline font-normal text-[#7a675b] text-[13px] leading-normal tabular-nums">
                     {num * creator.khinkaliPrice} ₾
                   </span>
                 </button>
@@ -1251,9 +1256,9 @@ export function CreatorPage() {
             <button
               type="button"
               onClick={() => setSelectedPreset('custom')}
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-colors ${
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] py-[12px] lg:py-[14px] rounded-[12px] lg:rounded-[18px] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(43,27,20,0.08)] active:scale-[0.97] ${
                 selectedPreset === 'custom'
-                  ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                  ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)]'
                   : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
               }`}
             >
@@ -1308,9 +1313,9 @@ export function CreatorPage() {
                         setSelectedPreset('customTier');
                         setSelectedCustomTierId(tier.id);
                       }}
-                      className={`flex items-center gap-[8px] p-[10px] rounded-[12px] text-left transition-all cursor-pointer ${
+                      className={`flex items-start gap-[8px] p-[11px] rounded-[14px] text-left transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(43,27,20,0.08)] active:scale-[0.98] cursor-pointer ${
                         active
-                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)]'
                           : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
                       }`}
                     >
@@ -1319,17 +1324,22 @@ export function CreatorPage() {
                       ) : (
                         <span className="text-[20px] shrink-0">{tier.emoji}</span>
                       )}
-                      <div className="min-w-0 flex-1">
-                        <p className="m-0 font-bold text-[#2b1b14] text-[12px] truncate">
+                      <div className="min-w-0 flex-1 flex flex-col gap-[4px]">
+                        <p className="m-0 font-bold text-[#2b1b14] text-[12px] leading-snug line-clamp-2">
                           {tier.title}
                         </p>
-                        <p
-                          className={`m-0 text-[11px] font-black ${
-                            active ? 'text-[#c8312b]' : 'text-[#7a675b]'
-                          }`}
-                        >
-                          {tierPrice} ₾ · {tier.khinkaliCount} ხ.
-                        </p>
+                        <div className="flex flex-wrap items-center gap-[5px]">
+                          <span
+                            className={`text-[12px] font-black tabular-nums ${
+                              active ? 'text-[#c8312b]' : 'text-[#2b1b14]'
+                            }`}
+                          >
+                            {tierPrice} ₾
+                          </span>
+                          <span className="rounded-[999px] bg-[#fbe9cf] px-[6px] py-[1px] text-[10px] font-bold text-[#7a675b] tabular-nums whitespace-nowrap">
+                            {tier.khinkaliCount} ცალი
+                          </span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -1375,13 +1385,13 @@ export function CreatorPage() {
                       setSelectedPreset('supra');
                       setSelectedDishId(dish.id);
                     }}
-                    className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[18px] transition-all text-center ${
+                    className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[18px] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_22px_rgba(43,27,20,0.09)] active:scale-[0.97] text-center ${
                       dish.isVip
                         ? active
-                          ? 'bg-gradient-to-b from-[#fffaf0] to-[#fde4b0] border-2 border-[#d49617] shadow-[0_6px_16px_rgba(212,150,23,0.22)]'
+                          ? 'bg-gradient-to-b from-[#fffaf0] to-[#fde4b0] border-2 border-[#d49617] scale-[1.02] shadow-[0_8px_20px_rgba(212,150,23,0.24)]'
                           : 'bg-gradient-to-b from-[#fffdf7] to-[#fef3da] border border-[#d49617]/70 hover:border-[#d49617]'
                         : active
-                          ? 'bg-[#fdecea] border-2 border-[#c8312b]'
+                          ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)]'
                           : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
                     }`}
                   >
@@ -1401,7 +1411,7 @@ export function CreatorPage() {
                       {dish.name}
                     </span>
                     <span
-                      className={`text-[12px] font-black ${
+                      className={`text-[12px] font-black tabular-nums ${
                         dish.isVip ? 'text-[#b57909]' : active ? 'text-[#c8312b]' : 'text-[#7a675b]'
                       }`}
                     >
@@ -1589,7 +1599,23 @@ export function CreatorPage() {
         onClose={() => setCheckoutOpen(false)}
       />
 
-      <PublicFooter />
+      <div className="pb-[84px] lg:pb-0">
+        <PublicFooter />
+      </div>
+
+      {/* Mobile sticky bottom CTA */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#e6d3b8] px-[16px] py-[12px] shadow-[0_-8px_24px_rgba(43,27,20,0.08)]">
+        <button
+          type="button"
+          onClick={() => {
+            document.getElementById('support-card')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="w-full rounded-[999px] bg-[#c8312b] hover:bg-[#b22a24] active:scale-[0.98] text-white font-bold text-[15px] py-[13px] px-[20px] transition-all cursor-pointer tabular-nums flex items-center justify-center gap-[8px]"
+        >
+          <span>🥟</span>
+          <span>გაუგზავნე ხინკალი · {checkoutTotal} ₾</span>
+        </button>
+      </div>
     </div>
   );
 }
