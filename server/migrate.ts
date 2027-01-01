@@ -69,12 +69,25 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS replied_at TIMESTAMPTZ;
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS supporter_user_id UUID REFERENCES users(id) ON DELETE SET NULL;
     CREATE INDEX IF NOT EXISTS idx_supports_supporter_user_id ON supports(supporter_user_id, created_at DESC);
+    ALTER TABLE supports ADD COLUMN IF NOT EXISTS receipt_code TEXT;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_supports_receipt_code ON supports(receipt_code) WHERE receipt_code IS NOT NULL;
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS dispute_reason TEXT NOT NULL DEFAULT '';
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS auto_confirm_at TIMESTAMPTZ;
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
     ALTER TABLE greetings DROP CONSTRAINT IF EXISTS greetings_status_check;
     ALTER TABLE greetings ADD CONSTRAINT greetings_status_check CHECK (status IN ('pending', 'delivered', 'confirmed', 'disputed', 'rejected'));
   `);
+
+  // Backfill receipt_code for existing supports
+  const missingReceipts = await query<{ id: string }>(
+    `SELECT id FROM supports WHERE receipt_code IS NULL OR receipt_code = ''`
+  );
+  for (const row of missingReceipts.rows) {
+    await query('UPDATE supports SET receipt_code = $1 WHERE id = $2', [
+      crypto.randomBytes(6).toString('base64url'),
+      row.id,
+    ]);
+  }
 
   // Ensure every creator has an overlay_key and Nika has verified + sample tiers/reward if empty
   const missingKeys = await query<{ id: string }>(

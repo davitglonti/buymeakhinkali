@@ -198,7 +198,17 @@ export function MyDonationsPage() {
                   </div>
                   <div className="flex items-center justify-between text-[12px] text-[#7a675b]">
                     <span>{d.tierLabel || `${d.khinkaliCount} ხინკალი`}</span>
-                    <span>{d.date}</span>
+                    <div className="flex items-center gap-[10px]">
+                      <span>{d.date}</span>
+                      {d.receiptCode && (
+                        <Link
+                          to={`/thank-you/${d.receiptCode}`}
+                          className="font-bold text-[#c8312b] no-underline hover:underline"
+                        >
+                          ბარათი →
+                        </Link>
+                      )}
+                    </div>
                   </div>
                   {d.message && <p className="m-0 text-[14px] text-[#2b1b14]">{renderMessageWithEmojis(d.message, 20)}</p>}
                   {d.gifUrl && (
@@ -219,18 +229,18 @@ export function MyDonationsPage() {
             <div className="hidden md:block overflow-x-auto">
               <div className="min-w-[680px]">
                 <div className="bg-[#fffdf9] flex gap-[16px] px-[28px] py-[12px] text-[13px] font-bold text-[#7a675b]">
-                  <div className="w-[200px] shrink-0">ავტორი</div>
-                  <div className="w-[150px] shrink-0">რა გაიგზავნა</div>
-                  <div className="w-[90px] shrink-0">თანხა</div>
+                  <div className="w-[190px] shrink-0">ავტორი</div>
+                  <div className="w-[140px] shrink-0">რა გაიგზავნა</div>
+                  <div className="w-[80px] shrink-0">თანხა</div>
                   <div className="flex-1 min-w-0">შეტყობინება</div>
-                  <div className="w-[110px] shrink-0 text-right">თარიღი</div>
+                  <div className="w-[160px] shrink-0 text-right">თარიღი / ბარათი</div>
                 </div>
                 {donations.map((d) => (
                   <div key={d.id}>
                     <div className="bg-[#e6d3b8] h-px w-full" />
                     <div className="flex flex-col gap-[8px] px-[28px] py-[16px]">
                       <div className="flex gap-[16px] items-center">
-                        <div className="w-[200px] shrink-0">
+                        <div className="w-[190px] shrink-0">
                           <Link
                             to={`/${d.creatorSlug}`}
                             className="font-bold text-[#2b1b14] text-[15px] inline-flex items-center gap-[6px] no-underline hover:text-[#c8312b]"
@@ -239,18 +249,26 @@ export function MyDonationsPage() {
                             {d.creatorVerified && <VerifiedBadge size="sm" />}
                           </Link>
                         </div>
-                        <div className="w-[150px] shrink-0 text-[#2b1b14] text-[14px] font-medium truncate">
+                        <div className="w-[140px] shrink-0 text-[#2b1b14] text-[14px] font-medium truncate">
                           {d.tierLabel || `${d.khinkaliCount} ხინკალი`}
                         </div>
-                        <div className="w-[90px] shrink-0 font-black text-[#c8312b] text-[15px]">
+                        <div className="w-[80px] shrink-0 font-black text-[#c8312b] text-[15px]">
                           {d.amountGel} ₾
                         </div>
                         <div className="flex-1 min-w-0 text-[#7a675b] text-[14px] flex items-center gap-[8px]">
                           <span className="truncate">{renderMessageWithEmojis(d.message, 20)}</span>
                           {d.gifUrl && <GifBadge gifUrl={d.gifUrl} size="sm" />}
                         </div>
-                        <div className="w-[110px] shrink-0 text-right text-[13px] text-[#7a675b] whitespace-nowrap">
-                          {d.date}
+                        <div className="w-[160px] shrink-0 flex items-center justify-end gap-[10px] text-[13px] text-[#7a675b] whitespace-nowrap">
+                          <span>{d.date}</span>
+                          {d.receiptCode && (
+                            <Link
+                              to={`/thank-you/${d.receiptCode}`}
+                              className="inline-flex items-center rounded-[999px] bg-[#fdecea] text-[#c8312b] px-[10px] py-[3px] text-[12px] font-bold no-underline hover:bg-[#fbd7d3]"
+                            >
+                              ბარათი
+                            </Link>
+                          )}
                         </div>
                       </div>
                       {d.creatorReply && (

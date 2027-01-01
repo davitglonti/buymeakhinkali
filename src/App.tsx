@@ -72,6 +72,7 @@ export default function App() {
             <Route path="/login" element={<Navigate to="/auth?mode=login" replace />} />
             <Route path="/signup" element={<Navigate to="/auth?mode=signup" replace />} />
             <Route path="/thank-you" element={<ThankYouPage />} />
+            <Route path="/thank-you/:code" element={<ThankYouPage />} />
             <Route path="/payment-failed" element={<PaymentFailedPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

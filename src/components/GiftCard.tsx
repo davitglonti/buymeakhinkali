@@ -127,7 +127,7 @@ export function GiftCard({
         <p className="m-0 font-bold text-[#2b1b14] text-[15px]">— {supporterName}</p>
 
         <span className="text-[#8e7a6c] text-[13px] pt-[4px]">
-          buymeakhinkali.ge/{creatorSlug}
+          {typeof window !== 'undefined' ? window.location.host : 'buymeakhinkali.ge'}/{creatorSlug}
         </span>
       </div>
 

@@ -1,18 +1,117 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { Button, LinkButton } from '../components/Button';
 import { GiftCard } from '../components/GiftCard';
+import { SkeletonBlock } from '../components/Skeleton';
 import { matchBrandEmojiForLabel } from '../utils/brandEmojis';
 import { useApp } from '../context/AppContext';
+import { api } from '../lib/api';
 import { downloadStoryCardPng } from '../utils/storyCard';
 
+interface DisplaySupport {
+  receiptCode?: string;
+  name: string;
+  count: number;
+  total: number;
+  tierLabel?: string;
+  message?: string;
+  creatorName: string;
+  creatorShortName: string;
+  creatorSlug: string;
+  date?: string;
+  unlockedReward?: { title: string; url: string } | null;
+  giftPath?: string;
+  greetingRecipient?: string;
+  greetingTurnaroundDays?: number;
+}
+
 export function ThankYouPage() {
+  const { code } = useParams<{ code?: string }>();
   const { lastSupport } = useApp();
   const [shared, setShared] = useState(false);
+  const [giftShared, setGiftShared] = useState(false);
   const [downloadingStory, setDownloadingStory] = useState(false);
+  const [remoteReceipt, setRemoteReceipt] = useState<DisplaySupport | null>(null);
+  const [loading, setLoading] = useState(Boolean(code));
+  const [notFound, setNotFound] = useState(false);
 
-  if (!lastSupport) {
+  useEffect(() => {
+    if (!code) {
+      setRemoteReceipt(null);
+      setLoading(false);
+      setNotFound(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+
+    api
+      .getReceipt(code)
+      .then(({ receipt }) => {
+        if (cancelled) return;
+        setRemoteReceipt({
+          receiptCode: receipt.receiptCode,
+          name: receipt.supporterName,
+          count: receipt.khinkaliCount,
+          total: receipt.amountGel,
+          tierLabel: receipt.tierLabel || undefined,
+          message: receipt.message || undefined,
+          creatorName: receipt.creatorName,
+          creatorShortName: receipt.creatorShortName,
+          creatorSlug: receipt.creatorSlug,
+          date: receipt.date,
+          unlockedReward: receipt.unlockedReward,
+        });
+        document.title = `${receipt.creatorName} — მადლობის ბარათი · BuyMeAKhinkali`;
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setNotFound(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
+
+  const support: DisplaySupport | null = code
+    ? remoteReceipt
+    : lastSupport
+      ? {
+          name: lastSupport.name,
+          count: lastSupport.count,
+          total: lastSupport.total,
+          tierLabel: lastSupport.tierLabel,
+          message: lastSupport.message,
+          creatorName: lastSupport.creatorName,
+          creatorShortName: lastSupport.creatorShortName,
+          creatorSlug: lastSupport.creatorSlug,
+          unlockedReward: lastSupport.unlockedReward,
+          giftPath: lastSupport.giftPath,
+          greetingRecipient: lastSupport.greetingRecipient,
+          greetingTurnaroundDays: lastSupport.greetingTurnaroundDays,
+        }
+      : null;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[24px] items-center justify-center px-[16px] sm:px-[24px] py-[36px]">
+        <Logo size="lg" />
+        <div className="w-full max-w-[780px] flex flex-col gap-[16px]">
+          <SkeletonBlock className="h-[260px] rounded-[24px]" />
+          <SkeletonBlock className="h-[180px] max-w-[560px] w-full mx-auto rounded-[24px]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !support) {
     return (
       <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
         <Logo size="lg" />
@@ -23,10 +122,12 @@ export function ThankYouPage() {
             className="size-[110px] block shrink-0"
           />
           <h1 className="m-0 font-black text-[#2b1b14] text-[26px] sm:text-[30px] leading-normal">
-            მადლობა მხარდაჭერისთვის!
+            {notFound ? 'ბარათი ვერ მოიძებნა' : 'მადლობა მხარდაჭერისთვის!'}
           </h1>
           <p className="m-0 text-[#7a675b] text-[16px] leading-[25px]">
-            ბოლო გადახდის დეტალები ამ სესიაში არ მოიძებნა. შეგიძლია აირჩიო საყვარელი ავტორი და გაუგზავნო ხინკალი.
+            {notFound
+              ? 'ეს სასაჩუქრე ბარათის ბმული არასწორია ან გადახდა ჯერ არ დადასტურებულა.'
+              : 'ბოლო გადახდის დეტალები ამ სესიაში არ მოიძებნა. შეგიძლია აირჩიო საყვარელი ავტორი და გაუგზავნო ხინკალი.'}
           </p>
           <LinkButton to="/authors" fullWidth>
             ავტორების ნახვა
@@ -39,9 +140,13 @@ export function ThankYouPage() {
     );
   }
 
+  const shareUrl = support.receiptCode
+    ? `${window.location.origin}/thank-you/${support.receiptCode}`
+    : `${window.location.origin}/${support.creatorSlug}`;
+
   const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/${lastSupport.creatorSlug}`);
+      await navigator.clipboard.writeText(shareUrl);
     } catch {
       // Fallback silently
     }
@@ -53,24 +158,24 @@ export function ThankYouPage() {
     setDownloadingStory(true);
     try {
       await downloadStoryCardPng({
-        supporterName: lastSupport.name,
-        creatorName: lastSupport.creatorName,
-        creatorSlug: lastSupport.creatorSlug,
-        khinkaliCount: lastSupport.count,
-        totalGel: lastSupport.total,
-        tierLabel: lastSupport.tierLabel,
+        supporterName: support.name,
+        creatorName: support.creatorName,
+        creatorSlug: support.creatorSlug,
+        khinkaliCount: support.count,
+        totalGel: support.total,
+        tierLabel: support.tierLabel,
       });
     } finally {
       setDownloadingStory(false);
     }
   };
 
-  const giftTitle = lastSupport.tierLabel
-    ? `ვუყიდე ${lastSupport.tierLabel}...`
+  const giftTitle = support.tierLabel
+    ? `ვუყიდე ${support.tierLabel}...`
     : 'ვუყიდე ხინკალი...';
-  const giftBadge = `${lastSupport.tierLabel || `${lastSupport.count} ხინკალი`} · ${lastSupport.total} ₾`;
+  const giftBadge = `${support.tierLabel || `${support.count} ხინკალი`} · ${support.total} ₾`;
 
-  const matchedSticker = matchBrandEmojiForLabel(lastSupport.tierLabel);
+  const matchedSticker = matchBrandEmojiForLabel(support.tierLabel);
   const giftStickerId =
     matchedSticker && matchedSticker.id !== 'khinkali' ? matchedSticker.id : undefined;
 
@@ -82,96 +187,105 @@ export function ThankYouPage() {
         <GiftCard
           title={giftTitle}
           badgeText={giftBadge}
-          message={lastSupport.message}
-          supporterName={lastSupport.name}
-          creatorSlug={lastSupport.creatorSlug}
+          message={support.message}
+          supporterName={support.name}
+          creatorSlug={support.creatorSlug}
           stickerId={giftStickerId}
         />
 
         <div className="w-full max-w-[560px] mx-auto bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[14px] items-center">
-          <p className="m-0 font-bold text-[#2b1b14] text-[16px] text-center">
-            მადლობა, {lastSupport.name}! {lastSupport.creatorName}ს წარმატებით გაეგზავნა.
-          </p>
-
-        {/* Personal Gift Page link when a Sadghegrdzelo greeting was ordered */}
-        {lastSupport.giftPath && (
-          <div className="w-full bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px]">
-            <div className="flex items-center gap-[8px] font-black text-[#c8312b] text-[15px]">
-              <span>🥂</span>
-              <span>სასაჩუქრე გვერდი შეიქმნა!</span>
-            </div>
-            <p className="m-0 text-[#2b1b14] text-[14px] leading-[22px]">
-              როგორც კი {lastSupport.creatorShortName} ატვირთავს ვიდეო-სადღეგრძელოს
-              {lastSupport.greetingRecipient ? ` (${lastSupport.greetingRecipient})` : ''}
-              {lastSupport.greetingTurnaroundDays
-                ? ` — მაქსიმუმ ${lastSupport.greetingTurnaroundDays} დღეში`
-                : ''}
-              , ის ამ სასაჩუქრე ბმულზე გამოჩნდება:
+          <div className="flex flex-col gap-[4px] items-center text-center">
+            <p className="m-0 font-bold text-[#2b1b14] text-[16px]">
+              მადლობა, {support.name}! {support.creatorName}ს წარმატებით გაეგზავნა.
             </p>
-            <div className="flex flex-wrap items-center gap-[8px]">
-              <Link
-                to={lastSupport.giftPath}
-                className="inline-flex items-center justify-center rounded-[999px] bg-[#c8312b] text-white font-bold text-[14px] px-[18px] py-[10px] no-underline hover:opacity-90"
-              >
-                სასაჩუქრე გვერდის გახსნა ↗
-              </Link>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      `${window.location.origin}${lastSupport.giftPath}`
-                    );
-                  } catch {
-                    // ignore
-                  }
-                  setShared(true);
-                  setTimeout(() => setShared(false), 2000);
-                }}
-                className="rounded-[999px] bg-white border border-[#d9c3a5] text-[#2b1b14] font-bold text-[13px] px-[14px] py-[10px]"
-              >
-                {shared ? 'ბმული დაკოპირდა ✓' : 'ბმულის კოპირება'}
-              </button>
-            </div>
+            {support.date && (
+              <span className="text-[12px] font-bold text-[#8e7a6c]">{support.date}</span>
+            )}
           </div>
-        )}
 
-        {/* Unlocked Digital Reward */}
-        {lastSupport.unlockedReward && (
-          <div className="w-full bg-[#e3f2e7] border border-[#3f7d4e]/30 rounded-[18px] p-[18px] flex flex-col gap-[10px]">
-            <div className="flex items-center gap-[8px] font-black text-[#3f7d4e] text-[15px]">
-              <span>🎁</span>
-              <span>შენ გაგეხსნა ავტორის ბონუსი!</span>
+          {/* Personal Gift Page link when a Sadghegrdzelo greeting was ordered */}
+          {support.giftPath && (
+            <div className="w-full bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px]">
+              <div className="flex items-center gap-[8px] font-black text-[#c8312b] text-[15px]">
+                <span>🥂</span>
+                <span>სასაჩუქრე გვერდი შეიქმნა!</span>
+              </div>
+              <p className="m-0 text-[#2b1b14] text-[14px] leading-[22px]">
+                როგორც კი {support.creatorShortName} ატვირთავს ვიდეო-სადღეგრძელოს
+                {support.greetingRecipient ? ` (${support.greetingRecipient})` : ''}
+                {support.greetingTurnaroundDays
+                  ? ` — მაქსიმუმ ${support.greetingTurnaroundDays} დღეში`
+                  : ''}
+                , ის ამ სასაჩუქრე ბმულზე გამოჩნდება:
+              </p>
+              <div className="flex flex-wrap items-center gap-[8px]">
+                <Link
+                  to={support.giftPath}
+                  className="inline-flex items-center justify-center rounded-[999px] bg-[#c8312b] text-white font-bold text-[14px] px-[18px] py-[10px] no-underline hover:opacity-90"
+                >
+                  სასაჩუქრე გვერდის გახსნა ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        `${window.location.origin}${support.giftPath}`
+                      );
+                    } catch {
+                      // ignore
+                    }
+                    setGiftShared(true);
+                    setTimeout(() => setGiftShared(false), 2000);
+                  }}
+                  className="rounded-[999px] bg-white border border-[#d9c3a5] text-[#2b1b14] font-bold text-[13px] px-[14px] py-[10px] cursor-pointer"
+                >
+                  {giftShared ? 'ბმული დაკოპირდა ✓' : 'ბმულის კოპირება'}
+                </button>
+              </div>
             </div>
-            <p className="m-0 font-bold text-[#2b1b14] text-[15px]">
-              {lastSupport.unlockedReward.title}
-            </p>
-            <a
-              href={lastSupport.unlockedReward.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center rounded-[999px] bg-[#3f7d4e] text-white font-bold text-[14px] px-[20px] py-[10px] no-underline hover:opacity-90 self-start"
-            >
-              ბონუსის გახსნა ↗
-            </a>
-          </div>
-        )}
+          )}
 
-        <Button fullWidth onClick={handleDownloadStory} disabled={downloadingStory}>
-          {downloadingStory ? 'მზადდება...' : 'გადმოწერე Story-სთვის (Instagram)'}
-        </Button>
+          {/* Unlocked Digital Reward */}
+          {support.unlockedReward && (
+            <div className="w-full bg-[#e3f2e7] border border-[#3f7d4e]/30 rounded-[18px] p-[18px] flex flex-col gap-[10px]">
+              <div className="flex items-center gap-[8px] font-black text-[#3f7d4e] text-[15px]">
+                <span>🎁</span>
+                <span>შენ გაგეხსნა ავტორის ბონუსი!</span>
+              </div>
+              <p className="m-0 font-bold text-[#2b1b14] text-[15px]">
+                {support.unlockedReward.title}
+              </p>
+              <a
+                href={support.unlockedReward.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-[999px] bg-[#3f7d4e] text-white font-bold text-[14px] px-[20px] py-[10px] no-underline hover:opacity-90 self-start"
+              >
+                ბონუსის გახსნა ↗
+              </a>
+            </div>
+          )}
 
-        <LinkButton to={`/${lastSupport.creatorSlug}`} variant="secondary" fullWidth>
-          დაუბრუნდი {lastSupport.creatorShortName}ს გვერდს
-        </LinkButton>
+          <Button fullWidth onClick={handleDownloadStory} disabled={downloadingStory}>
+            {downloadingStory ? 'მზადდება...' : 'გადმოწერე Story-სთვის (Instagram)'}
+          </Button>
 
-        <button
-          type="button"
-          onClick={handleShare}
-          className="text-[14px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0"
-        >
-          {shared ? 'ბმული დაკოპირდა ✓' : 'ბმულის კოპირება'}
-        </button>
+          <LinkButton to={`/${support.creatorSlug}`} variant="secondary" fullWidth>
+            დაუბრუნდი {support.creatorShortName}ს გვერდს
+          </LinkButton>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="text-[14px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0 cursor-pointer"
+          >
+            {shared
+              ? 'ბარათის ბმული დაკოპირდა ✓'
+              : support.receiptCode
+                ? 'ბარათის ბმულის კოპირება'
+                : 'ბმულის კოპირება'}
+          </button>
         </div>
       </div>
     </div>

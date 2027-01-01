@@ -10,6 +10,7 @@ import {
 } from '../validation';
 import {
   computeCreatorStats,
+  formatGeorgianDate,
   matchAlertTier,
   parseAlertTiers,
   parseMembershipTiers,
@@ -25,6 +26,10 @@ import { sendTelegramDonationNotice } from '../telegram';
 import type { AppEnv } from '../types';
 
 export const checkoutRoutes = new Hono<AppEnv>();
+
+function generateReceiptCode(): string {
+  return crypto.randomBytes(6).toString('base64url');
+}
 
 checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   const slug = c.req.param('slug').toLowerCase();
@@ -147,12 +152,14 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     ytStartSeconds = yt.startSeconds;
   }
 
+  const receiptCode = generateReceiptCode();
+
   await query(
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
        message, tier_label, gif_url, youtube_video_id, youtube_url, youtube_start_seconds,
-       payment_status, provider_tx_id, supporter_user_id
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13, $14)`,
+       payment_status, provider_tx_id, supporter_user_id, receipt_code
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13, $14, $15)`,
     [
       supportId,
       creator.id,
@@ -168,6 +175,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
       ytStartSeconds,
       providerTxId,
       sessionUser?.id ?? null,
+      receiptCode,
     ]
   );
 
@@ -182,6 +190,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   return c.json(
     {
       supportId,
+      receiptCode,
       providerTxId,
       khinkaliCount: parsed.data.khinkaliCount,
       amountGel,
@@ -233,13 +242,14 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     youtube_url: string;
     youtube_start_seconds: number;
     payment_status: string;
+    receipt_code: string | null;
   }>(
     `UPDATE supports
      SET payment_status = $1,
          paid_at = CASE WHEN $1 = 'paid' THEN NOW() ELSE paid_at END
      WHERE id = $2 AND provider_tx_id = $3 AND payment_status = 'pending'
      RETURNING id, creator_id, supporter_name, khinkali_count, amount_gel, message, tier_label,
-               gif_url, youtube_video_id, youtube_url, youtube_start_seconds, payment_status`,
+               gif_url, youtube_video_id, youtube_url, youtube_start_seconds, payment_status, receipt_code`,
     [status, supportId, providerTxId]
   );
 
@@ -394,6 +404,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
     ok: true,
     support: {
       id: row.id,
+      receiptCode: row.receipt_code || '',
       name: row.supporter_name,
       count: row.khinkali_count,
       total: row.amount_gel,
@@ -455,6 +466,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
 
   const membershipId = crypto.randomUUID();
   const supportId = crypto.randomUUID();
+  const receiptCode = generateReceiptCode();
   const providerTxId = `club_${crypto.randomBytes(8).toString('hex')}`;
   const khinkaliEquivalent = Math.max(1, Math.round(tier.monthlyGel / creator.khinkali_price));
   const tierLabel = `👑 ${tier.title} (${tier.monthlyGel} ₾/თვე)`;
@@ -477,8 +489,8 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   await query(
     `INSERT INTO supports (
        id, creator_id, supporter_name, khinkali_count, unit_price_gel, amount_gel,
-       message, tier_label, is_club_member, payment_status, provider_tx_id, supporter_user_id, paid_at
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, 'paid', $9, $10, NOW())`,
+       message, tier_label, is_club_member, payment_status, provider_tx_id, supporter_user_id, receipt_code, paid_at
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, 'paid', $9, $10, $11, NOW())`,
     [
       supportId,
       creator.id,
@@ -490,6 +502,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
       tierLabel,
       providerTxId,
       sessionUser?.id ?? null,
+      receiptCode,
     ]
   );
 
@@ -542,6 +555,7 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     {
       ok: true,
       membershipId,
+      receiptCode,
       tierTitle: tier.title,
       tierLabel,
       monthlyGel: tier.monthlyGel,
@@ -550,4 +564,85 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     },
     201
   );
+});
+
+// Public shareable receipt / gift card for a single paid support
+checkoutRoutes.get('/receipts/:code', async (c) => {
+  const code = c.req.param('code').trim();
+  if (!code || !/^[A-Za-z0-9_-]{6,32}$/.test(code)) {
+    return c.json({ error: 'ქვითარი ვერ მოიძებნა' }, 404);
+  }
+
+  const res = await query<{
+    receipt_code: string;
+    supporter_name: string;
+    khinkali_count: number;
+    amount_gel: number;
+    tier_label: string;
+    message: string;
+    is_club_member: boolean;
+    paid_at: string;
+    creator_name: string;
+    creator_short_name: string;
+    creator_slug: string;
+    creator_avatar_url: string | null;
+    creator_verified: boolean;
+    reward_title: string;
+    reward_url: string;
+    reward_min_khinkali: number;
+  }>(
+    `SELECT s.receipt_code,
+            s.supporter_name,
+            s.khinkali_count,
+            s.amount_gel,
+            s.tier_label,
+            s.message,
+            s.is_club_member,
+            COALESCE(s.paid_at, s.created_at) AS paid_at,
+            cr.name AS creator_name,
+            cr.short_name AS creator_short_name,
+            cr.slug AS creator_slug,
+            cr.avatar_url AS creator_avatar_url,
+            cr.verified AS creator_verified,
+            cr.reward_title,
+            cr.reward_url,
+            cr.reward_min_khinkali
+     FROM supports s
+     JOIN creators cr ON cr.id = s.creator_id
+     WHERE s.receipt_code = $1 AND s.payment_status = 'paid'
+     LIMIT 1`,
+    [code]
+  );
+
+  const row = res.rows[0];
+  if (!row) {
+    return c.json({ error: 'ქვითარი ვერ მოიძებნა' }, 404);
+  }
+
+  const unlockedReward =
+    row.reward_title &&
+    row.reward_url &&
+    (row.is_club_member || row.khinkali_count >= (row.reward_min_khinkali || 1))
+      ? { title: row.reward_title, url: row.reward_url }
+      : null;
+
+  return c.json({
+    receipt: {
+      receiptCode: row.receipt_code,
+      supporterName: row.supporter_name === 'ანონიმური' ? 'მეგობარო' : row.supporter_name,
+      khinkaliCount: row.khinkali_count,
+      amountGel: row.amount_gel,
+      tierLabel: row.tier_label || '',
+      message: row.message || '',
+      isClubMember: Boolean(row.is_club_member),
+      date: formatGeorgianDate(row.paid_at),
+      createdAt: row.paid_at,
+      creatorName: row.creator_name,
+      creatorShortName: row.creator_short_name || row.creator_name,
+      creatorSlug: row.creator_slug,
+      creatorAvatarUrl: row.creator_avatar_url,
+      creatorVerified: Boolean(row.creator_verified),
+      unlockedReward,
+    },
+  });
 });

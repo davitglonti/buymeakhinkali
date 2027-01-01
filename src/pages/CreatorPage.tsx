@@ -397,7 +397,7 @@ export function CreatorPage() {
           unlockedReward: sub.unlockedReward ?? null,
         });
         refreshFeaturedCreator();
-        navigate('/thank-you');
+        navigate(sub.receiptCode ? `/thank-you/${sub.receiptCode}` : '/thank-you');
         return;
       }
 
@@ -428,6 +428,8 @@ export function CreatorPage() {
         return;
       }
 
+      const receiptCode = webhookRes.support?.receiptCode || checkout.receiptCode;
+
       setLastSupport({
         name: checkout.supporterName === 'ანონიმური' ? 'მეგობარო' : checkout.supporterName,
         count: checkout.khinkaliCount,
@@ -441,7 +443,7 @@ export function CreatorPage() {
       });
 
       refreshFeaturedCreator();
-      navigate('/thank-you');
+      navigate(receiptCode ? `/thank-you/${receiptCode}` : '/thank-you');
     } catch (err) {
       setCheckoutOpen(false);
       setError(err instanceof Error ? err.message : 'გადახდა ვერ შესრულდა');

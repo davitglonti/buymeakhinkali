@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS supports (
   replied_at TIMESTAMPTZ,
   hidden BOOLEAN NOT NULL DEFAULT FALSE,
   supporter_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  receipt_code TEXT UNIQUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   paid_at TIMESTAMPTZ
 );

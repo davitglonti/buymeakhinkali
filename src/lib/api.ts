@@ -469,6 +469,7 @@ export const api = {
     request<{
       ok: boolean;
       membershipId: string;
+      receiptCode: string;
       tierTitle: string;
       tierLabel: string;
       monthlyGel: number;
@@ -494,6 +495,7 @@ export const api = {
   ) =>
     request<{
       supportId: string;
+      receiptCode: string;
       providerTxId: string;
       khinkaliCount: number;
       amountGel: number;
@@ -516,13 +518,41 @@ export const api = {
   ) =>
     request<{
       ok: boolean;
-      support: { id: string; name: string; count: number; total: number; status: string };
+      support: {
+        id: string;
+        receiptCode?: string;
+        name: string;
+        count: number;
+        total: number;
+        status: string;
+      };
       unlockedReward?: { title: string; url: string } | null;
     }>('/api/webhooks/payment', {
       method: 'POST',
       headers: { 'x-webhook-signature': signature },
       body: JSON.stringify(payload),
     }),
+
+  getReceipt: (code: string) =>
+    request<{
+      receipt: {
+        receiptCode: string;
+        supporterName: string;
+        khinkaliCount: number;
+        amountGel: number;
+        tierLabel: string;
+        message: string;
+        isClubMember: boolean;
+        date: string;
+        createdAt: string;
+        creatorName: string;
+        creatorShortName: string;
+        creatorSlug: string;
+        creatorAvatarUrl: string | null;
+        creatorVerified: boolean;
+        unlockedReward: { title: string; url: string } | null;
+      };
+    }>(`/api/receipts/${encodeURIComponent(code)}`),
 
   // Creator dashboard, profile, settings
   getDashboard: () => request<ApiDashboardResponse>('/api/me/dashboard'),
@@ -877,6 +907,7 @@ export const api = {
         gifUrl: string;
         isClubMember: boolean;
         creatorReply: string;
+        receiptCode: string;
         date: string;
         createdAt: string;
       }>;

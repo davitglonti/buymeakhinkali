@@ -27,6 +27,7 @@ sentDonationsRoutes.get('/sent-donations', async (c) => {
       gif_url: string;
       is_club_member: boolean;
       creator_reply: string;
+      receipt_code: string | null;
       created_at: string;
     }>(
       `SELECT s.id,
@@ -42,6 +43,7 @@ sentDonationsRoutes.get('/sent-donations', async (c) => {
               s.gif_url,
               s.is_club_member,
               s.creator_reply,
+              s.receipt_code,
               COALESCE(s.paid_at, s.created_at) AS created_at
        FROM supports s
        JOIN creators cr ON cr.id = s.creator_id
@@ -100,6 +102,7 @@ sentDonationsRoutes.get('/sent-donations', async (c) => {
       gifUrl: r.gif_url || '',
       isClubMember: Boolean(r.is_club_member),
       creatorReply: r.creator_reply || '',
+      receiptCode: r.receipt_code || '',
       date: formatGeorgianDate(r.created_at),
       createdAt: r.created_at,
     };

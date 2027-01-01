@@ -37,6 +37,10 @@ export function RouteTitleSync() {
       document.title = exact;
       return;
     }
+    if (pathname.startsWith('/thank-you/')) {
+      document.title = 'მადლობა მხარდაჭერისთვის! — BuyMeAKhinkali';
+      return;
+    }
     if (pathname.startsWith('/overlay/')) {
       document.title = 'OBS Overlay — BuyMeAKhinkali';
     }
