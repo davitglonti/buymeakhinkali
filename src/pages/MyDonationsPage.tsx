@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { LinkButton } from '../components/Button';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { SkeletonBlock } from '../components/Skeleton';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { GifBadge } from '../components/GifBadge';
@@ -12,6 +13,7 @@ import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
 type SentData = Awaited<ReturnType<typeof api.getSentDonations>>;
+type SentMembership = SentData['memberships'][number];
 
 export function MyDonationsPage() {
   const { user, authLoading, dashboard } = useApp();
@@ -19,6 +21,10 @@ export function MyDonationsPage() {
   const [data, setData] = useState<SentData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [clubTab, setClubTab] = useState<'active' | 'cancelled'>('active');
+  const [cancelTarget, setCancelTarget] = useState<SentMembership | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     document.title = 'გაცემული თანხები — BuyMeAKhinkali';
@@ -30,15 +36,59 @@ export function MyDonationsPage() {
     setLoading(true);
     api
       .getSentDonations()
-      .then((res) => setData(res))
+      .then((res) => {
+        setData(res);
+        const hasActive = res.memberships.some((m) => m.status === 'active');
+        if (!hasActive && res.memberships.length > 0) {
+          setClubTab('cancelled');
+        }
+      })
       .catch((err) => setError(err instanceof Error ? err.message : 'მონაცემების ჩატვირთვა ვერ მოხერხდა'))
       .finally(() => setLoading(false));
   }, [user, authLoading, navigate]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2800);
+  };
+
+  const handleCancelMembership = async () => {
+    if (!cancelTarget) return;
+    setCancelling(true);
+    setError(null);
+    try {
+      await api.cancelMembership(cancelTarget.id);
+      setData((prev) => {
+        if (!prev) return prev;
+        const nextMemberships = prev.memberships.map((m) =>
+          m.id === cancelTarget.id ? { ...m, status: 'cancelled' as const } : m
+        );
+        return {
+          ...prev,
+          memberships: nextMemberships,
+          totals: {
+            ...prev.totals,
+            activeMembershipsCount: nextMemberships.filter((m) => m.status === 'active').length,
+          },
+        };
+      });
+      showToast(`${cancelTarget.creatorName}-ს გამოწერა გაუქმდა.`);
+      setCancelTarget(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'გამოწერის გაუქმება ვერ მოხერხდა');
+      setCancelTarget(null);
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const sidebarItems = getDashboardNav('/dashboard/sent', dashboard?.creator);
   const totals = data?.totals;
   const donations = data?.donations ?? [];
   const memberships = data?.memberships ?? [];
+  const activeMemberships = memberships.filter((m) => m.status === 'active');
+  const cancelledMemberships = memberships.filter((m) => m.status === 'cancelled');
+  const visibleMemberships = clubTab === 'active' ? activeMemberships : cancelledMemberships;
 
   return (
     <SidebarShell items={sidebarItems}>
@@ -101,57 +151,119 @@ export function MyDonationsPage() {
         </div>
       )}
 
+      {toast && (
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/30 text-[#2b1b14] rounded-[18px] px-[18px] py-[12px] text-[14px] font-bold">
+          {toast}
+        </div>
+      )}
+
       {/* Active & Past Club Memberships */}
       {!loading && memberships.length > 0 && (
         <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[20px] md:p-[24px] flex flex-col gap-[14px]">
-          <h2 className="m-0 font-bold text-[#2b1b14] text-[19px]">
-            ჩემი ხინკლის კლუბები ({memberships.length})
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[12px]">
-            {memberships.map((m) => {
-              const level =
-                getClubTierLevel({
-                  tierId: m.tierId,
-                  tierTitle: m.tierTitle,
-                  monthlyGel: m.monthlyGel,
-                  isClubMember: true,
-                }) || 'bronze';
-              const meta = CLUB_TIER_META[level];
-              return (
-                <Link
-                  key={m.id}
-                  to={`/${m.creatorSlug}`}
-                  className="flex flex-col gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#c8312b]/50 p-[16px] no-underline transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-[8px]">
-                    <span className={`inline-flex items-center rounded-[999px] px-[10px] py-[3px] text-[11px] font-black ${meta.badgeClass}`}>
-                      {meta.badge}
-                    </span>
-                    <span
-                      className={`rounded-[999px] px-[8px] py-[2px] text-[11px] font-bold ${
-                        m.status === 'active'
-                          ? 'bg-[#e3f2e7] text-[#3f7d4e]'
-                          : 'bg-[#fdecea] text-[#c8312b]'
-                      }`}
-                    >
-                      {m.status === 'active' ? 'აქტიური' : 'გაუქმებული'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-[10px]">
-                    <span className="font-bold text-[#2b1b14] text-[15px] truncate">
-                      {m.creatorName}
-                    </span>
-                    <span className="font-black text-[#c8312b] text-[14px] whitespace-nowrap">
-                      {m.monthlyGel} ₾/თვე
-                    </span>
-                  </div>
-                  <span className="text-[12px] text-[#7a675b]">
-                    {m.tierTitle} · {m.date}
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px]">
+            <h2 className="m-0 font-bold text-[#2b1b14] text-[19px]">
+              ჩემი ხინკლის კლუბები და VIP გამოწერები
+            </h2>
+            <div className="inline-flex gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[999px] p-[4px] self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setClubTab('active')}
+                className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  clubTab === 'active'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                }`}
+              >
+                აქტიური ({activeMemberships.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setClubTab('cancelled')}
+                className={`rounded-[999px] px-[12px] py-[5px] text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  clubTab === 'cancelled'
+                    ? 'bg-[#c8312b] text-white'
+                    : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+                }`}
+              >
+                გაუქმებული ({cancelledMemberships.length})
+              </button>
+            </div>
           </div>
+
+          {visibleMemberships.length === 0 ? (
+            <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[20px] text-center text-[14px] text-[#7a675b]">
+              {clubTab === 'active'
+                ? 'ამჟამად აქტიური კლუბის/VIP გამოწერა არ გაქვს.'
+                : 'გაუქმებული გამოწერები არ გაქვს.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[12px]">
+              {visibleMemberships.map((m) => {
+                const level =
+                  getClubTierLevel({
+                    tierId: m.tierId,
+                    tierTitle: m.tierTitle,
+                    monthlyGel: m.monthlyGel,
+                    isClubMember: true,
+                  }) || 'bronze';
+                const meta = CLUB_TIER_META[level];
+                const isActive = m.status === 'active';
+                return (
+                  <div
+                    key={m.id}
+                    className="flex flex-col gap-[10px] rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[16px]"
+                  >
+                    <div className="flex items-center justify-between gap-[8px]">
+                      <span className={`inline-flex items-center rounded-[999px] px-[10px] py-[3px] text-[11px] font-black ${meta.badgeClass}`}>
+                        {meta.badge}
+                      </span>
+                      <span
+                        className={`rounded-[999px] px-[8px] py-[2px] text-[11px] font-bold ${
+                          isActive
+                            ? 'bg-[#e3f2e7] text-[#3f7d4e]'
+                            : 'bg-[#fdecea] text-[#c8312b]'
+                        }`}
+                      >
+                        {isActive ? 'აქტიური' : 'გაუქმებული'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-[10px]">
+                      <Link
+                        to={`/${m.creatorSlug}?mode=club`}
+                        className="font-bold text-[#2b1b14] hover:text-[#c8312b] text-[15px] truncate no-underline"
+                      >
+                        {m.creatorName}
+                      </Link>
+                      <span className="font-black text-[#c8312b] text-[14px] whitespace-nowrap tabular-nums">
+                        {m.monthlyGel} ₾/თვე
+                      </span>
+                    </div>
+                    <span className="text-[12px] text-[#7a675b]">
+                      {m.tierTitle} · {m.date}
+                    </span>
+
+                    <div className="flex flex-wrap items-center gap-[8px] pt-[4px] border-t border-[#e6d3b8]/60">
+                      <Link
+                        to={`/${m.creatorSlug}?mode=club`}
+                        className="inline-flex items-center rounded-[999px] bg-white border border-[#e6d3b8] hover:border-[#c8312b]/50 px-[12px] py-[5px] text-[12px] font-bold text-[#2b1b14] no-underline"
+                      >
+                        {isActive ? 'გვერდი / Upgrade' : 'თავიდან გაწევრიანება'}
+                      </Link>
+                      {isActive && (
+                        <button
+                          type="button"
+                          onClick={() => setCancelTarget(m)}
+                          className="rounded-[999px] bg-transparent border border-[#e6d3b8] hover:border-[#c8312b]/60 px-[12px] py-[5px] text-[12px] font-bold text-[#7a675b] hover:text-[#c8312b] cursor-pointer"
+                        >
+                          გაუქმება
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -285,6 +397,20 @@ export function MyDonationsPage() {
           </>
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title="გამოწერის გაუქმება?"
+        description={
+          cancelTarget
+            ? `ნამდვილად გინდა ${cancelTarget.creatorName}-ს „${cancelTarget.tierTitle}“ (${cancelTarget.monthlyGel} ₾/თვე) გამოწერის გაუქმება? სტიკერები, PRO GIF-ები და ფასდაკლება ამ ავტორზე გაითიშება.`
+            : ''
+        }
+        confirmLabel={cancelling ? 'უქმდება...' : 'დიახ, გაუქმება'}
+        cancelLabel="დარჩენა"
+        onConfirm={handleCancelMembership}
+        onCancel={() => setCancelTarget(null)}
+      />
     </SidebarShell>
   );
 }
