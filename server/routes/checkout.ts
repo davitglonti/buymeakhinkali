@@ -17,7 +17,8 @@ import {
 } from '../ledger';
 import { listCreatorGoals } from '../goals';
 import { isAllowedGifUrl, parseBlockedWords, sanitizeDonationText } from '../moderation';
-import { isClubOnlyGif } from '../../src/data/gifLibrary';
+import { isClubOnlyGif, isProOnlyGif } from '../../src/data/gifLibrary';
+import { checkMessageEmojiAccess } from '../../src/data/brandEmojiMeta';
 import { getClubTierLevel } from '../../src/utils/clubTier';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
@@ -71,23 +72,55 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   if (!gifCheck.ok) {
     return c.json({ error: gifCheck.error || 'არასწორი GIF ბმული' }, 400);
   }
-  if (isClubOnlyGif(gifUrl)) {
-    let hasMembership = false;
-    if (sessionUser?.email) {
-      const memRes = await query(
-        `SELECT id FROM memberships
-         WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
-         LIMIT 1`,
-        [creator.id, sessionUser.email]
-      );
-      hasMembership = memRes.rows.length > 0;
+
+  // Resolve supporter's active club tier strictly for THIS creator
+  const needsClubCheck =
+    isClubOnlyGif(gifUrl) ||
+    isProOnlyGif(gifUrl) ||
+    !checkMessageEmojiAccess(message, null).ok;
+
+  let supporterClubLevel: 'bronze' | 'silver' | 'gold' | null = null;
+  if (needsClubCheck && sessionUser?.email) {
+    const memRes = await query<{
+      tier_id: string;
+      tier_title: string;
+      monthly_gel: number;
+    }>(
+      `SELECT tier_id, tier_title, monthly_gel
+       FROM memberships
+       WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
+       ORDER BY monthly_gel DESC
+       LIMIT 1`,
+      [creator.id, sessionUser.email]
+    );
+    const mem = memRes.rows[0];
+    if (mem) {
+      supporterClubLevel =
+        getClubTierLevel({
+          tierId: mem.tier_id,
+          tierTitle: mem.tier_title,
+          monthlyGel: mem.monthly_gel,
+          isClubMember: true,
+        }) || 'bronze';
     }
-    if (!hasMembership) {
-      return c.json(
-        { error: 'ეს სტიკერი ხელმისაწვდომია მხოლოდ ხინკლის კლუბის წევრებისთვის (ფანი / VIP)' },
-        403
-      );
-    }
+  }
+
+  if (isProOnlyGif(gifUrl) && supporterClubLevel !== 'gold') {
+    return c.json(
+      { error: 'ეს PRO GIF ხელმისაწვდომია მხოლოდ ამ ავტორის VIP გამომწერებისთვის' },
+      403
+    );
+  }
+  if (isClubOnlyGif(gifUrl) && !supporterClubLevel) {
+    return c.json(
+      { error: 'ეს სტიკერი ხელმისაწვდომია მხოლოდ ამ ავტორის ხინკლის კლუბის წევრებისთვის' },
+      403
+    );
+  }
+
+  const emojiAccess = checkMessageEmojiAccess(message, supporterClubLevel);
+  if (!emojiAccess.ok) {
+    return c.json({ error: emojiAccess.error }, 403);
   }
 
   // Validate optional YouTube Media Share link

@@ -1552,29 +1552,72 @@ export function CreatorPage() {
               placeholder="დაწერე რამე სასიამოვნო... (მაგ. გაუმარჯოს :gaumarjos:)"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] h-[80px] lg:h-[96px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none resize-none focus:border-[#c8312b]"
             />
-            <div className="flex items-center gap-[5px] overflow-x-auto pb-[2px]">
-              {BRAND_EMOJIS.map((em) => (
-                <button
-                  key={em.id}
-                  type="button"
-                  title={`${em.label} (${em.shortcode})`}
-                  onClick={() =>
-                    setMessage((prev) =>
-                      prev && !prev.endsWith(' ')
-                        ? `${prev} ${em.shortcode} `
-                        : `${prev}${em.shortcode} `
-                    )
-                  }
-                  className="size-[34px] rounded-[10px] bg-[#fff6e9] hover:bg-[#fbe9cf] border border-[#e6d3b8] flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-95"
-                >
-                  <img
-                    src={em.webp}
-                    alt={em.label}
-                    className="size-[24px] object-contain"
-                    loading="lazy"
-                  />
-                </button>
-              ))}
+            <div className="flex items-center gap-[5px] overflow-x-auto pb-[2px] pt-[2px]">
+              {BRAND_EMOJIS.map((em) => {
+                const level = myClubTier?.level ?? null;
+                const isProEmoji = Boolean(em.proOnly);
+                const isClubEmoji = Boolean(em.clubOnly && !em.proOnly);
+                const locked = isProEmoji
+                  ? level !== 'gold'
+                  : isClubEmoji
+                    ? !level
+                    : false;
+                return (
+                  <button
+                    key={em.id}
+                    type="button"
+                    title={
+                      locked
+                        ? isProEmoji
+                          ? `${em.label} — მხოლოდ ამ ავტორის PRO/VIP გამომწერებისთვის`
+                          : `${em.label} — მხოლოდ ამ ავტორის კლუბის წევრებისთვის`
+                        : `${em.label} (${em.shortcode})`
+                    }
+                    onClick={() => {
+                      if (locked) {
+                        setError(
+                          isProEmoji
+                            ? `სტიკერი „${em.label}“ ხელმისაწვდომია მხოლოდ ამ ავტორის PRO/VIP გამომწერებისთვის.`
+                            : `სტიკერი „${em.label}“ ხელმისაწვდომია მხოლოდ ამ ავტორის ხინკლის კლუბის წევრებისთვის.`
+                        );
+                        setSupportMode('club');
+                        return;
+                      }
+                      setError(null);
+                      setMessage((prev) =>
+                        prev && !prev.endsWith(' ')
+                          ? `${prev} ${em.shortcode} `
+                          : `${prev}${em.shortcode} `
+                      );
+                    }}
+                    className={`relative size-[36px] rounded-[10px] flex items-center justify-center shrink-0 cursor-pointer transition-transform active:scale-95 ${
+                      locked
+                        ? isProEmoji
+                          ? 'bg-[#fff8e6] border border-[#d49617]/70 opacity-75 grayscale-[30%]'
+                          : 'bg-[#fff6e9] border border-[#e6d3b8] opacity-65 grayscale-[40%]'
+                        : isProEmoji
+                          ? 'bg-gradient-to-br from-[#fff6d6] to-[#ffe19c] border border-[#d49617]'
+                          : 'bg-[#fff6e9] hover:bg-[#fbe9cf] border border-[#e6d3b8]'
+                    }`}
+                  >
+                    <img
+                      src={em.webp}
+                      alt={em.label}
+                      className="size-[24px] object-contain"
+                      loading="lazy"
+                    />
+                    {locked && (
+                      <span
+                        className={`absolute -top-[4px] -right-[4px] rounded-[999px] px-[3px] py-[1px] text-[7px] font-black leading-none ${
+                          isProEmoji ? 'bg-[#2b1b14] text-[#ffd166]' : 'bg-[#7a675b] text-white'
+                        }`}
+                      >
+                        {isProEmoji ? 'PRO' : '🔒'}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -1588,7 +1631,15 @@ export function CreatorPage() {
             setCustomGifUrl={setCustomGifUrl}
             allowExternalGifs={creator.allowExternalGifs !== false}
             isClubMember={Boolean(myClubTier)}
-            onClubLockedClick={() => setSupportMode('club')}
+            clubLevel={myClubTier?.level ?? null}
+            onClubLockedClick={(tier) => {
+              setError(
+                tier === 'pro'
+                  ? 'ეს PRO GIF ხელმისაწვდომია მხოლოდ ამ ავტორის VIP გამომწერებისთვის.'
+                  : 'ეს სტიკერი ხელმისაწვდომია მხოლოდ ამ ავტორის ხინკლის კლუბის წევრებისთვის.'
+              );
+              setSupportMode('club');
+            }}
           />
 
           <p className="m-0 text-[11px] text-[#7a675b] text-center">

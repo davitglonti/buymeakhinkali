@@ -24,9 +24,14 @@ export function GifBadge({ gifUrl, size = 'md' }: GifBadgeProps) {
         : 'size-[54px]';
 
   if (preset) {
+    const isDark = preset.id === 'pro_king_kantsi';
     return (
       <div
-        className={`inline-flex flex-col items-center justify-center bg-gradient-to-br ${preset.bgClass} border border-black/10 shadow-sm ${dims}`}
+        className={`inline-flex flex-col items-center justify-center bg-gradient-to-br ${preset.bgClass} ${
+          preset.proOnly
+            ? 'border-2 border-[#d49617] shadow-[0_6px_20px_rgba(212,150,23,0.3)]'
+            : 'border border-black/10 shadow-sm'
+        } ${dims}`}
       >
         <img
           src={size === 'lg' ? preset.png512 : preset.webp}
@@ -35,7 +40,11 @@ export function GifBadge({ gifUrl, size = 'md' }: GifBadgeProps) {
           loading={size === 'lg' ? 'eager' : 'lazy'}
         />
         {size !== 'sm' && (
-          <span className="mt-[4px] text-[11px] font-black text-[#2b1b14]/85 leading-none whitespace-nowrap">
+          <span
+            className={`mt-[4px] text-[11px] font-black leading-none whitespace-nowrap ${
+              isDark ? 'text-[#ffd166]' : 'text-[#2b1b14]/85'
+            }`}
+          >
             {preset.label}
           </span>
         )}

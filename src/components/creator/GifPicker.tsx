@@ -1,5 +1,6 @@
 import { GifBadge } from '../GifBadge';
-import { GIF_PRESETS } from '../../data/gifLibrary';
+import { GIF_PRESETS, type GifPreset } from '../../data/gifLibrary';
+import type { ClubTierLevel } from '../../utils/clubTier';
 
 interface GifPickerProps {
   open: boolean;
@@ -10,7 +11,8 @@ interface GifPickerProps {
   setCustomGifUrl: (v: string) => void;
   allowExternalGifs: boolean;
   isClubMember?: boolean;
-  onClubLockedClick?: () => void;
+  clubLevel?: ClubTierLevel | null;
+  onClubLockedClick?: (requiredTier: 'club' | 'pro') => void;
 }
 
 export function GifPicker({
@@ -22,13 +24,93 @@ export function GifPicker({
   setCustomGifUrl,
   allowExternalGifs,
   isClubMember = false,
+  clubLevel = null,
   onClubLockedClick,
 }: GifPickerProps) {
+  const effectiveLevel: ClubTierLevel | null =
+    clubLevel ?? (isClubMember ? 'bronze' : null);
+  const isPro = effectiveLevel === 'gold';
+  const hasAnyClub = Boolean(effectiveLevel);
+
   const hasSelection = Boolean(selectedGif || customGifUrl.trim());
   const previewValue =
     customGifUrl.trim() && /^https?:\/\//i.test(customGifUrl.trim())
       ? customGifUrl.trim()
       : selectedGif;
+
+  const freePresets = GIF_PRESETS.filter((p) => !p.clubOnly && !p.proOnly);
+  const clubPresets = GIF_PRESETS.filter((p) => p.clubOnly && !p.proOnly);
+  const proPresets = GIF_PRESETS.filter((p) => p.proOnly);
+
+  const renderTile = (preset: GifPreset) => {
+    const isProItem = Boolean(preset.proOnly);
+    const isClubItem = Boolean(preset.clubOnly && !preset.proOnly);
+    const locked = isProItem ? !isPro : isClubItem ? !hasAnyClub : false;
+    const active = selectedGif === preset.key && !customGifUrl.trim();
+    const isDark = preset.id === 'pro_king_kantsi';
+
+    return (
+      <button
+        key={preset.id}
+        type="button"
+        onClick={() => {
+          if (locked) {
+            onClubLockedClick?.(isProItem ? 'pro' : 'club');
+            return;
+          }
+          setSelectedGif(active ? '' : preset.key);
+          setCustomGifUrl('');
+        }}
+        title={
+          locked
+            ? isProItem
+              ? 'ექსკლუზიური ანიმირებული GIF მხოლოდ ამ ავტორის PRO/VIP გამომწერებისთვის'
+              : 'ექსკლუზიური სტიკერი ამ ავტორის ხინკლის კლუბის წევრებისთვის'
+            : preset.label
+        }
+        className={`relative flex flex-col items-center justify-center rounded-[12px] p-[8px] bg-gradient-to-br ${preset.bgClass} cursor-pointer transition-all overflow-hidden ${
+          locked
+            ? isProItem
+              ? 'opacity-75 grayscale-[25%] border-2 border-[#d49617]/60 hover:opacity-95'
+              : 'opacity-70 grayscale-[35%] border border-[#c8312b]/30 hover:opacity-95'
+            : active
+              ? 'ring-2 ring-[#c8312b] scale-[1.03]'
+              : isProItem
+                ? 'border-2 border-[#d49617] hover:scale-[1.03]'
+                : 'border border-black/5 hover:border-[#c8312b]/40'
+        }`}
+      >
+        {(isProItem || isClubItem) && (
+          <span
+            className={`absolute top-[3px] right-[3px] rounded-[999px] px-[5px] py-[1px] text-[8px] font-black leading-none z-10 ${
+              isProItem
+                ? locked
+                  ? 'bg-[#2b1b14] text-[#ffd166]'
+                  : 'bg-[#d49617] text-white'
+                : locked
+                  ? 'bg-[#2b1b14]/85 text-white'
+                  : 'bg-[#3f7d4e] text-white'
+            }`}
+          >
+            {isProItem ? (locked ? '🔒 PRO' : 'PRO') : locked ? '🔒' : 'კლუბი'}
+          </span>
+        )}
+        <img
+          src={preset.webp}
+          alt={preset.label}
+          className={`size-[42px] object-contain select-none ${isProItem && !locked ? preset.animClass : ''}`}
+          loading="lazy"
+        />
+        <span
+          className={`mt-[4px] text-[10px] font-bold truncate max-w-full ${
+            isDark ? 'text-[#ffd166]' : 'text-[#2b1b14]'
+          }`}
+        >
+          {preset.label}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-[8px] w-full">
@@ -39,7 +121,7 @@ export function GifPicker({
           className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] hover:border-[#c8312b]/60 px-[12px] py-[6px] text-[13px] font-bold text-[#2b1b14] cursor-pointer transition-colors"
         >
           <span>✨</span>
-          <span>{hasSelection ? 'GIF არჩეულია (შეცვლა)' : 'GIF-ის დამატება'}</span>
+          <span>{hasSelection ? 'GIF არჩეულია (შეცვლა)' : 'GIF / სტიკერის დამატება'}</span>
         </button>
         {hasSelection && (
           <button
@@ -62,61 +144,49 @@ export function GifPicker({
       )}
 
       {open && (
-        <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[12px] flex flex-col gap-[10px]">
-          <div className="grid grid-cols-4 gap-[6px]">
-            {GIF_PRESETS.map((preset) => {
-              const locked = Boolean(preset.clubOnly && !isClubMember);
-              const active = selectedGif === preset.key && !customGifUrl.trim();
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    if (locked) {
-                      onClubLockedClick?.();
-                      return;
-                    }
-                    setSelectedGif(active ? '' : preset.key);
-                    setCustomGifUrl('');
-                  }}
-                  title={
-                    locked
-                      ? 'ექსკლუზიური სტიკერი ხინკლის კლუბის წევრებისთვის'
-                      : preset.label
-                  }
-                  className={`relative flex flex-col items-center justify-center rounded-[12px] p-[8px] bg-gradient-to-br ${preset.bgClass} cursor-pointer transition-all ${
-                    locked
-                      ? 'opacity-65 grayscale-[35%] border border-[#d49617]/50 hover:opacity-90'
-                      : active
-                        ? 'ring-2 ring-[#c8312b] scale-[1.03]'
-                        : 'border border-black/5 hover:border-[#c8312b]/40'
-                  }`}
-                >
-                  {preset.clubOnly && (
-                    <span
-                      className={`absolute top-[3px] right-[3px] rounded-[999px] px-[4px] py-[1px] text-[9px] font-black leading-none ${
-                        locked ? 'bg-[#2b1b14] text-[#ffd166]' : 'bg-[#d49617] text-white'
-                      }`}
-                    >
-                      {locked ? '🔒' : 'VIP'}
-                    </span>
-                  )}
-                  <img
-                    src={preset.webp}
-                    alt={preset.label}
-                    className="size-[42px] object-contain select-none"
-                    loading="lazy"
-                  />
-                  <span className="mt-[4px] text-[10px] font-bold text-[#2b1b14] truncate max-w-full">
-                    {preset.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {!isClubMember && (
+        <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] p-[12px] flex flex-col gap-[12px]">
+          <div className="grid grid-cols-4 gap-[6px]">{freePresets.map(renderTile)}</div>
+
+          {/* Club & PRO sections */}
+          {clubPresets.length > 0 && (
+            <div className="flex flex-col gap-[6px] pt-[6px] border-t border-[#e6d3b8]/70">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black text-[#7a675b]">
+                  კლუბის სტიკერები (მეგობარი / ფანი / VIP)
+                </span>
+                {hasAnyClub && (
+                  <span className="text-[10px] font-bold text-[#3f7d4e]">გახსნილია ✓</span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-[6px]">{clubPresets.map(renderTile)}</div>
+            </div>
+          )}
+
+          {proPresets.length > 0 && (
+            <div className="flex flex-col gap-[6px] pt-[6px] border-t border-[#d49617]/35">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black text-[#8c5d05]">
+                  👑 PRO ანიმირებული GIF-ები (მხოლოდ VIP)
+                </span>
+                {isPro ? (
+                  <span className="text-[10px] font-bold text-[#3f7d4e]">გახსნილია ✓</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onClubLockedClick?.('pro')}
+                    className="text-[10px] font-black text-[#c8312b] bg-transparent border-0 p-0 cursor-pointer hover:underline"
+                  >
+                    გახსნა →
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-[6px]">{proPresets.map(renderTile)}</div>
+            </div>
+          )}
+
+          {!isPro && (
             <p className="m-0 text-[11px] font-bold text-[#8c5d05]">
-              🔒 დაბლოკილი ოქროსფერი სტიკერები იხსნება ხინკლის კლუბის წევრებისთვის (ფანი / VIP).
+              🔒 PRO GIF-ები მოქმედებს მხოლოდ ამ ავტორის VIP გამომწერებისთვის.
             </p>
           )}
           {allowExternalGifs ? (
