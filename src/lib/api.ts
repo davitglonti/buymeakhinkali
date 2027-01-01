@@ -456,6 +456,8 @@ export const api = {
         createdAt: string;
       } | null;
       myClubTier?: {
+        membershipId?: string;
+        tierId?: string;
         level: 'bronze' | 'silver' | 'gold';
         tierTitle: string;
         monthlyGel: number;

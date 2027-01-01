@@ -79,6 +79,28 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE goals ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
   `);
 
+  // Deduplicate active memberships per (creator_id, LOWER(member_email)), keeping highest tier / newest
+  await execSql(`
+    UPDATE memberships m
+    SET status = 'cancelled', cancelled_at = COALESCE(cancelled_at, NOW())
+    WHERE m.status = 'active'
+      AND m.id IN (
+        SELECT id FROM (
+          SELECT id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY creator_id, LOWER(member_email)
+                   ORDER BY monthly_gel DESC, created_at DESC, id DESC
+                 ) AS rn
+          FROM memberships
+          WHERE status = 'active'
+        ) ranked
+        WHERE rn > 1
+      );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_memberships_active_unique
+      ON memberships (creator_id, LOWER(member_email))
+      WHERE status = 'active';
+  `);
+
   // Backfill receipt_code for existing supports
   const missingReceipts = await query<{ id: string }>(
     `SELECT id FROM supports WHERE receipt_code IS NULL OR receipt_code = ''`

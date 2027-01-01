@@ -793,17 +793,20 @@ meRoutes.patch('/membership-settings', async (c) => {
 meRoutes.post('/memberships/:id/cancel', async (c) => {
   const user = c.get('user');
   const creator = await getCreatorForUser(user.id);
-  if (!creator) {
-    return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
-  }
   const id = c.req.param('id');
   const res = await query(
     `UPDATE memberships SET status = 'cancelled', cancelled_at = NOW()
-     WHERE id = $1 AND creator_id = $2 RETURNING id`,
-    [id, creator.id]
+     WHERE id = $1
+       AND status = 'active'
+       AND (
+         ($2::uuid IS NOT NULL AND creator_id = $2::uuid)
+         OR LOWER(member_email) = LOWER($3)
+       )
+     RETURNING id`,
+    [id, creator?.id ?? null, user.email]
   );
   if (res.rows.length === 0) {
-    return c.json({ error: 'წევრობა ვერ მოიძებნა' }, 404);
+    return c.json({ error: 'აქტიური წევრობა ვერ მოიძებნა' }, 404);
   }
   return c.json({ ok: true });
 });

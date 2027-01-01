@@ -464,27 +464,73 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
     }
   }
 
-  const membershipId = crypto.randomUUID();
+  const existingMemRes = await query<{
+    id: string;
+    tier_id: string;
+    tier_title: string;
+    monthly_gel: number;
+  }>(
+    `SELECT id, tier_id, tier_title, monthly_gel
+     FROM memberships
+     WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
+     ORDER BY monthly_gel DESC, created_at DESC
+     LIMIT 1`,
+    [creator.id, memberEmail]
+  );
+  const existingMem = existingMemRes.rows[0];
+  let upgraded = false;
+  let membershipId: string;
+
+  if (existingMem) {
+    if (tier.id === existingMem.tier_id || tier.monthlyGel <= existingMem.monthly_gel) {
+      return c.json(
+        {
+          error: `უკვე ხარ „${existingMem.tier_title}“ დონის აქტიური წევრი. შეგიძლია მხოლოდ უფრო მაღალ დონეზე გადასვლა.`,
+        },
+        409
+      );
+    }
+    // Upgrade existing active membership atomically in place
+    membershipId = existingMem.id;
+    upgraded = true;
+    await query(
+      `UPDATE memberships
+       SET tier_id = $1,
+           tier_title = $2,
+           monthly_gel = $3,
+           member_name = $4
+       WHERE id = $5`,
+      [tier.id, tier.title, tier.monthlyGel, memberName, existingMem.id]
+    );
+  } else {
+    membershipId = crypto.randomUUID();
+    await query(
+      `INSERT INTO memberships (id, creator_id, member_name, member_email, tier_id, tier_title, monthly_gel, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'active')`,
+      [
+        membershipId,
+        creator.id,
+        memberName,
+        memberEmail,
+        tier.id,
+        tier.title,
+        tier.monthlyGel,
+      ]
+    );
+  }
+
   const supportId = crypto.randomUUID();
   const receiptCode = generateReceiptCode();
   const providerTxId = `club_${crypto.randomBytes(8).toString('hex')}`;
   const khinkaliEquivalent = Math.max(1, Math.round(tier.monthlyGel / creator.khinkali_price));
-  const tierLabel = `👑 ${tier.title} (${tier.monthlyGel} ₾/თვე)`;
-  const message = parsed.data.message || `შემოუერთდა ხინკლის კლუბს — ${tier.title}!`;
-
-  await query(
-    `INSERT INTO memberships (id, creator_id, member_name, member_email, tier_id, tier_title, monthly_gel, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'active')`,
-    [
-      membershipId,
-      creator.id,
-      memberName,
-      memberEmail,
-      tier.id,
-      tier.title,
-      tier.monthlyGel,
-    ]
-  );
+  const tierLabel = upgraded
+    ? `👑 ${tier.title} — Upgrade (${tier.monthlyGel} ₾/თვე)`
+    : `👑 ${tier.title} (${tier.monthlyGel} ₾/თვე)`;
+  const message =
+    parsed.data.message ||
+    (upgraded
+      ? `გადავიდა უფრო მაღალ დონეზე — ${tier.title}!`
+      : `შემოუერთდა ხინკლის კლუბს — ${tier.title}!`);
 
   await query(
     `INSERT INTO supports (

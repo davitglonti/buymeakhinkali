@@ -109,6 +109,8 @@ creatorRoutes.get('/:slug', async (c) => {
   );
 
   let myClubTier: {
+    membershipId: string;
+    tierId: string;
     level: 'bronze' | 'silver' | 'gold';
     tierTitle: string;
     monthlyGel: number;
@@ -118,14 +120,15 @@ creatorRoutes.get('/:slug', async (c) => {
 
   if (sessionUser?.email) {
     const myMemRes = await query<{
+      id: string;
       tier_id: string;
       tier_title: string;
       monthly_gel: number;
     }>(
-      `SELECT tier_id, tier_title, monthly_gel
+      `SELECT id, tier_id, tier_title, monthly_gel
        FROM memberships
        WHERE creator_id = $1 AND status = 'active' AND LOWER(member_email) = LOWER($2)
-       ORDER BY monthly_gel DESC
+       ORDER BY monthly_gel DESC, created_at DESC
        LIMIT 1`,
       [creator.id, sessionUser.email]
     );
@@ -139,6 +142,8 @@ creatorRoutes.get('/:slug', async (c) => {
           isClubMember: true,
         }) || 'bronze';
       myClubTier = {
+        membershipId: mem.id,
+        tierId: mem.tier_id,
         level,
         tierTitle: mem.tier_title,
         monthlyGel: mem.monthly_gel,
