@@ -4,7 +4,6 @@ import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
-import { QuickGoalModal } from '../components/QuickGoalModal';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
@@ -22,8 +21,6 @@ export function CreatorDashboardPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState(false);
-  const [quickGoalOpen, setQuickGoalOpen] = useState(false);
-  const [lastCreatedGoalUrl, setLastCreatedGoalUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -90,7 +87,6 @@ export function CreatorDashboardPage() {
     try {
       await api.requestPayout();
       await refreshDashboard();
-      setLastCreatedGoalUrl(null);
       setToast('თანხის გატანის მოთხოვნა გაიგზავნა და მოლოდინშია.');
       setTimeout(() => setToast(null), 3000);
     } catch (err) {
@@ -122,37 +118,13 @@ export function CreatorDashboardPage() {
           <Button variant="secondary" onClick={handleCopy} disabled={!profile?.slug}>
             {copied ? 'დაკოპირდა' : 'კოპირება'}
           </Button>
-          <Button onClick={() => setQuickGoalOpen(true)}>+ მიზანი</Button>
+          <Button onClick={() => navigate('/dashboard/goal?create=1')}>+ მიზანი</Button>
         </div>
       </div>
 
       {toast && (
-        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold flex flex-wrap items-center justify-between gap-[10px]">
-          <span>{toast}</span>
-          {lastCreatedGoalUrl && (
-            <div className="flex items-center gap-[10px]">
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(lastCreatedGoalUrl);
-                    setToast('OBS ბმული დაკოპირდა!');
-                  } catch {
-                    // ignore
-                  }
-                }}
-                className="rounded-[999px] bg-white border border-[#3f7d4e]/30 px-[12px] py-[4px] text-[13px] font-bold text-[#3f7d4e] cursor-pointer"
-              >
-                OBS ბმულის კოპირება
-              </button>
-              <Link
-                to="/dashboard/goal"
-                className="text-[13px] font-bold text-[#2b1b14] underline"
-              >
-                მიზნების ნახვა →
-              </Link>
-            </div>
-          )}
+        <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">
+          {toast}
         </div>
       )}
       {error && (
@@ -186,34 +158,22 @@ export function CreatorDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[8px]">
-            {checklistSteps.map((step) => {
-              const cls = `flex items-center gap-[8px] rounded-[12px] px-[12px] py-[9px] text-[13px] font-bold no-underline border transition-colors text-left w-full ${
-                step.done
-                  ? 'bg-[#e3f2e7]/65 border-[#3f7d4e]/25 text-[#3f7d4e]'
-                  : 'bg-[#fffdf9] border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b]/50 cursor-pointer'
-              }`;
-              if (step.to === '/dashboard/goal' && !step.done) {
-                return (
-                  <button
-                    key={step.label}
-                    type="button"
-                    onClick={() => setQuickGoalOpen(true)}
-                    className={cls}
-                  >
-                    <span className="shrink-0">○</span>
-                    <span className="truncate">{step.label}</span>
-                  </button>
-                );
-              }
-              return (
-                <Link key={step.label} to={step.to} className={cls}>
-                  <span className="shrink-0">{step.done ? '✓' : '○'}</span>
-                  <span className={`truncate ${step.done ? 'line-through opacity-80' : ''}`}>
-                    {step.label}
-                  </span>
-                </Link>
-              );
-            })}
+            {checklistSteps.map((step) => (
+              <Link
+                key={step.label}
+                to={step.to === '/dashboard/goal' && !step.done ? '/dashboard/goal?create=1' : step.to}
+                className={`flex items-center gap-[8px] rounded-[12px] px-[12px] py-[9px] text-[13px] font-bold no-underline border transition-colors ${
+                  step.done
+                    ? 'bg-[#e3f2e7]/65 border-[#3f7d4e]/25 text-[#3f7d4e]'
+                    : 'bg-[#fffdf9] border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b]/50'
+                }`}
+              >
+                <span className="shrink-0">{step.done ? '✓' : '○'}</span>
+                <span className={`truncate ${step.done ? 'line-through opacity-80' : ''}`}>
+                  {step.label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       )}
@@ -313,27 +273,6 @@ export function CreatorDashboardPage() {
           </div>
         </div>
       </div>
-
-      <QuickGoalModal
-        open={quickGoalOpen}
-        onClose={() => setQuickGoalOpen(false)}
-        defaultIsPrimary={!profile?.weeklyGoal}
-        onCreated={async (_goals, created) => {
-          await refreshDashboard();
-          const origin =
-            typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-          if (created && profile?.slug && profile?.overlayKey) {
-            setLastCreatedGoalUrl(
-              `${origin}/overlay/${profile.slug}/goal/${created.id}?key=${profile.overlayKey}`,
-            );
-          } else {
-            setLastCreatedGoalUrl(null);
-          }
-          setToast(
-            created ? `მიზანი „${created.title}“ შეიქმნა!` : 'ახალი მიზანი შეიქმნა!',
-          );
-        }}
-      />
     </SidebarShell>
   );
 }

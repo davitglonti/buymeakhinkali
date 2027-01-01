@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
@@ -23,15 +23,17 @@ const TITLE_PRESETS = [
 export function GoalPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const shouldOpenCreate = searchParams.get('create') === '1';
 
   const [goals, setGoals] = useState<ApiGoal[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'active' | 'completed'>('active');
 
   // Form state (create or edit)
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(shouldOpenCreate);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
-  const [title, setTitle] = useState('ახალი მიკროფონისთვის');
+  const [title, setTitle] = useState(shouldOpenCreate ? '' : 'ახალი მიკროფონისთვის');
   const [targetInput, setTargetInput] = useState('40');
   const [unit, setUnit] = useState('ხინკალი');
   const [startingInput, setStartingInput] = useState('0');
@@ -49,17 +51,21 @@ export function GoalPage() {
     try {
       const res = await api.getMyGoals();
       setGoals(res.goals);
-      if (res.goals.length === 0) {
+      if (res.goals.length === 0 || shouldOpenCreate) {
         setTitle('');
-        setIsPrimary(true);
+        setIsPrimary(res.goals.filter((g) => g.isActive).length === 0);
+        setShowAdvanced(false);
         setFormOpen(true);
+        if (shouldOpenCreate) {
+          setSearchParams({}, { replace: true });
+        }
       }
     } catch {
       // ignore initial error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [shouldOpenCreate, setSearchParams]);
 
   useEffect(() => {
     if (authLoading) return;
