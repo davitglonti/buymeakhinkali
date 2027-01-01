@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { ACCOUNT_SETTINGS_SUB_TABS, SubNavTabs } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
@@ -134,6 +135,8 @@ export function ModulesPage() {
           ჩართულია {activeCount} / {MODULES.length}
         </span>
       </div>
+
+      <SubNavTabs tabs={ACCOUNT_SETTINGS_SUB_TABS} />
 
       {toast && (
         <div className="bg-[#e3f2e7] border border-[#3f7d4e]/25 text-[#3f7d4e] rounded-[18px] px-[18px] py-[12px] text-[14px] font-bold">

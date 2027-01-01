@@ -36,8 +36,8 @@ describe('creatorModules: resolveModulesFromPresets', () => {
   });
 });
 
-describe('dashboardNav always-visible structure', () => {
-  it('keeps all key pages discoverable even when optional modules are off', () => {
+describe('dashboardNav streamlined 8-item structure', () => {
+  it('keeps all 8 key pages discoverable even when optional modules are off', () => {
     const nav = getDashboardNav('/dashboard', {
       goalsEnabled: false,
       obsEnabled: false,
@@ -45,15 +45,29 @@ describe('dashboardNav always-visible structure', () => {
       greetingEnabled: false,
       membershipEnabled: false,
     });
+    assert.equal(nav.length, 8);
     const labels = nav.map((i) => i.label);
-    assert.equal(labels.includes('მთავარი'), true);
-    assert.equal(labels.includes('გაცემული თანხები'), true);
-    assert.equal(labels.includes('მიზნები'), true);
-    assert.equal(labels.includes('სადღეგრძელოები'), true);
-    assert.equal(labels.includes('სტრიმი და ბონუსები'), true);
-    assert.equal(labels.includes('მოდულები'), true);
-    assert.equal(labels.includes('გვერდის რედაქტირება'), true);
-    assert.equal(labels.includes('პარამეტრები'), true);
+    assert.deepEqual(labels, [
+      'მთავარი',
+      'მხარდამჭერები',
+      'გადახდები',
+      'მიზნები',
+      'სადღეგრძელოები',
+      'სტრიმი და კლუბი',
+      'ჩემი დონაციები და VIP',
+      'გვერდი და პარამეტრები',
+    ]);
+  });
+
+  it('highlights parent sidebar item for merged sub-routes', () => {
+    const analyticsNav = getDashboardNav('/dashboard/analytics');
+    assert.equal(analyticsNav.find((i) => i.active)?.to, '/dashboard/supporters');
+
+    const modulesNav = getDashboardNav('/dashboard/modules');
+    assert.equal(modulesNav.find((i) => i.active)?.to, '/dashboard/profile');
+
+    const settingsNav = getDashboardNav('/dashboard/settings');
+    assert.equal(settingsNav.find((i) => i.active)?.to, '/dashboard/profile');
   });
 });
 

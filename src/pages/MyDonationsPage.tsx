@@ -27,7 +27,7 @@ export function MyDonationsPage() {
   const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
-    document.title = 'გაცემული თანხები — BuyMeAKhinkali';
+    document.title = 'ჩემი დონაციები და VIP — BuyMeAKhinkali';
     if (authLoading) return;
     if (!user) {
       navigate('/auth?mode=login');
@@ -96,7 +96,7 @@ export function MyDonationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[14px] w-full">
         <div className="flex flex-col gap-[4px]">
           <h1 className="m-0 font-black text-[#2b1b14] text-[28px] lg:text-[32px] leading-normal">
-            გაცემული თანხები
+            ჩემი დონაციები და VIP
           </h1>
           <p className="m-0 text-[#7a675b] text-[15px] sm:text-[16px]">
             შენს მიერ სხვა ავტორებზე გაგზავნილი დონაციები და აქტიური კლუბები.

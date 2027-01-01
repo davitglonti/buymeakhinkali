@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { ACCOUNT_SETTINGS_SUB_TABS, SubNavTabs } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { QrCode, downloadQrSvg } from '../components/QrCode';
@@ -94,6 +95,8 @@ export function ProfileEditPage() {
           {saving ? 'ინახება...' : saved ? 'შენახულია' : 'შენახვა'}
         </Button>
       </div>
+
+      <SubNavTabs tabs={ACCOUNT_SETTINGS_SUB_TABS} />
 
       {error && (
         <div className="bg-[#fdecea] border border-[#c8312b]/20 text-[#c8312b] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">

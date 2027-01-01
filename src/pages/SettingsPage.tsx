@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { ACCOUNT_SETTINGS_SUB_TABS, SubNavTabs } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { useApp } from '../context/AppContext';
@@ -90,9 +91,11 @@ export function SettingsPage() {
           პარამეტრები
         </h1>
         <p className="m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
-          პირადი ბმული, კვირის მიზანი, სოციალური ქსელები და უსაფრთხოება.
+          პირადი ბმული, სოციალური ქსელები და უსაფრთხოება.
         </p>
       </div>
+
+      <SubNavTabs tabs={ACCOUNT_SETTINGS_SUB_TABS} />
 
       {toast && (
         <div className="bg-[#e3f2e7] border border-[#3f7d4e]/20 text-[#3f7d4e] rounded-[18px] px-[20px] py-[12px] text-[15px] font-bold">

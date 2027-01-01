@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { SubNavTabs, SUPPORTERS_SUB_TABS } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { findSupraDish } from '../data/supraCatalog';
@@ -54,6 +55,8 @@ export function AnalyticsPage() {
 
   return (
     <SidebarShell items={sidebarItems}>
+      <SubNavTabs tabs={SUPPORTERS_SUB_TABS} />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[16px]">
         <div className="flex flex-col gap-[4px]">

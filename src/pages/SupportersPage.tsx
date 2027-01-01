@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
+import { SubNavTabs, SUPPORTERS_SUB_TABS } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { SkeletonBlock } from '../components/Skeleton';
 import { TopDonorsCard } from '../components/TopDonorsCard';
@@ -78,6 +79,8 @@ export function SupportersPage() {
           </Link>
         )}
       </div>
+
+      <SubNavTabs tabs={SUPPORTERS_SUB_TABS} />
 
       {!dashboard ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px]">

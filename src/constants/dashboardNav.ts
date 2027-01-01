@@ -9,23 +9,26 @@ export interface NavModuleFlags {
 }
 
 const DASHBOARD_NAV_ITEMS: Omit<SidebarItem, 'active'>[] = [
-  // სამუშაო სივრცე
-  { label: 'მთავარი', to: '/dashboard', group: 'სამუშაო სივრცე', icon: 'home' },
-  { label: 'მხარდამჭერები', to: '/dashboard/supporters', group: 'სამუშაო სივრცე', icon: 'heart' },
-  { label: 'ანალიტიკა', to: '/dashboard/analytics', group: 'სამუშაო სივრცე', icon: 'chart' },
-  { label: 'გადახდები', to: '/dashboard/payments', group: 'სამუშაო სივრცე', icon: 'wallet' },
+  // მუშაობა
+  { label: 'მთავარი', to: '/dashboard', group: 'მუშაობა', icon: 'home' },
+  { label: 'მხარდამჭერები', to: '/dashboard/supporters', group: 'მუშაობა', icon: 'heart' },
+  { label: 'გადახდები', to: '/dashboard/payments', group: 'მუშაობა', icon: 'wallet' },
 
-  // სტრიმი და სერვისები (ყველა პუნქტი ყოველთვის ხილვადია; OFF ბეჯით ჩანს სტატუსი)
-  { label: 'მიზნები', to: '/dashboard/goal', group: 'სტრიმი და სერვისები', icon: 'target' },
-  { label: 'სადღეგრძელოები', to: '/dashboard/greetings', group: 'სტრიმი და სერვისები', icon: 'toast' },
-  { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets', group: 'სტრიმი და სერვისები', icon: 'stream' },
-  { label: 'მოდულები', to: '/dashboard/modules', group: 'სტრიმი და სერვისები', icon: 'grid' },
+  // სერვისები (ყველა პუნქტი ყოველთვის ხილვადია; OFF ბეჯით ჩანს სტატუსი)
+  { label: 'მიზნები', to: '/dashboard/goal', group: 'სერვისები', icon: 'target' },
+  { label: 'სადღეგრძელოები', to: '/dashboard/greetings', group: 'სერვისები', icon: 'toast' },
+  { label: 'სტრიმი და კლუბი', to: '/dashboard/widgets', group: 'სერვისები', icon: 'stream' },
 
-  // გვერდი და მე
-  { label: 'გვერდის რედაქტირება', to: '/dashboard/profile', group: 'გვერდი და მე', icon: 'edit' },
-  { label: 'გაცემული თანხები', to: '/dashboard/sent', group: 'გვერდი და მე', icon: 'send' },
-  { label: 'პარამეტრები', to: '/dashboard/settings', group: 'გვერდი და მე', icon: 'settings' },
+  // ანგარიში
+  { label: 'ჩემი დონაციები და VIP', to: '/dashboard/sent', group: 'ანგარიში', icon: 'send' },
+  { label: 'გვერდი და პარამეტრები', to: '/dashboard/profile', group: 'ანგარიში', icon: 'settings' },
 ];
+
+const PARENT_ROUTE_MAP: Record<string, string> = {
+  '/dashboard/analytics': '/dashboard/supporters',
+  '/dashboard/modules': '/dashboard/profile',
+  '/dashboard/settings': '/dashboard/profile',
+};
 
 export function isDashboardItemVisible(
   _moduleKey: string | undefined,
@@ -36,8 +39,9 @@ export function isDashboardItemVisible(
 }
 
 export function getDashboardNav(activePath: string, _flags?: NavModuleFlags | null): SidebarItem[] {
+  const effectivePath = PARENT_ROUTE_MAP[activePath] || activePath;
   return DASHBOARD_NAV_ITEMS.map((item) => ({
     ...item,
-    active: item.to === activePath,
+    active: item.to === effectivePath,
   }));
 }
