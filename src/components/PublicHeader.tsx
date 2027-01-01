@@ -21,15 +21,13 @@ export function PublicHeader({ active }: PublicHeaderProps) {
         <Logo size="lg" />
 
         {/* Desktop navigation */}
-        <nav className="hidden md:flex items-center gap-[24px] lg:gap-[32px] shrink-0">
-          {active === 'home' && (
-            <a
-              href="#features"
-              className="hidden lg:inline text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
-            >
-              შესაძლებლობები
-            </a>
-          )}
+        <nav className="hidden md:flex items-center gap-[20px] lg:gap-[28px] shrink-0">
+          <a
+            href={active === 'home' ? '#features' : '/#features'}
+            className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
+          >
+            შესაძლებლობები
+          </a>
           <a
             href={active === 'home' ? '#how-it-works' : '/#how-it-works'}
             className="text-[16px] font-normal text-[#2b1b14] hover:text-[#c8312b] whitespace-nowrap no-underline transition-colors"
@@ -104,6 +102,13 @@ export function PublicHeader({ active }: PublicHeaderProps) {
           >
             მთავარი
           </Link>
+          <a
+            href={active === 'home' ? '#features' : '/#features'}
+            onClick={closeMenu}
+            className="px-[14px] py-[11px] rounded-[12px] text-[15px] font-semibold text-[#2b1b14] hover:bg-[#fff6e9] no-underline transition-colors"
+          >
+            შესაძლებლობები
+          </a>
           <a
             href={active === 'home' ? '#how-it-works' : '/#how-it-works'}
             onClick={closeMenu}

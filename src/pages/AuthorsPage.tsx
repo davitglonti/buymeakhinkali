@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Logo } from '../components/Logo';
 import { PublicHeader } from '../components/PublicHeader';
+import { PublicFooter } from '../components/PublicFooter';
 import { SkeletonBlock } from '../components/Skeleton';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { VerifiedBadge } from '../components/VerifiedBadge';
@@ -9,6 +9,14 @@ import { SUPRA_DISHES } from '../data/supraCatalog';
 import { api, type ApiDirectoryCreator } from '../lib/api';
 
 type AuthorTab = 'top' | 'newest';
+
+const NEW_CREATOR_DAYS = 14;
+function isRecentlyJoined(createdAt?: string): boolean {
+  if (!createdAt) return false;
+  const ts = Date.parse(createdAt);
+  if (!Number.isFinite(ts)) return false;
+  return Date.now() - ts <= NEW_CREATOR_DAYS * 24 * 60 * 60 * 1000;
+}
 
 export function AuthorsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -208,9 +216,13 @@ export function AuthorsPage() {
                       >
                         #{idx + 1}
                       </span>
-                    ) : (
+                    ) : isRecentlyJoined(c.createdAt) ? (
                       <span className="inline-flex items-center rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[12px] py-[4px] text-[13px] font-bold">
                         ახალი
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] text-[#7a675b] px-[12px] py-[4px] text-[12px] font-bold">
+                        ავტორი
                       </span>
                     )}
 
@@ -293,20 +305,7 @@ export function AuthorsPage() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full bg-[#fff6e9] border-t border-[#e6d3b8] mt-[40px]">
-        <div className="w-full max-w-[1440px] mx-auto px-[20px] md:px-[48px] lg:px-[80px] py-[28px] flex flex-col sm:flex-row items-center justify-between gap-[16px]">
-          <Logo size="sm" />
-          <div className="flex flex-wrap items-center gap-[20px] text-[14px] text-[#7a675b]">
-            <Link to="/" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              მთავარი
-            </Link>
-            <Link to="/dashboard" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              ავტორის პანელი
-            </Link>
-            <span>© 2026 BuyMeAKhinkali</span>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

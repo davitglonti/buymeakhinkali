@@ -22,6 +22,9 @@ const STATIC_TITLES: Record<string, string> = {
   '/reset-password': 'ახალი პაროლი — BuyMeAKhinkali',
   '/thank-you': 'მადლობა მხარდაჭერისთვის! — BuyMeAKhinkali',
   '/payment-failed': 'გადახდა ვერ შესრულდა — BuyMeAKhinkali',
+  '/terms': 'წესები და პირობები — BuyMeAKhinkali',
+  '/privacy': 'კონფიდენციალურობის პოლიტიკა — BuyMeAKhinkali',
+  '/contact': 'კონტაქტი — BuyMeAKhinkali',
 };
 
 export function RouteTitleSync() {

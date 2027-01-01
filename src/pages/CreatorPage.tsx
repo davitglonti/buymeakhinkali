@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { PublicHeader } from '../components/PublicHeader';
+import { PublicFooter } from '../components/PublicFooter';
 import { Button, LinkButton } from '../components/Button';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
@@ -1592,6 +1593,8 @@ export function CreatorPage() {
         onConfirm={handleConfirmPayment}
         onClose={() => setCheckoutOpen(false)}
       />
+
+      <PublicFooter />
     </div>
   );
 }

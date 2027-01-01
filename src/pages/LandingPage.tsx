@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Logo } from '../components/Logo';
 import { PublicHeader } from '../components/PublicHeader';
+import { PublicFooter } from '../components/PublicFooter';
 import { LinkButton } from '../components/Button';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
@@ -502,23 +502,7 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="w-full bg-[#fff6e9] border-t border-[#e6d3b8]">
-        <div className="w-full max-w-[1440px] mx-auto px-[20px] md:px-[48px] lg:px-[80px] py-[28px] flex flex-col sm:flex-row items-center justify-between gap-[16px]">
-          <Logo size="sm" />
-          <div className="flex flex-wrap items-center gap-[20px] text-[14px] text-[#7a675b]">
-            <Link to="/authors" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              ავტორები
-            </Link>
-            <Link to="/dashboard" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              ავტორის პანელი
-            </Link>
-            <Link to="/admin" className="text-[#7a675b] hover:text-[#2b1b14] no-underline">
-              ადმინ-პანელი
-            </Link>
-            <span>© 2026 BuyMeAKhinkali</span>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
 
       <SupraAuthorPickerModal
         dish={selectedSupraDish}

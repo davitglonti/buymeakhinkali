@@ -30,6 +30,9 @@ const OverlayCreditsPage = lazy(() => import('./pages/OverlayCreditsPage').then(
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const ModulesPage = lazy(() => import('./pages/ModulesPage').then((m) => ({ default: m.ModulesPage })));
 const MyDonationsPage = lazy(() => import('./pages/MyDonationsPage').then((m) => ({ default: m.MyDonationsPage })));
+const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
 
 function RouteFallback() {
   return (
@@ -69,6 +72,9 @@ export default function App() {
             <Route path="/signup" element={<Navigate to="/auth?mode=signup" replace />} />
             <Route path="/thank-you" element={<ThankYouPage />} />
             <Route path="/payment-failed" element={<PaymentFailedPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/overlay/:slug" element={<OverlayAlertPage />} />
             <Route path="/overlay/:slug/goal" element={<OverlayGoalPage />} />
             <Route path="/overlay/:slug/goal/:goalId" element={<OverlayGoalPage />} />
