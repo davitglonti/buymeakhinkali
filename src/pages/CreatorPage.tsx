@@ -762,7 +762,20 @@ export function CreatorPage() {
           </h2>
 
           {/* Khinkali (+ Supra) vs Qeifi (Video) vs Sadghegrdzelo (Greeting) vs Monthly Club toggle */}
-          <div className="grid grid-cols-2 sm:flex gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] sm:rounded-[999px] p-[4px] w-full">
+          {(() => {
+            const tabCount =
+              1 +
+              (creator.greetingEnabled ? 1 : 0) +
+              (creator.mediaShareEnabled ? 1 : 0) +
+              (creator.membershipEnabled && (creator.membershipTiers?.length ?? 0) > 0 ? 1 : 0);
+            const gridCls =
+              tabCount === 1
+                ? 'grid grid-cols-1'
+                : tabCount === 3
+                  ? 'grid grid-cols-3'
+                  : 'grid grid-cols-2 sm:flex';
+            return (
+          <div className={`${gridCls} gap-[4px] bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] sm:rounded-[999px] p-[4px] w-full`}>
             <button
               type="button"
               onClick={() => {
@@ -827,6 +840,8 @@ export function CreatorPage() {
               </button>
             )}
           </div>
+            );
+          })()}
 
           {supportMode === 'greeting' ? (
             <>

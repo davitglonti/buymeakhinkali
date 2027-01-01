@@ -113,7 +113,7 @@ export function SupportersPage() {
                 👑 ხინკლის კლუბის წევრები ({dashboard.stats.activeMembersCount ?? 0})
               </h2>
               <p className="m-0 text-[#7a675b] text-[14px] mt-[2px]">
-                ყოველთვიური სტაბილური შემოსავალი (MRR):{' '}
+                ყოველთვიური სტაბილური შემოსავალი:{' '}
                 <strong className="text-[#c8312b]">
                   {dashboard.stats.monthlyRecurringGel ?? 0} ₾ / თვე
                 </strong>

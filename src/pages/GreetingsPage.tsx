@@ -174,7 +174,7 @@ export function GreetingsPage() {
           <span className="font-black text-[28px] text-[#c8312b]">{summary.pendingCount}</span>
         </div>
         <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">
-          <span className="text-[13px] font-bold text-[#7a675b]">დაბლოკილია (Escrow)</span>
+          <span className="text-[13px] font-bold text-[#7a675b]">დროებით შენახული თანხა</span>
           <span className="font-black text-[28px] text-[#2b1b14]">{summary.pendingEscrowGel} ₾</span>
         </div>
         <div className="bg-white border border-[#e6d3b8] rounded-[18px] p-[20px] flex flex-col gap-[4px]">

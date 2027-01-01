@@ -12,7 +12,6 @@ const DASHBOARD_NAV_ITEMS: Omit<SidebarItem, 'active'>[] = [
   // სამუშაო სივრცე
   { label: 'მთავარი', to: '/dashboard', group: 'სამუშაო სივრცე', icon: 'home' },
   { label: 'მხარდამჭერები', to: '/dashboard/supporters', group: 'სამუშაო სივრცე', icon: 'heart' },
-  { label: 'გაცემული თანხები', to: '/dashboard/sent', group: 'სამუშაო სივრცე', icon: 'send' },
   { label: 'ანალიტიკა', to: '/dashboard/analytics', group: 'სამუშაო სივრცე', icon: 'chart' },
   { label: 'გადახდები', to: '/dashboard/payments', group: 'სამუშაო სივრცე', icon: 'wallet' },
 
@@ -22,9 +21,10 @@ const DASHBOARD_NAV_ITEMS: Omit<SidebarItem, 'active'>[] = [
   { label: 'სტრიმი და ბონუსები', to: '/dashboard/widgets', group: 'სტრიმი და სერვისები', icon: 'stream' },
   { label: 'მოდულები', to: '/dashboard/modules', group: 'სტრიმი და სერვისები', icon: 'grid' },
 
-  // გვერდი
-  { label: 'გვერდის რედაქტირება', to: '/dashboard/profile', group: 'გვერდი', icon: 'edit' },
-  { label: 'პარამეტრები', to: '/dashboard/settings', group: 'გვერდი', icon: 'settings' },
+  // გვერდი და მე
+  { label: 'გვერდის რედაქტირება', to: '/dashboard/profile', group: 'გვერდი და მე', icon: 'edit' },
+  { label: 'გაცემული თანხები', to: '/dashboard/sent', group: 'გვერდი და მე', icon: 'send' },
+  { label: 'პარამეტრები', to: '/dashboard/settings', group: 'გვერდი და მე', icon: 'settings' },
 ];
 
 export function isDashboardItemVisible(

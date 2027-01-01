@@ -4,6 +4,7 @@ import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
 import { VerifiedBadge } from '../components/VerifiedBadge';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { useApp } from '../context/AppContext';
 import { api, ApiError, type ApiAdminOverview } from '../lib/api';
 
@@ -30,6 +31,11 @@ export function AdminPanelPage() {
   const [copiedIbanId, setCopiedIbanId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<
+    | { kind: 'cleanupDemo' }
+    | { kind: 'deleteCreator'; id: string; name: string }
+    | null
+  >(null);
 
   // Admin login form state
   const [loginEmail, setLoginEmail] = useState('datiglonti@gmail.com');
@@ -116,14 +122,16 @@ export function AdminPanelPage() {
     }
   };
 
-  const handleCleanupDemo = async () => {
-    if (!window.confirm('წაიშალოს სატესტო ავტორები (ნიკა, ანა, ლუკა, სოფო) და მათი სატესტო ჩანაწერები?')) {
-      return;
-    }
+  const handleCleanupDemo = () => {
+    setConfirmState({ kind: 'cleanupDemo' });
+  };
+
+  const executeCleanupDemo = async () => {
     setCleaningDemo(true);
     try {
       const res = await api.cleanupDemoData();
       await loadOverview();
+      setConfirmState(null);
       showToast(`წაიშალა ${res.deletedCount} სატესტო ანგარიში.`);
     } finally {
       setCleaningDemo(false);
@@ -172,14 +180,16 @@ export function AdminPanelPage() {
     }
   };
 
-  const handleDeleteCreator = async (id: string, name: string) => {
-    if (!window.confirm(`დარწმუნებული ხარ, რომ გინდა წაშალო ავტორი „${name}“?`)) {
-      return;
-    }
+  const handleDeleteCreator = (id: string, name: string) => {
+    setConfirmState({ kind: 'deleteCreator', id, name });
+  };
+
+  const executeDeleteCreator = async (id: string, name: string) => {
     setBusyId(id);
     try {
       await api.deleteCreator(id);
       await loadOverview();
+      setConfirmState(null);
       showToast(`ავტორი „${name}“ წაიშალა.`);
     } finally {
       setBusyId(null);
@@ -859,6 +869,36 @@ export function AdminPanelPage() {
           )}
         </>
       )}
+
+      <ConfirmModal
+        open={Boolean(confirmState)}
+        title={
+          confirmState?.kind === 'cleanupDemo'
+            ? 'სატესტო მონაცემების წაშლა'
+            : 'ავტორის წაშლა'
+        }
+        description={
+          confirmState?.kind === 'cleanupDemo'
+            ? 'წაიშლება სატესტო ავტორები (ნიკა, ანა, ლუკა, სოფო) და მათი სატესტო ჩანაწერები.'
+            : confirmState?.kind === 'deleteCreator'
+              ? `დარწმუნებული ხარ, რომ გინდა წაშალო ავტორი „${confirmState.name}“?`
+              : ''
+        }
+        confirmLabel="წაშლა"
+        busy={
+          confirmState?.kind === 'cleanupDemo'
+            ? cleaningDemo
+            : Boolean(confirmState?.kind === 'deleteCreator' && busyId === confirmState.id)
+        }
+        onConfirm={() => {
+          if (confirmState?.kind === 'cleanupDemo') {
+            executeCleanupDemo();
+          } else if (confirmState?.kind === 'deleteCreator') {
+            executeDeleteCreator(confirmState.id, confirmState.name);
+          }
+        }}
+        onCancel={() => setConfirmState(null)}
+      />
     </SidebarShell>
   );
 }

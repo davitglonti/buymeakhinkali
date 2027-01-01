@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
@@ -16,9 +16,26 @@ import {
 } from '../lib/api';
 import { getYouTubeThumb } from '../utils/youtube';
 
+type WidgetTab = 'alerts' | 'media' | 'club' | 'safety';
+
+const WIDGET_TABS: { id: WidgetTab; label: string; shortLabel: string }[] = [
+  { id: 'alerts', label: 'OBS ალერტები', shortLabel: 'ალერტები' },
+  { id: 'media', label: 'ქეიფი (ვიდეო)', shortLabel: 'ქეიფი' },
+  { id: 'club', label: 'ხინკლის კლუბი', shortLabel: 'კლუბი' },
+  { id: 'safety', label: 'მოდერაცია და ბონუსები', shortLabel: 'მოდერაცია' },
+];
+
 export function WidgetsPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab');
+  const activeTab: WidgetTab =
+    rawTab === 'media' || rawTab === 'club' || rawTab === 'safety' ? rawTab : 'alerts';
+
+  const setActiveTab = (tab: WidgetTab) => {
+    setSearchParams(tab === 'alerts' ? {} : { tab }, { replace: true });
+  };
 
   const [goalTitle, setGoalTitle] = useState('ამ კვირის მიზანი');
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -259,14 +276,36 @@ export function WidgetsPage() {
           <h1 className="m-0 font-extrabold text-[#2b1b14] text-[28px] lg:text-[32px] leading-normal">
             სტრიმი და ბონუსები
           </h1>
-          <p className="m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
-            OBS ალერტები, მიზნის ზოლი, ციფრული ბონუსი და Telegram.
+          <p className="m-0 font-normal text-[#7a675b] text-[15px] sm:text-[16px] leading-normal">
+            მართე OBS ალერტები, ვიდეოები სტრიმზე, კლუბის წევრობა და მოდერაცია.
           </p>
         </div>
 
         <Button onClick={() => handleSave()} disabled={saving}>
-          {saving ? 'ინახება...' : 'ყველას შენახვა'}
+          {saving ? 'ინახება...' : 'შენახვა'}
         </Button>
+      </div>
+
+      {/* Clean 4-tab switcher */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-[6px] bg-white border border-[#e6d3b8] rounded-[18px] sm:rounded-[999px] p-[5px] w-full sm:w-fit">
+        {WIDGET_TABS.map((t) => {
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`rounded-[12px] sm:rounded-[999px] px-[14px] sm:px-[18px] py-[9px] text-[13px] sm:text-[14px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-[#c8312b] text-white'
+                  : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
+              }`}
+            >
+              <span className="sm:hidden">{t.shortLabel}</span>
+              <span className="hidden sm:inline">{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {toast && (
@@ -280,8 +319,10 @@ export function WidgetsPage() {
         </div>
       )}
 
-      {/* 1. OBS Live Overlays */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[20px]">
+      {/* TAB 1: OBS Live Overlays */}
+      {activeTab === 'alerts' && (
+      <>
+      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[20px]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
           <div>
             <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
@@ -381,24 +422,24 @@ export function WidgetsPage() {
                         {copiedKey === 'goal' ? 'დაკოპირდა' : 'კოპირება'}
                       </button>
                     </div>
-                    <a
-                      href="/dashboard/goal"
+                    <Link
+                      to="/dashboard/goal"
                       className="self-start text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
                     >
                       მიზნის რედაქტირება →
-                    </a>
+                    </Link>
                   </>
                 ) : (
                   <>
                     <p className="m-0 text-[13px] text-[#7a675b]">
-                      OBS Goal ბმული გაიხსნება მას შემდეგ, რაც მიზანს შექმნი ცალკე „მიზნის“ გვერდზე.
+                      OBS Goal ბმული გაიხსნება მას შემდეგ, რაც მიზანს შექმნი „მიზნების“ გვერდზე.
                     </p>
-                    <a
-                      href="/dashboard/goal"
+                    <Link
+                      to="/dashboard/goal?create=1"
                       className="self-start rounded-[999px] bg-[#fbe9cf] px-[16px] py-[8px] text-[13px] font-bold text-[#c8312b] no-underline hover:bg-[#f6ddb7] transition-colors"
                     >
                       + მიზნის შექმნა →
-                    </a>
+                    </Link>
                   </>
                 )}
               </div>
@@ -409,7 +450,7 @@ export function WidgetsPage() {
           <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px] lg:col-span-2">
             <div className="flex items-center justify-between gap-[8px]">
               <span className="font-bold text-[#2b1b14] text-[15px]">
-                3. Live Credits Roll (ხინკლის კლუბის ტიტრები)
+                3. სტრიმის ტიტრები (ხინკლის კლუბის წევრები)
               </span>
               <a
                 href={creditsUrl ? `${creditsUrl}&preview=1` : '#'}
@@ -441,8 +482,21 @@ export function WidgetsPage() {
         </div>
       </div>
 
-      {/* 1.5 Media Share — YouTube Videos on Stream */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[20px]">
+      {/* Alert Design Tiers (inside OBS Alerts tab) */}
+      <AlertTiersCard
+        alertTiers={alertTiers}
+        setAlertTiers={setAlertTiers}
+        onToast={(msg) => {
+          setToast(msg);
+          setTimeout(() => setToast(null), 3000);
+        }}
+      />
+      </>
+      )}
+
+      {/* TAB 2: Media Share — YouTube Videos on Stream */}
+      {activeTab === 'media' && (
+      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[20px]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
           <div>
             <div className="flex items-center gap-[8px] flex-wrap">
@@ -663,8 +717,10 @@ export function WidgetsPage() {
           )}
         </div>
       </div>
+      )}
 
-      {/* 1.8 Moderation, Anti-Troll & Copyright Protection */}
+      {/* TAB 4: Moderation, Anti-Troll & Copyright Protection */}
+      {activeTab === 'safety' && (
       <ModerationCard
         profanityFilterEnabled={profanityFilterEnabled}
         setProfanityFilterEnabled={setProfanityFilterEnabled}
@@ -685,19 +741,11 @@ export function WidgetsPage() {
           setTimeout(() => setToast(null), 2500);
         }}
       />
+      )}
 
-      {/* 2. Alert Design Tiers (Kisa.ge style) */}
-      <AlertTiersCard
-        alertTiers={alertTiers}
-        setAlertTiers={setAlertTiers}
-        onToast={(msg) => {
-          setToast(msg);
-          setTimeout(() => setToast(null), 3000);
-        }}
-      />
-
-      {/* 2.5 Khinkali Club (Monthly Memberships) */}
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[18px]">
+      {/* TAB 3: Khinkali Club (Monthly Memberships) */}
+      {activeTab === 'club' && (
+      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[18px]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
           <div>
             <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
@@ -783,8 +831,10 @@ export function WidgetsPage() {
           ))}
         </div>
       </div>
+      )}
 
-      {/* 3. Digital Reward + 4. Telegram Bot */}
+      {/* TAB 4 (continued): Digital Reward + Telegram Bot */}
+      {activeTab === 'safety' && (
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-[24px]">
         {/* Digital Reward */}
         <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[14px]">
@@ -865,6 +915,7 @@ export function WidgetsPage() {
           </div>
         </div>
       </div>
+      )}
     </SidebarShell>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
+import { ConfirmModal } from '../components/ConfirmModal';
 import {
   GOAL_THEME_OPTIONS,
   GoalWidgetCard,
@@ -46,6 +47,7 @@ export function GoalPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ApiGoal | null>(null);
 
   const loadGoals = useCallback(async () => {
     try {
@@ -212,13 +214,19 @@ export function GoalPage() {
     }
   };
 
-  const handleDelete = async (g: ApiGoal) => {
-    if (!window.confirm(`წავშალოთ მიზანი „${g.title}“?`)) return;
+  const handleDelete = (g: ApiGoal) => {
+    setDeleteTarget(g);
+  };
+
+  const confirmDeleteGoal = async () => {
+    if (!deleteTarget) return;
+    const g = deleteTarget;
     setBusyId(g.id);
     try {
       const res = await api.deleteGoal(g.id);
       setGoals(res.goals);
       await refreshDashboard();
+      setDeleteTarget(null);
       showToast('მიზანი წაიშალა.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'წაშლა ვერ მოხერხდა');
@@ -712,6 +720,20 @@ export function GoalPage() {
           </div>
         )
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="მიზნის წაშლა"
+        description={
+          deleteTarget
+            ? `ნამდვილად გინდა წაშალო მიზანი „${deleteTarget.title}“? OBS ბმულიც გაითიშება.`
+            : ''
+        }
+        confirmLabel="წაშლა"
+        busy={Boolean(deleteTarget && busyId === deleteTarget.id)}
+        onConfirm={confirmDeleteGoal}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </SidebarShell>
   );
 }

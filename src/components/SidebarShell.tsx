@@ -178,6 +178,7 @@ export function SidebarShell({ items, children }: SidebarShellProps) {
   const getItemBadge = (to: string): string | null => {
     const c = user?.role !== 'admin' ? dashboard?.creator : null;
     if (!c) return null;
+    if (to === '/dashboard/goal' && c.goalsEnabled === false) return 'OFF';
     if (to === '/dashboard/greetings' && !c.greetingEnabled) return 'OFF';
     if (
       to === '/dashboard/widgets' &&

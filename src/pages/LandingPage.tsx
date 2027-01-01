@@ -24,7 +24,7 @@ const PLATFORM_FEATURES = [
   },
   {
     icon: '🥂',
-    tag: 'Escrow · 12 სთ დაცვა',
+    tag: 'უსაფრთხო · 12 სთ დაცვა',
     title: 'პერსონალური სადღეგრძელო',
     desc: 'ვიდეო-მილოცვის შეკვეთა დაბადების დღისთვის, ქორწილისთვის ან ხუმრობისთვის (⚡ 24 სთ სასწრაფო). იქმნება სასაჩუქრე გვერდი და თანხა ირიცხება მიღების დადასტურების შემდეგ.',
   },
@@ -32,7 +32,7 @@ const PLATFORM_FEATURES = [
     icon: '🎉',
     tag: 'სტრიმერებისთვის',
     title: 'ქეიფი — ვიდეო სტრიმზე',
-    desc: 'YouTube ვიდეოს, სიმღერის ან ვიდეო-რეკლამის გაშვება პირდაპირ სტრიმზე OBS-ით — ავტორის Play / Skip კონტროლითა და ფასის მიხედვით გაზრდილი დროით.',
+    desc: 'YouTube ვიდეოს, სიმღერის ან ვიდეო-რეკლამის გაშვება პირდაპირ სტრიმზე OBS-ით — ავტორის გაშვება/გამოტოვების კონტროლითა და ფასის მიხედვით გაზრდილი დროით.',
   },
   {
     icon: '📺',
@@ -59,7 +59,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'როგორ მუშაობს სადღეგრძელოს უსაფრთხო გადახდა?',
-    a: 'თანხა იბლოკება Escrow-ში. ავტორის მიერ ვიდეოს ატვირთვის შემდეგ მიმღებს აქვს 12 საათი დასადასტურებლად — შემდეგ თანხა ავტომატურად ირიცხება ავტორის ბალანსზე.',
+    a: 'თანხა დროებით ინახება პლატფორმაზე. ავტორის მიერ ვიდეოს ატვირთვის შემდეგ მიმღებს აქვს 12 საათი დასადასტურებლად — შემდეგ თანხა ავტომატურად ირიცხება ავტორის ბალანსზე.',
   },
   {
     q: 'როგორ გავიტანო თანხა?',
@@ -71,12 +71,15 @@ export function LandingPage() {
   const { featuredCreator, user, dashboard } = useApp();
   const [creators, setCreators] = useState<ApiCreator[]>([]);
   const [supraCategory, setSupraCategory] = useState<'all' | SupraCategory>('all');
+  const [showAllSupra, setShowAllSupra] = useState(false);
   const [selectedSupraDish, setSelectedSupraDish] = useState<SupraDish | null>(null);
   const profile = creators[0] ?? featuredCreator;
   const filteredSupra =
     supraCategory === 'all'
       ? SUPRA_DISHES
       : SUPRA_DISHES.filter((d) => d.category === supraCategory);
+  const visibleSupra =
+    supraCategory === 'all' && !showAllSupra ? filteredSupra.slice(0, 8) : filteredSupra;
 
   useEffect(() => {
     api
@@ -318,7 +321,7 @@ export function LandingPage() {
             </p>
           </div>
           <Link
-            to="/authors?dish=mtsvadi"
+            to="/authors"
             className="text-[15px] font-bold text-[#c8312b] hover:underline whitespace-nowrap no-underline"
           >
             სცადე სუფრიდან →
@@ -350,7 +353,7 @@ export function LandingPage() {
         </div>
 
         <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-[16px]">
-          {filteredSupra.map((dish) => (
+          {visibleSupra.map((dish) => (
             <button
               key={dish.id}
               type="button"
@@ -386,6 +389,20 @@ export function LandingPage() {
             </button>
           ))}
         </div>
+
+        {supraCategory === 'all' && filteredSupra.length > 8 && (
+          <div className="w-full flex justify-center pt-[4px]">
+            <button
+              type="button"
+              onClick={() => setShowAllSupra((prev) => !prev)}
+              className="rounded-[999px] bg-white border border-[#e6d3b8] hover:border-[#c8312b] px-[24px] py-[11px] text-[14px] font-bold text-[#2b1b14] cursor-pointer transition-colors"
+            >
+              {showAllSupra
+                ? 'ნაკლების ჩვენება ↑'
+                : `ყველა ${filteredSupra.length} კერძის ნახვა ↓`}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Creators showcase */}

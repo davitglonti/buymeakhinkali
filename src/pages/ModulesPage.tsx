@@ -33,16 +33,16 @@ const MODULES: ModuleCardConfig[] = [
   {
     key: 'obsEnabled',
     title: 'OBS ლაივ ალერტები',
-    desc: 'დონაციის ანიმაცია, TTS ხმით წაკითხვა, GIF-ები და Alert Tiers სტრიმზე.',
-    configTo: '/dashboard/widgets',
+    desc: 'დონაციის ანიმაცია, ხმით წაკითხვა (TTS), GIF-ები და დიზაინი თანხის მიხედვით.',
+    configTo: '/dashboard/widgets?tab=alerts',
     configLabel: 'OBS ვიჯეტები →',
     recommendedFor: 'სტრიმერებისთვის',
   },
   {
     key: 'mediaShareEnabled',
-    title: 'ქეიფი (Media Share)',
-    desc: 'მაყურებლები აგზავნიან YouTube ვიდეოებს შენს სტრიმზე Play/Skip კონტროლით.',
-    configTo: '/dashboard/widgets',
+    title: 'ქეიფი (ვიდეო სტრიმზე)',
+    desc: 'მაყურებლები აგზავნიან YouTube ვიდეოებს შენს სტრიმზე გაშვება/გამოტოვების კონტროლით.',
+    configTo: '/dashboard/widgets?tab=media',
     configLabel: 'ქეიფის პარამეტრები →',
     recommendedFor: 'სტრიმერებისთვის',
   },
@@ -50,14 +50,14 @@ const MODULES: ModuleCardConfig[] = [
     key: 'membershipEnabled',
     title: 'ხინკლის კლუბი (წევრობა)',
     desc: 'ყოველთვიური მხარდამჭერები, ბრინჯაო/ვერცხლი/ოქროს ბეჯები, VIP GIF და ტიტრები.',
-    configTo: '/dashboard/widgets',
+    configTo: '/dashboard/widgets?tab=club',
     configLabel: 'კლუბის პაკეტები →',
     recommendedFor: 'კრეატორებისთვის',
   },
   {
     key: 'greetingEnabled',
     title: 'ვიდეო-სადღეგრძელოები',
-    desc: 'პერსონალური ვიდეო-მილოცვის შეკვეთები 12-საათიანი Escrow დაცვით.',
+    desc: 'პერსონალური ვიდეო-მილოცვის შეკვეთები 12-საათიანი უსაფრთხო შენახვით.',
     configTo: '/dashboard/greetings',
     configLabel: 'სადღეგრძელოების მართვა →',
     recommendedFor: 'ინფლუენსერებისთვის',
@@ -127,7 +127,7 @@ export function ModulesPage() {
             მოდულები
           </h1>
           <p className="m-0 text-[#7a675b] text-[15px] sm:text-[16px]">
-            ჩართე ან გამორთე ფუნქციები ერთი წკაპით — გამორთული სექციები ავტომატურად ქრება შენი საჯარო გვერდიდან და მენიუდან.
+            ჩართე ან გამორთე ფუნქციები ერთი წკაპით — გამორთული სექციები ქრება საჯარო გვერდიდან, მენიუში კი OFF ბეჯით ჩანს.
           </p>
         </div>
         <span className="self-start sm:self-auto rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[14px] py-[6px] text-[13px] font-black whitespace-nowrap">
@@ -251,7 +251,7 @@ export function ModulesPage() {
           to="/onboarding"
           className="text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] no-underline"
         >
-          ↺ ავტორის ტიპის თავიდან არჩევა (Onboarding)
+          ↺ ავტორის ტიპის თავიდან არჩევა (სწრაფი მოწყობა)
         </Link>
       </div>
     </SidebarShell>
