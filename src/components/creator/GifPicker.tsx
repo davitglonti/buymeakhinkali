@@ -102,7 +102,7 @@ export function GifPicker({
           loading="lazy"
         />
         <span
-          className={`mt-[4px] text-[10px] font-bold truncate max-w-full ${
+          className={`mt-[4px] text-[10px] font-bold leading-tight text-center line-clamp-2 min-h-[24px] flex items-center justify-center w-full ${
             isDark ? 'text-[#ffd166]' : 'text-[#2b1b14]'
           }`}
         >

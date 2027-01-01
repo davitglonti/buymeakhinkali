@@ -14,6 +14,7 @@ import { GifPicker } from '../components/creator/GifPicker';
 import {
   BRAND_EMOJIS,
   BrandEmoji,
+  matchBrandEmojiForLabel,
   renderMessageWithEmojis,
 } from '../utils/brandEmojis';
 import {
@@ -156,6 +157,28 @@ export function CreatorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [submitVisible, setSubmitVisible] = useState(true);
+
+  useEffect(() => {
+    if (notFound || loadingCreator || (supportMode === 'club' && !user)) {
+      setSubmitVisible(true);
+      return;
+    }
+    const target = document.querySelector('[data-support-cta]');
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setSubmitVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setSubmitVisible(entry.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [supportMode, loadingCreator, notFound, user, creator.slug]);
 
   useEffect(() => {
     if (!slug) {
@@ -994,10 +1017,12 @@ export function CreatorPage() {
 
               {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 
-              <Button type="submit" fullWidth disabled={submitting}>
-                შეუკვეთე სადღეგრძელო · {greetingFinalGel} ₾
-                {greetingDiscountPct > 0 ? ` (-${greetingDiscountPct}%)` : ''}
-              </Button>
+              <div data-support-cta className="w-full">
+                <Button type="submit" fullWidth disabled={submitting}>
+                  შეუკვეთე სადღეგრძელო · {greetingFinalGel} ₾
+                  {greetingDiscountPct > 0 ? ` (-${greetingDiscountPct}%)` : ''}
+                </Button>
+              </div>
             </>
           ) : supportMode === 'club' ? (
             <>
@@ -1074,9 +1099,11 @@ export function CreatorPage() {
               {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 
               {user && (
-                <Button type="submit" fullWidth disabled={submitting || !activeClubTier}>
-                  გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე
-                </Button>
+                <div data-support-cta className="w-full">
+                  <Button type="submit" fullWidth disabled={submitting || !activeClubTier}>
+                    გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე
+                  </Button>
+                </div>
               )}
             </>
           ) : (
@@ -1643,13 +1670,15 @@ export function CreatorPage() {
 
           {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 
-          <Button type="submit" fullWidth disabled={submitting}>
-            {supportMode === 'qeifi'
-              ? `გაგზავნა · 🎉 ქეიფი (${qeifiDurationSec} წმ) · ${total} ₾`
-              : selectedPreset === 'supra' || (selectedPreset === 'customTier' && activeTierLabel)
-                ? `გაგზავნა · ${activeTierLabel} · ${total} ₾`
-                : `გაგზავნა · ${total} ₾`}
-          </Button>
+          <div data-support-cta className="w-full">
+            <Button type="submit" fullWidth disabled={submitting}>
+              {supportMode === 'qeifi'
+                ? `გაგზავნა · 🎉 ქეიფი (${qeifiDurationSec} წმ) · ${total} ₾`
+                : selectedPreset === 'supra' || (selectedPreset === 'customTier' && activeTierLabel)
+                  ? `გაგზავნა · ${activeTierLabel} · ${total} ₾`
+                  : `გაგზავნა · ${total} ₾`}
+            </Button>
+          </div>
             </>
           )}
 
@@ -1682,17 +1711,49 @@ export function CreatorPage() {
         <PublicFooter />
       </div>
 
-      {/* Mobile sticky bottom CTA */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#e6d3b8] px-[16px] py-[12px] shadow-[0_-8px_24px_rgba(43,27,20,0.08)]">
+      {/* Mobile sticky bottom CTA (hidden when inline submit is visible or Club auth gate is active) */}
+      <div
+        aria-hidden={submitVisible || (supportMode === 'club' && !user)}
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#e6d3b8] px-[16px] py-[12px] shadow-[0_-8px_24px_rgba(43,27,20,0.08)] transition-all duration-200 ${
+          submitVisible || (supportMode === 'club' && !user)
+            ? 'opacity-0 translate-y-full pointer-events-none'
+            : 'opacity-100 translate-y-0'
+        }`}
+      >
         <button
           type="button"
+          tabIndex={submitVisible || (supportMode === 'club' && !user) ? -1 : 0}
           onClick={() => {
             document.getElementById('support-card')?.scrollIntoView({ behavior: 'smooth' });
           }}
           className="w-full rounded-[999px] bg-[#c8312b] hover:bg-[#b22a24] active:scale-[0.98] text-white font-bold text-[15px] py-[13px] px-[20px] transition-all cursor-pointer tabular-nums flex items-center justify-center gap-[8px]"
         >
-          <BrandEmoji id="khinkali" size={20} />
-          <span>გაუგზავნე ხინკალი · {checkoutTotal} ₾</span>
+          {supportMode === 'club' ? (
+            <>
+              <BrandEmoji id="tamada" size={20} />
+              <span>გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე</span>
+            </>
+          ) : supportMode === 'greeting' ? (
+            <>
+              <BrandEmoji id="gaumarjos" size={20} />
+              <span>სადღეგრძელოს შეკვეთა · {checkoutTotal} ₾</span>
+            </>
+          ) : supportMode === 'qeifi' ? (
+            <>
+              <BrandEmoji id="supra" size={20} />
+              <span>ქეიფის გაშვება · {checkoutTotal} ₾</span>
+            </>
+          ) : (selectedPreset === 'supra' || selectedPreset === 'customTier') && activeTierLabel ? (
+            <>
+              <BrandEmoji id={matchBrandEmojiForLabel(activeTierLabel)?.id ?? 'khinkali'} size={20} />
+              <span className="truncate">გაგზავნა · {activeTierLabel} · {checkoutTotal} ₾</span>
+            </>
+          ) : (
+            <>
+              <BrandEmoji id="khinkali" size={20} />
+              <span>გაუგზავნე ხინკალი · {checkoutTotal} ₾</span>
+            </>
+          )}
         </button>
       </div>
     </div>
