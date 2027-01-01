@@ -431,28 +431,25 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
   }
 
   const sessionUser = await getSessionUser(c);
-  let memberName = parsed.data.memberName.trim();
-  let memberEmail = parsed.data.memberEmail.trim().toLowerCase();
+  if (!sessionUser) {
+    return c.json(
+      { error: 'კლუბში გასაწევრიანებლად გთხოვთ გაიაროთ ავტორიზაცია' },
+      401
+    );
+  }
 
-  if (sessionUser) {
-    memberEmail = sessionUser.email.toLowerCase();
-    if (!memberName) {
-      if (sessionUser.creatorId) {
-        const ownCreator = await query<{ name: string }>(
-          'SELECT name FROM creators WHERE id = $1',
-          [sessionUser.creatorId]
-        );
-        memberName = ownCreator.rows[0]?.name?.trim() || sessionUser.slug || sessionUser.email.split('@')[0];
-      } else {
-        memberName = sessionUser.slug || sessionUser.email.split('@')[0];
-      }
-    }
-  } else {
-    if (memberName.length < 2) {
-      return c.json({ error: 'მიუთითეთ სახელი' }, 400);
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(memberEmail)) {
-      return c.json({ error: 'მიუთითეთ სწორი ელფოსტა' }, 400);
+  let memberName = parsed.data.memberName.trim();
+  const memberEmail = sessionUser.email.toLowerCase();
+
+  if (!memberName) {
+    if (sessionUser.creatorId) {
+      const ownCreator = await query<{ name: string }>(
+        'SELECT name FROM creators WHERE id = $1',
+        [sessionUser.creatorId]
+      );
+      memberName = ownCreator.rows[0]?.name?.trim() || sessionUser.slug || sessionUser.email.split('@')[0];
+    } else {
+      memberName = sessionUser.slug || sessionUser.email.split('@')[0];
     }
   }
 

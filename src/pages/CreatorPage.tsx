@@ -91,6 +91,7 @@ export function CreatorPage() {
   const initialDishParam = searchParams.get('dish') as SupraDishId | null;
   const hasValidInitialDish = Boolean(initialDishParam && initialDishParam in SUPRA_BY_ID);
   const initialTabParam = searchParams.get('tab');
+  const initialModeParam = searchParams.get('mode');
 
   const slug = routeSlug || '';
   const { user, logout, setLastSupport, refreshFeaturedCreator } = useApp();
@@ -120,7 +121,11 @@ export function CreatorPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [supportMode, setSupportMode] = useState<'once' | 'qeifi' | 'greeting' | 'club'>(
-    initialTabParam === 'sadghegrdzelo' ? 'greeting' : 'once'
+    initialModeParam === 'club'
+      ? 'club'
+      : initialTabParam === 'sadghegrdzelo'
+        ? 'greeting'
+        : 'once'
   );
   const [selectedDishId, setSelectedDishId] = useState<SupraDishId>(
     hasValidInitialDish && initialDishParam ? initialDishParam : 'mtsvadi'
@@ -135,7 +140,6 @@ export function CreatorPage() {
   const [greetingContact, setGreetingContact] = useState('');
   const [greetingRush, setGreetingRush] = useState(false);
   const [selectedClubTierId, setSelectedClubTierId] = useState<string>('club-15');
-  const [memberEmail, setMemberEmail] = useState('');
 
   const [selectedPreset, setSelectedPreset] = useState<
     number | 'custom' | 'supra' | 'customTier'
@@ -286,14 +290,9 @@ export function CreatorPage() {
     }
     if (supportMode === 'club') {
       if (!user) {
-        if (!name.trim()) {
-          setError('კლუბში გასაწევრიანებლად მიუთითე სახელი');
-          return;
-        }
-        if (!memberEmail.trim() || !memberEmail.includes('@')) {
-          setError('მიუთითე სწორი ელფოსტა');
-          return;
-        }
+        const nextUrl = encodeURIComponent(`/${creator.slug || slug}?mode=club`);
+        navigate(`/auth?mode=login&next=${nextUrl}`);
+        return;
       }
       setError(null);
       setCheckoutOpen(true);
@@ -360,7 +359,7 @@ export function CreatorPage() {
         const sub = await api.subscribeMembership(creator.slug, {
           tierId: activeClubTier.id,
           memberName: user ? '' : name.trim(),
-          memberEmail: user ? '' : memberEmail.trim(),
+          memberEmail: '',
           message: message.trim(),
         });
         setCheckoutOpen(false);
@@ -1045,44 +1044,40 @@ export function CreatorPage() {
                   </div>
                 </div>
               ) : (
-                <>
-                  <div className="flex flex-col gap-[8px] w-full">
-                    <label htmlFor="club-name" className="font-bold text-[#2b1b14] text-[14px]">
-                      შენი სახელი
-                    </label>
-                    <input
-                      id="club-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="მაგ. გიო"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-                    />
+                <div className="w-full rounded-[18px] bg-[#fff6e9] border border-[#e6d3b8] p-[18px] flex flex-col gap-[12px] text-center">
+                  <div className="flex flex-col gap-[4px]">
+                    <p className="m-0 font-extrabold text-[#2b1b14] text-[15px]">
+                      კლუბში გასაწევრიანებლად საჭიროა ავტორიზაცია
+                    </p>
+                    <p className="m-0 text-[13px] text-[#7a675b] leading-relaxed">
+                      შედი ან შექმენი ანგარიში, რომ ბეჯი, სტიკერები და ფასდაკლებები შენს პროფილს მიებას.
+                    </p>
                   </div>
-
-                  <div className="flex flex-col gap-[8px] w-full">
-                    <label htmlFor="club-email" className="font-bold text-[#2b1b14] text-[14px]">
-                      ელფოსტა (გამოწერის მართვისთვის)
-                    </label>
-                    <input
-                      id="club-email"
-                      type="email"
-                      required
-                      value={memberEmail}
-                      onChange={(e) => setMemberEmail(e.target.value)}
-                      placeholder="gio@example.com"
-                      className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-                    />
+                  <div className="grid grid-cols-2 gap-[8px]">
+                    <LinkButton
+                      to={`/auth?mode=login&next=${encodeURIComponent(`/${creator.slug || slug}?mode=club`)}`}
+                      fullWidth
+                    >
+                      შესვლა
+                    </LinkButton>
+                    <LinkButton
+                      to={`/auth?mode=signup&next=${encodeURIComponent(`/${creator.slug || slug}?mode=club`)}`}
+                      variant="secondary"
+                      fullWidth
+                    >
+                      რეგისტრაცია
+                    </LinkButton>
                   </div>
-                </>
+                </div>
               )}
 
               {error && <p className="m-0 text-[#c8312b] text-[14px] font-bold">{error}</p>}
 
-              <Button type="submit" fullWidth disabled={submitting || !activeClubTier}>
-                გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე
-              </Button>
+              {user && (
+                <Button type="submit" fullWidth disabled={submitting || !activeClubTier}>
+                  გაწევრიანება · {activeClubTier?.monthlyGel ?? 15} ₾ / თვე
+                </Button>
+              )}
             </>
           ) : (
             <>

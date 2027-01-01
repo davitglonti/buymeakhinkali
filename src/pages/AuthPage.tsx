@@ -31,6 +31,11 @@ function GoogleIcon() {
 export function AuthPage() {
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'login' ? 'login' : 'signup';
+  const rawNext = searchParams.get('next') || '';
+  const safeNextPath =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/auth')
+      ? rawNext
+      : null;
   const [mode, setMode] = useState<'signup' | 'login'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +52,12 @@ export function AuthPage() {
   }
 
   if (user) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+    return (
+      <Navigate
+        to={safeNextPath || (user.role === 'admin' ? '/admin' : '/dashboard')}
+        replace
+      />
+    );
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,7 +71,7 @@ export function AuthPage() {
         await api.login({ email, password });
       }
       const loggedIn = await refreshAuth();
-      navigate(loggedIn?.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(safeNextPath || (loggedIn?.role === 'admin' ? '/admin' : '/dashboard'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ავტორიზაცია ვერ შესრულდა');
     } finally {
@@ -75,7 +85,7 @@ export function AuthPage() {
     try {
       await api.loginWithGoogle(false);
       await refreshAuth();
-      navigate('/dashboard');
+      navigate(safeNextPath || '/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google-ით შესვლა ვერ შესრულდა');
     } finally {
