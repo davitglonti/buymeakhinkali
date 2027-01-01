@@ -583,7 +583,6 @@ checkoutRoutes.get('/receipts/:code', async (c) => {
     is_club_member: boolean;
     paid_at: string;
     creator_name: string;
-    creator_short_name: string;
     creator_slug: string;
     creator_avatar_url: string | null;
     creator_verified: boolean;
@@ -600,7 +599,6 @@ checkoutRoutes.get('/receipts/:code', async (c) => {
             s.is_club_member,
             COALESCE(s.paid_at, s.created_at) AS paid_at,
             cr.name AS creator_name,
-            cr.short_name AS creator_short_name,
             cr.slug AS creator_slug,
             cr.avatar_url AS creator_avatar_url,
             cr.verified AS creator_verified,
@@ -638,7 +636,7 @@ checkoutRoutes.get('/receipts/:code', async (c) => {
       date: formatGeorgianDate(row.paid_at),
       createdAt: row.paid_at,
       creatorName: row.creator_name,
-      creatorShortName: row.creator_short_name || row.creator_name,
+      creatorShortName: row.creator_name.split(' ')[0] || row.creator_name,
       creatorSlug: row.creator_slug,
       creatorAvatarUrl: row.creator_avatar_url,
       creatorVerified: Boolean(row.creator_verified),
