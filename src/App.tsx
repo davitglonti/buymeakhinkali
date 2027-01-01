@@ -33,6 +33,7 @@ const MyDonationsPage = lazy(() => import('./pages/MyDonationsPage').then((m) =>
 const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 function RouteFallback() {
   return (
@@ -81,8 +82,9 @@ export default function App() {
             <Route path="/overlay/:slug/media" element={<OverlayMediaPage />} />
             <Route path="/overlay/:slug/credits" element={<OverlayCreditsPage />} />
             <Route path="/g/:code" element={<GreetingGiftPage />} />
+            <Route path="/404" element={<NotFoundPage />} />
             <Route path="/:slug" element={<CreatorPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

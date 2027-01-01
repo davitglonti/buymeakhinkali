@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Logo } from '../components/Logo';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
+import { NotFoundPage } from './NotFoundPage';
 import { Button, LinkButton } from '../components/Button';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
@@ -405,6 +406,7 @@ export function CreatorPage() {
         count: checkout.khinkaliCount,
         total: checkout.amountGel,
         tierLabel: activeTierLabel || undefined,
+        message: message.trim() || undefined,
         creatorName: creator.name,
         creatorShortName: creator.shortName,
         creatorSlug: creator.slug,
@@ -440,16 +442,9 @@ export function CreatorPage() {
 
   if (notFound) {
     return (
-      <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col items-center justify-center gap-[24px] px-[20px]">
-        <Logo size="lg" />
-        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[40px] max-w-[480px] w-full flex flex-col items-center gap-[16px] text-center">
-          <h1 className="m-0 font-black text-[28px] text-[#2b1b14]">ავტორი ვერ მოიძებნა</h1>
-          <p className="m-0 text-[#7a675b] text-[16px]">
-            გვერდი <strong>buymeakhinkali.ge/{slug}</strong> არ არსებობს.
-          </p>
-          <LinkButton to="/authors">ავტორების ნახვა</LinkButton>
-        </div>
-      </div>
+      <NotFoundPage
+        description={`გვერდი buymeakhinkali.ge/${slug} ვერ მოიძებნა. ხინკალს გზა აერია.`}
+      />
     );
   }
 

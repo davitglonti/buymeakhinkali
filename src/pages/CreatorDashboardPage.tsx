@@ -4,6 +4,7 @@ import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
+import { EmptySupportersState } from '../components/EmptySupportersState';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
@@ -217,7 +218,13 @@ export function CreatorDashboardPage() {
         </div>
       )}
 
-      {/* Table / Mobile Cards */}
+      {/* Table / Mobile Cards / Empty State */}
+      {dashboard && supporters.length === 0 ? (
+        <EmptySupportersState
+          pageUrl={profile?.slug ? `${window.location.origin}/${profile.slug}` : undefined}
+          onCopy={handleCopy}
+        />
+      ) : (
       <div className="bg-white border border-[#e6d3b8] rounded-[24px] overflow-hidden w-full">
         <div className="px-[20px] md:px-[28px] py-[18px] md:py-[20px]">
           <h2 className="m-0 font-bold text-[#2b1b14] text-[20px] leading-normal">
@@ -273,6 +280,7 @@ export function CreatorDashboardPage() {
           </div>
         </div>
       </div>
+      )}
     </SidebarShell>
   );
 }

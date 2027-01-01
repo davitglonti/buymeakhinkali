@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { Button, LinkButton } from '../components/Button';
-import { SupraIllustration } from '../components/SupraIllustration';
-import { findSupraDish } from '../data/supraCatalog';
+import { GiftCard } from '../components/GiftCard';
 import { useApp } from '../context/AppContext';
 import { downloadStoryCardPng } from '../utils/storyCard';
 
@@ -39,8 +38,6 @@ export function ThankYouPage() {
     );
   }
 
-  const orderedSupra = findSupraDish(lastSupport.tierLabel);
-
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/${lastSupport.creatorSlug}`);
@@ -67,38 +64,28 @@ export function ThankYouPage() {
     }
   };
 
+  const giftTitle = lastSupport.tierLabel
+    ? `ვუყიდე ${lastSupport.tierLabel}...`
+    : 'ვუყიდე ხინკალი...';
+  const giftBadge = `${lastSupport.tierLabel || `${lastSupport.count} ხინკალი`} · ${lastSupport.total} ₾`;
+
   return (
-    <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[32px] items-center justify-center px-[20px] py-[40px]">
+    <div className="min-h-screen w-full bg-[#fff6e9] flex flex-col gap-[24px] items-center justify-center px-[16px] sm:px-[24px] py-[36px]">
       <Logo size="lg" />
 
-      <div className="w-full max-w-[560px] bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] sm:p-[40px] flex flex-col gap-[18px] items-center">
-        {orderedSupra ? (
-          <div className="bg-[#fbe9cf] rounded-[24px] size-[148px] flex items-center justify-center shrink-0">
-            <SupraIllustration id={orderedSupra.id} size={132} />
-          </div>
-        ) : (
-          <img
-            src="/assets/khinkali-card-120.svg"
-            alt="ხინკალი"
-            className="size-[120px] block shrink-0"
-          />
-        )}
+      <div className="w-full max-w-[780px] flex flex-col gap-[16px]">
+        <GiftCard
+          title={giftTitle}
+          badgeText={giftBadge}
+          message={lastSupport.message}
+          supporterName={lastSupport.name}
+          creatorSlug={lastSupport.creatorSlug}
+        />
 
-        <h1 className="m-0 font-black text-[#2b1b14] text-[28px] sm:text-[32px] leading-normal text-center w-full">
-          მადლობა, {lastSupport.name}!
-        </h1>
-
-        <p className="m-0 font-normal text-[#7a675b] text-[17px] leading-[26px] text-center w-full">
-          შენი {lastSupport.tierLabel ? lastSupport.tierLabel : `${lastSupport.count} ხინკალი`}{' '}
-          {lastSupport.creatorName}ს წარმატებით გაეგზავნა.
-        </p>
-
-        <div className="bg-[#fbe9cf] rounded-[18px] px-[20px] py-[14px] flex items-center justify-between w-full font-bold text-[16px]">
-          <span className="text-[#2b1b14]">
-            {lastSupport.tierLabel || `${lastSupport.count} ხინკალი`}
-          </span>
-          <span className="text-[#c8312b]">{lastSupport.total} ₾</span>
-        </div>
+        <div className="w-full max-w-[560px] mx-auto bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[14px] items-center">
+          <p className="m-0 font-bold text-[#2b1b14] text-[16px] text-center">
+            მადლობა, {lastSupport.name}! {lastSupport.creatorName}ს წარმატებით გაეგზავნა.
+          </p>
 
         {/* Personal Gift Page link when a Sadghegrdzelo greeting was ordered */}
         {lastSupport.giftPath && (
@@ -179,6 +166,7 @@ export function ThankYouPage() {
         >
           {shared ? 'ბმული დაკოპირდა ✓' : 'ბმულის კოპირება'}
         </button>
+        </div>
       </div>
     </div>
   );

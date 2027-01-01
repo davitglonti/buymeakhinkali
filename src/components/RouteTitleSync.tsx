@@ -25,6 +25,7 @@ const STATIC_TITLES: Record<string, string> = {
   '/terms': 'წესები და პირობები — BuyMeAKhinkali',
   '/privacy': 'კონფიდენციალურობის პოლიტიკა — BuyMeAKhinkali',
   '/contact': 'კონტაქტი — BuyMeAKhinkali',
+  '/404': 'გვერდი ვერ მოიძებნა — BuyMeAKhinkali',
 };
 
 export function RouteTitleSync() {

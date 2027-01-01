@@ -4,6 +4,7 @@ import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { SkeletonBlock } from '../components/Skeleton';
 import { TopDonorsCard } from '../components/TopDonorsCard';
+import { EmptySupportersState } from '../components/EmptySupportersState';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 
@@ -209,6 +210,15 @@ export function SupportersPage() {
         </div>
       )}
 
+      {dashboard && supporters.length === 0 ? (
+        <EmptySupportersState
+          pageUrl={
+            dashboard.creator.slug
+              ? `${window.location.origin}/${dashboard.creator.slug}`
+              : undefined
+          }
+        />
+      ) : (
       <div className="bg-white border border-[#e6d3b8] rounded-[24px] overflow-hidden w-full">
         <div className="px-[20px] md:px-[28px] py-[18px] md:py-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
           <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">მხარდამჭერების სია</h2>
@@ -353,6 +363,7 @@ export function SupportersPage() {
           </div>
         </div>
       </div>
+      )}
     </SidebarShell>
   );
 }

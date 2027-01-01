@@ -12,6 +12,7 @@ export interface LastSupport {
   count: number;
   total: number;
   tierLabel?: string;
+  message?: string;
   creatorName: string;
   creatorShortName: string;
   creatorSlug: string;
