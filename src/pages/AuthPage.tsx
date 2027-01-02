@@ -121,7 +121,7 @@ export function AuthPage() {
         <p className="m-0 font-normal text-[#ffe3df] text-[15px] lg:text-[18px] leading-relaxed">
           {mode === 'login'
             ? 'შედი შენს ანგარიშში და მართე მხარდამჭერები, მიზნები და სტრიმის ვიჯეტები.'
-            : 'რეგისტრაცია უფასოა და 2 წუთს გრჩება.'}
+            : 'რეგისტრაცია უფასოა და 2 წუთი სჭირდება.'}
         </p>
       </div>
 

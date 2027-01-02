@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { Button } from '../components/Button';
 import { SkeletonBlock } from '../components/Skeleton';
@@ -11,7 +11,8 @@ import { api, ApiError, type ApiAdminOverview } from '../lib/api';
 type AdminTab = 'overview' | 'authors' | 'payments' | 'payouts' | 'moderation' | 'settings';
 
 export function AdminPanelPage() {
-  const { refreshAuth } = useApp();
+  const { user, authLoading, refreshAuth } = useApp();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab: AdminTab =
@@ -38,7 +39,7 @@ export function AdminPanelPage() {
   >(null);
 
   // Admin login form state
-  const [loginEmail, setLoginEmail] = useState('datiglonti@gmail.com');
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -51,7 +52,7 @@ export function AdminPanelPage() {
   const [commissionPct, setCommissionPct] = useState('5');
   const [minPayoutGel, setMinPayoutGel] = useState('20');
   const [defaultPrice, setDefaultPrice] = useState('1');
-  const [supportEmail, setSupportEmail] = useState('datiglonti@gmail.com');
+  const [supportEmail, setSupportEmail] = useState('');
   const [savingPlatform, setSavingPlatform] = useState(false);
   const [cleaningDemo, setCleaningDemo] = useState(false);
 
@@ -80,8 +81,13 @@ export function AdminPanelPage() {
 
   useEffect(() => {
     document.title = 'ადმინ-პანელი — BuyMeAKhinkali';
+    if (authLoading) return;
+    if (!user) {
+      navigate('/auth?mode=login&next=/admin', { replace: true });
+      return;
+    }
     loadOverview();
-  }, [loadOverview]);
+  }, [authLoading, user, navigate, loadOverview]);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -330,7 +336,7 @@ export function AdminPanelPage() {
         >
           <h2 className="m-0 font-bold text-[#2b1b14] text-[22px]">ადმინისტრატორის შესვლა</h2>
           <p className="m-0 text-[#7a675b] text-[14px] leading-[22px]">
-            შეიყვანე ადმინის ელფოსტა და პაროლი (მთავარი ადმინი: <code>datiglonti@gmail.com</code>).
+            შეიყვანე ადმინისტრატორის ელფოსტა და პაროლი.
           </p>
 
           <div className="flex flex-col gap-[6px]">

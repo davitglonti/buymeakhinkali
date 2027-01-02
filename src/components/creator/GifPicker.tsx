@@ -130,9 +130,21 @@ export function GifPicker({
               setSelectedGif('');
               setCustomGifUrl('');
             }}
-            className="text-[12px] font-bold text-[#c8312b] bg-transparent border-0 cursor-pointer"
+            className="inline-flex items-center gap-[4px] text-[12px] font-bold text-[#c8312b] bg-transparent border-0 cursor-pointer"
           >
-            მოშორება ✕
+            <span>მოშორება</span>
+            <svg
+              className="size-[12px] shrink-0"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
           </button>
         )}
       </div>

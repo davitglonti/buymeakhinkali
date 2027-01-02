@@ -555,8 +555,8 @@ export function CreatorPage() {
             </div>
           )}
           <h1 className="m-0 font-extrabold text-[#2b1b14] text-[26px] leading-tight text-center max-w-full px-[8px]">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-w-full">
-              <span className="truncate">{creator.name}</span>
+            <span className="inline-flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+              <span className="break-words">{creator.name}</span>
               {creator.verified && <VerifiedBadge size="md" />}
             </span>
           </h1>
@@ -585,8 +585,8 @@ export function CreatorPage() {
               )}
               <div className="flex flex-col gap-[6px] min-w-0">
                 <h1 className="m-0 font-extrabold text-[#2b1b14] text-[36px] leading-tight">
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-w-full">
-                    <span className="truncate">{creator.name}</span>
+                  <span className="inline-flex flex-wrap items-center gap-1.5 max-w-full">
+                    <span className="break-words">{creator.name}</span>
                     {creator.verified && <VerifiedBadge size="lg" />}
                   </span>
                 </h1>

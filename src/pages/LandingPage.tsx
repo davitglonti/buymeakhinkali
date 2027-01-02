@@ -85,7 +85,7 @@ export function LandingPage() {
       ? SUPRA_DISHES
       : SUPRA_DISHES.filter((d) => d.category === supraCategory);
   const visibleSupra =
-    supraCategory === 'all' && !showAllSupra ? filteredSupra.slice(0, 8) : filteredSupra;
+    supraCategory === 'all' && !showAllSupra ? filteredSupra.slice(0, 10) : filteredSupra;
 
   useEffect(() => {
     api
@@ -497,7 +497,7 @@ export function LandingPage() {
           მზად ხარ პირველი ხინკლისთვის?
         </h2>
         <p className="m-0 font-normal text-[#ffe3df] text-[16px] lg:text-[18px] leading-normal text-center">
-          გვერდის შექმნა უფასოა და 2 წუთს გრჩება.
+          გვერდის შექმნა უფასოა და 2 წუთი სჭირდება.
         </p>
         <LinkButton
           to={user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth'}
