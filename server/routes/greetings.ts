@@ -19,6 +19,7 @@ import type { AppEnv } from '../types';
 export const greetingRoutes = new Hono<AppEnv>();
 
 const greetingActionLimiter = rateLimit({ key: 'greeting-action', max: 20, windowMs: 15 * 60 * 1000 });
+const greetingReadLimiter = rateLimit({ key: 'greeting-read', max: 60, windowMs: 15 * 60 * 1000 });
 
 interface GreetingRow {
   id: string;
@@ -173,9 +174,9 @@ greetingRoutes.post('/creators/:slug/greetings', async (c) => {
 });
 
 // Public: Gift page (/g/:code)
-greetingRoutes.get('/greetings/:code', async (c) => {
+greetingRoutes.get('/greetings/:code', greetingReadLimiter, async (c) => {
   await autoConfirmExpiredGreetings();
-  const code = c.req.param('code').trim().toLowerCase();
+  const code = (c.req.param('code') || '').trim().toLowerCase();
   const res = await query<
     GreetingRow & {
       creator_name: string;

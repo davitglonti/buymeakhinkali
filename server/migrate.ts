@@ -41,6 +41,7 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT NOT NULL DEFAULT '';
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS media_share_enabled BOOLEAN NOT NULL DEFAULT TRUE;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS media_min_gel INTEGER NOT NULL DEFAULT 5;
+    ALTER TABLE creators ALTER COLUMN media_min_gel SET DEFAULT 5;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS media_max_seconds INTEGER NOT NULL DEFAULT 30;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS media_auto_approve BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE creators ADD COLUMN IF NOT EXISTS membership_enabled BOOLEAN NOT NULL DEFAULT TRUE;
@@ -69,6 +70,7 @@ export async function runMigrationsAndSeed(): Promise<void> {
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS replied_at TIMESTAMPTZ;
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS supporter_user_id UUID REFERENCES users(id) ON DELETE SET NULL;
     CREATE INDEX IF NOT EXISTS idx_supports_supporter_user_id ON supports(supporter_user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_supports_paid_at ON supports(creator_id, paid_at DESC) WHERE payment_status = 'paid';
     ALTER TABLE supports ADD COLUMN IF NOT EXISTS receipt_code TEXT;
     CREATE UNIQUE INDEX IF NOT EXISTS idx_supports_receipt_code ON supports(receipt_code) WHERE receipt_code IS NOT NULL;
     ALTER TABLE greetings ADD COLUMN IF NOT EXISTS dispute_reason TEXT NOT NULL DEFAULT '';
@@ -370,5 +372,13 @@ export async function runMigrationsAndSeed(): Promise<void> {
   }
 
   await backfillLegacyGoalsIfMissing();
+  await cleanupExpiredTokens();
   console.log(`[db] Migrated & seeded PostgreSQL (${getDbMode()})`);
+}
+
+export async function cleanupExpiredTokens(): Promise<void> {
+  await query(`DELETE FROM sessions WHERE expires_at < NOW()`);
+  await query(
+    `DELETE FROM password_resets WHERE expires_at < NOW() OR used_at IS NOT NULL`
+  );
 }

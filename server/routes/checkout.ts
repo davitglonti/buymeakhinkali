@@ -24,9 +24,11 @@ import { getClubTierLevel } from '../../src/utils/clubTier';
 import { getMessageMaxLength } from '../../src/utils/alertTiming';
 import { emitCreatorEvent, emitDonationAlert } from '../events';
 import { sendTelegramDonationNotice } from '../telegram';
+import { rateLimit } from '../rateLimit';
 import type { AppEnv } from '../types';
 
 export const checkoutRoutes = new Hono<AppEnv>();
+const receiptReadLimiter = rateLimit({ key: 'receipt-read', max: 60, windowMs: 15 * 60 * 1000 });
 
 function generateReceiptCode(): string {
   return crypto.randomBytes(6).toString('base64url');
@@ -162,7 +164,7 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
     if (creator.media_share_enabled === false) {
       return c.json({ error: 'ამ ავტორს ვიდეოს გაშვება გამორთული აქვს' }, 400);
     }
-    const minGel = creator.media_min_gel ?? 25;
+    const minGel = creator.media_min_gel ?? 5;
     if (amountGel < minGel) {
       return c.json(
         { error: `YouTube ვიდეოსთვის მინიმალური თანხაა ${minGel} ₾` },
@@ -408,7 +410,7 @@ checkoutRoutes.post('/webhooks/payment', async (c) => {
       // 4. Media Share queue entry (strictly respect media_auto_approve to prevent DMCA/copyright strikes)
       if (row.youtube_video_id) {
         const mediaId = crypto.randomUUID();
-        const minGel = Math.max(1, creator.media_min_gel ?? 25);
+        const minGel = Math.max(1, creator.media_min_gel ?? 5);
         const baseSeconds = creator.media_max_seconds ?? 30;
         const durationMultiplier =
           row.amount_gel >= minGel * 4 ? 4 : row.amount_gel >= minGel * 2 ? 2 : 1;
@@ -672,8 +674,8 @@ checkoutRoutes.post('/creators/:slug/memberships/subscribe', async (c) => {
 });
 
 // Public shareable receipt / gift card for a single paid support
-checkoutRoutes.get('/receipts/:code', async (c) => {
-  const code = c.req.param('code').trim();
+checkoutRoutes.get('/receipts/:code', receiptReadLimiter, async (c) => {
+  const code = (c.req.param('code') || '').trim();
   if (!code || !/^[A-Za-z0-9_-]{6,32}$/.test(code)) {
     return c.json({ error: 'ქვითარი ვერ მოიძებნა' }, 404);
   }

@@ -5,7 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getDbMode } from './db';
-import { runMigrationsAndSeed } from './migrate';
+import { cleanupExpiredTokens, runMigrationsAndSeed } from './migrate';
 import { authRoutes } from './routes/auth';
 import { creatorRoutes } from './routes/creators';
 import { checkoutRoutes } from './routes/checkout';
@@ -16,12 +16,21 @@ import { greetingRoutes } from './routes/greetings';
 import type { AppEnv } from './types';
 
 const app = new Hono<AppEnv>();
+const isProd = process.env.NODE_ENV === 'production';
+
+// Basic security headers (skip X-Frame-Options on /overlay/* so OBS / previews can embed freely)
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (!c.req.path.startsWith('/overlay/')) {
+    c.header('X-Frame-Options', 'SAMEORIGIN');
+  }
+});
 
 const allowedOrigins = new Set(
   [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost:3001',
+    ...(!isProd ? ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3001'] : []),
     ...(process.env.PUBLIC_APP_URL ? [process.env.PUBLIC_APP_URL.replace(/\/$/, '')] : []),
     ...(process.env.ALLOWED_ORIGINS
       ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim().replace(/\/$/, ''))
@@ -33,7 +42,7 @@ app.use(
   '/api/*',
   cors({
     origin: (origin) => {
-      if (!origin) return 'http://localhost:5173';
+      if (!origin) return isProd ? '' : 'http://localhost:5173';
       return allowedOrigins.has(origin) ? origin : '';
     },
     credentials: true,
@@ -66,12 +75,16 @@ app.use(
   })
 );
 
-// Serve built frontend in production when dist/ exists
+// Serve built frontend in production when dist/ exists (cache index.html in memory)
 const distDir = path.resolve(process.cwd(), 'dist');
-if (process.env.NODE_ENV === 'production' && fs.existsSync(distDir)) {
+if (isProd && fs.existsSync(distDir)) {
+  const indexHtmlPath = path.join(distDir, 'index.html');
+  const cachedIndexHtml = fs.existsSync(indexHtmlPath)
+    ? fs.readFileSync(indexHtmlPath, 'utf8')
+    : '';
   app.use('/*', serveStatic({ root: './dist' }));
   app.get('*', (c) => {
-    const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    const html = cachedIndexHtml || fs.readFileSync(indexHtmlPath, 'utf8');
     return c.html(html);
   });
 }
@@ -80,6 +93,15 @@ const port = Number(process.env.PORT || 3001);
 
 async function bootstrap() {
   await runMigrationsAndSeed();
+
+  // Periodically prune expired sessions and password reset tokens (every 6 hours)
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+  setInterval(() => {
+    cleanupExpiredTokens().catch((err) => {
+      console.error('[db] Token cleanup failed:', err);
+    });
+  }, SIX_HOURS_MS).unref();
+
   serve({ fetch: app.fetch, port }, (info) => {
     console.log(
       `[server] BuyMeAKhinkali API running on http://localhost:${info.port} (db: ${getDbMode()})`

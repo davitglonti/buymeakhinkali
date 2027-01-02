@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS creators (
   reward_min_khinkali INTEGER NOT NULL DEFAULT 3,
   telegram_chat_id TEXT NOT NULL DEFAULT '',
   media_share_enabled BOOLEAN NOT NULL DEFAULT FALSE,
-  media_min_gel INTEGER NOT NULL DEFAULT 25 CHECK (media_min_gel >= 1),
+  media_min_gel INTEGER NOT NULL DEFAULT 5 CHECK (media_min_gel >= 1),
   media_max_seconds INTEGER NOT NULL DEFAULT 30 CHECK (media_max_seconds >= 5 AND media_max_seconds <= 300),
   media_auto_approve BOOLEAN NOT NULL DEFAULT FALSE,
   membership_enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS supports (
 );
 
 CREATE INDEX IF NOT EXISTS idx_supports_creator_status ON supports(creator_id, payment_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_supports_paid_at ON supports(creator_id, paid_at DESC) WHERE payment_status = 'paid';
 
 CREATE TABLE IF NOT EXISTS payouts (
   id UUID PRIMARY KEY,
