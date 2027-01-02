@@ -93,6 +93,13 @@ checkoutRoutes.post('/creators/:slug/checkout', async (c) => {
   const tierLabel = parsed.data.tierLabel || '';
   const unitPrice = creator.khinkali_price;
   const amountGel = parsed.data.khinkaliCount * unitPrice;
+  const minDonationGel = Math.max(1, creator.min_donation_gel ?? 1);
+  if (amountGel < minDonationGel) {
+    return c.json(
+      { error: `მინიმალური დონაციაა ${minDonationGel} ₾` },
+      400
+    );
+  }
 
   // Validate optional GIF against allowlist and creator setting
   const gifUrl = parsed.data.gifUrl || '';

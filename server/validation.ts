@@ -63,6 +63,12 @@ export const profileUpdateSchema = z.object({
   tagline: z.string().trim().max(120),
   about: z.string().trim().max(1000),
   khinkaliPrice: z.coerce.number().int().min(1, 'ფასი უნდა იყოს მინიმუმ 1 ₾').max(500),
+  minDonationGel: z.coerce
+    .number()
+    .int()
+    .min(1, 'მინიმალური დონაცია უნდა იყოს მინ. 1 ₾')
+    .max(1000, 'მინიმალური დონაცია მაქს. 1000 ₾')
+    .optional(),
 });
 
 export const settingsUpdateSchema = z.object({

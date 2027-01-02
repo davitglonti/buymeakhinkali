@@ -51,6 +51,7 @@ export interface CreatorRow {
   about: string;
   avatar_url: string | null;
   khinkali_price: number;
+  min_donation_gel?: number;
   weekly_goal: number;
   account_holder: string;
   iban: string;
@@ -345,6 +346,7 @@ export function serializeCreator(
     about: creator.about,
     avatarUrl: creator.avatar_url,
     khinkaliPrice: creator.khinkali_price,
+    minDonationGel: Math.max(1, creator.min_donation_gel ?? 1),
     weeklyGoal: creator.weekly_goal,
     weeklyCurrent: stats?.weeklyCurrent ?? creator.opening_weekly_khinkali,
     goalTitle: creator.goal_title || 'ამ კვირის მიზანი',

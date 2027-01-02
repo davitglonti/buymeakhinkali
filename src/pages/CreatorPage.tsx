@@ -31,6 +31,11 @@ import {
 import { extractYouTubeId, getYouTubeThumb } from '../utils/youtube';
 import { applyClubDiscount, CLUB_TIER_META, getClubTierLevel, type ClubTierLevel } from '../utils/clubTier';
 import { getMessageMaxLength } from '../utils/alertTiming';
+import {
+  computeMinDishQty,
+  computeMinKhinkaliCount,
+  computePresetCounts,
+} from '../utils/donationLimits';
 import { useApp } from '../context/AppContext';
 import {
   api,
@@ -41,8 +46,6 @@ import {
   type ApiSupporter,
   type ApiTopDonor,
 } from '../lib/api';
-
-const PRESET_AMOUNTS = [1, 3, 5] as const;
 
 const GREETING_OCCASIONS = [
   '🎂 დაბადების დღე',
@@ -64,6 +67,7 @@ const EMPTY_CREATOR: ApiCreator = {
   about: '',
   avatarUrl: null,
   khinkaliPrice: 1,
+  minDonationGel: 1,
   weeklyGoal: 0,
   weeklyCurrent: 0,
   goalTitle: '',
@@ -223,6 +227,22 @@ export function CreatorPage() {
             res.creator.membershipTiers[1]?.id || res.creator.membershipTiers[0].id
           );
         }
+        const loadedMinGel = Math.max(1, res.creator.minDonationGel ?? 1);
+        const loadedPrice = Math.max(1, res.creator.khinkaliPrice ?? 1);
+        const loadedPresets = computePresetCounts(loadedMinGel, loadedPrice);
+        const loadedMinCount = computeMinKhinkaliCount(loadedMinGel, loadedPrice);
+        setCustomCount((prev) => {
+          const parsed = parseInt(prev, 10);
+          return String(Number.isNaN(parsed) || parsed < loadedMinCount ? Math.max(10, loadedMinCount) : parsed);
+        });
+        if (!hasValidInitialDish) {
+          setSelectedPreset(loadedMinCount <= 1 ? 3 : loadedPresets[0]);
+        } else if (initialDishParam && SUPRA_BY_ID[initialDishParam]) {
+          const initDishUnit = SUPRA_BY_ID[initialDishParam].defaultKhinkali * loadedPrice;
+          const initDishMinQty = computeMinDishQty(loadedMinGel, initDishUnit);
+          setDishQty(initDishMinQty);
+          setDishQtyInput(String(initDishMinQty));
+        }
         document.title = `${res.creator.name} — BuyMeAKhinkali`;
       })
       .catch((err) => {
@@ -239,7 +259,15 @@ export function CreatorPage() {
     };
   }, [slug]);
 
+  const minDonationGel = Math.max(1, creator.minDonationGel ?? 1);
+  const minKhinkaliCount = computeMinKhinkaliCount(minDonationGel, creator.khinkaliPrice);
+  const presetCounts = computePresetCounts(minDonationGel, creator.khinkaliPrice);
+
   const selectedDish = SUPRA_BY_ID[selectedDishId] ?? SUPRA_DISHES[0];
+  const selectedDishUnitGel = selectedDish.defaultKhinkali * creator.khinkaliPrice;
+  const selectedDishMinQty = computeMinDishQty(minDonationGel, selectedDishUnitGel);
+  const dishQtyPresets = [selectedDishMinQty, selectedDishMinQty + 1, selectedDishMinQty + 2];
+
   const mediaMinGel = Math.max(1, creator.mediaMinGel ?? 25);
   const mediaBaseSeconds = creator.mediaMaxSeconds ?? 30;
   const qeifiGel =
@@ -258,12 +286,12 @@ export function CreatorPage() {
       : selectedPreset === 'customTier' && selectedCustomTier
         ? selectedCustomTier.khinkaliCount
         : selectedPreset === 'supra'
-          ? selectedDish.defaultKhinkali * dishQty
+          ? selectedDish.defaultKhinkali * Math.max(selectedDishMinQty, dishQty)
           : selectedPreset === 'custom'
-            ? Math.max(1, parseInt(customCount, 10) || 1)
+            ? Math.max(minKhinkaliCount, parseInt(customCount, 10) || minKhinkaliCount)
             : typeof selectedPreset === 'number'
-              ? selectedPreset
-              : 3;
+              ? Math.max(minKhinkaliCount, selectedPreset)
+              : presetCounts[0];
   const activeTierLabel =
     supportMode === 'qeifi'
       ? `🎉 ქეიფი · ${qeifiDurationSec} წმ`
@@ -354,6 +382,10 @@ export function CreatorPage() {
         setError(`ქეიფის მინიმალური თანხაა ${mediaMinGel} ₾`);
         return;
       }
+    }
+    if (supportMode === 'once' && total < minDonationGel) {
+      setError(`მინიმალური დონაციაა ${minDonationGel} ₾ (${minKhinkaliCount} ხინკალი)`);
+      return;
     }
     setError(null);
     setCheckoutOpen(true);
@@ -1224,13 +1256,24 @@ export function CreatorPage() {
                 </div>
               ) : (
                 <>
-                  <p className="hidden lg:block m-0 font-normal text-[#7a675b] text-[16px] leading-normal">
+                  <p className="hidden lg:block m-0 font-normal text-[#7a675b] text-[16px] leading-normal tabular-nums">
                     1 ხინკალი = {creator.khinkaliPrice} ₾
+                    {minDonationGel > creator.khinkaliPrice && (
+                      <span className="text-[#c8312b] font-bold">
+                        {' '}
+                        · მინიმუმ {minDonationGel} ₾ ({minKhinkaliCount} ცალი)
+                      </span>
+                    )}
                   </p>
+                  {minDonationGel > creator.khinkaliPrice && (
+                    <p className="lg:hidden m-0 font-bold text-[#c8312b] text-[13px] leading-normal tabular-nums">
+                      მინიმალური მხარდაჭერა: {minDonationGel} ₾ ({minKhinkaliCount} ხინკალი)
+                    </p>
+                  )}
 
           {/* Equal-height Amounts */}
           <div className="flex gap-[8px] lg:gap-[10px] items-stretch w-full">
-            {PRESET_AMOUNTS.map((num) => {
+            {presetCounts.map((num) => {
               const active = selectedPreset === num;
               return (
                 <button
@@ -1291,13 +1334,24 @@ export function CreatorPage() {
 
           {selectedPreset === 'custom' && (
             <div className="flex flex-col gap-[8px] w-full">
-              <label className="font-bold text-[#2b1b14] text-[14px]">ხინკლის რაოდენობა</label>
+              <label className="font-bold text-[#2b1b14] text-[14px] tabular-nums">
+                ხინკლის რაოდენობა
+                {minKhinkaliCount > 1 && (
+                  <span className="font-normal text-[#7a675b]"> (მინ. {minKhinkaliCount})</span>
+                )}
+              </label>
               <input
                 type="number"
-                min={1}
+                min={minKhinkaliCount}
                 value={customCount}
                 onChange={(e) => setCustomCount(e.target.value)}
-                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
+                onBlur={() => {
+                  const parsed = parseInt(customCount, 10);
+                  if (Number.isNaN(parsed) || parsed < minKhinkaliCount) {
+                    setCustomCount(String(minKhinkaliCount));
+                  }
+                }}
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[16px] text-[#2b1b14] outline-none focus:border-[#c8312b] tabular-nums"
               />
             </div>
           )}
@@ -1314,18 +1368,23 @@ export function CreatorPage() {
                     selectedPreset === 'customTier' && selectedCustomTierId === tier.id;
                   const matched = findSupraDish(tier.title);
                   const tierPrice = tier.khinkaliCount * creator.khinkaliPrice;
+                  const belowMin = tierPrice < minDonationGel;
                   return (
                     <button
                       key={tier.id}
                       type="button"
+                      disabled={belowMin}
                       onClick={() => {
+                        if (belowMin) return;
                         setSelectedPreset('customTier');
                         setSelectedCustomTierId(tier.id);
                       }}
-                      className={`flex items-start gap-[8px] p-[11px] rounded-[14px] text-left transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(43,27,20,0.08)] active:scale-[0.98] cursor-pointer ${
-                        active
-                          ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)]'
-                          : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5]'
+                      className={`flex items-start gap-[8px] p-[11px] rounded-[14px] text-left transition-all duration-200 ${
+                        belowMin
+                          ? 'bg-[#f5eee4]/70 border border-[#e6d3b8] opacity-60 cursor-not-allowed'
+                          : active
+                            ? 'bg-[#fdecea] border-2 border-[#c8312b] scale-[1.02] shadow-[0_8px_20px_rgba(200,49,43,0.14)] cursor-pointer'
+                            : 'bg-[#fffdf9] border border-[#e6d3b8] hover:border-[#d9c3a5] hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(43,27,20,0.08)] active:scale-[0.98] cursor-pointer'
                       }`}
                     >
                       {matched ? (
@@ -1346,7 +1405,7 @@ export function CreatorPage() {
                             {tierPrice} ₾
                           </span>
                           <span className="rounded-[999px] bg-[#fbe9cf] px-[6px] py-[1px] text-[10px] font-bold text-[#7a675b] tabular-nums whitespace-nowrap">
-                            {tier.khinkaliCount} ცალი
+                            {belowMin ? `მინ. ${minDonationGel} ₾` : `${tier.khinkaliCount} ცალი`}
                           </span>
                         </div>
                       </div>
@@ -1386,6 +1445,7 @@ export function CreatorPage() {
               ).map((dish) => {
                 const active = selectedPreset === 'supra' && selectedDishId === dish.id;
                 const dishPrice = dish.defaultKhinkali * creator.khinkaliPrice;
+                const dishMinQty = computeMinDishQty(minDonationGel, dishPrice);
                 return (
                   <button
                     key={dish.id}
@@ -1393,6 +1453,9 @@ export function CreatorPage() {
                     onClick={() => {
                       setSelectedPreset('supra');
                       setSelectedDishId(dish.id);
+                      const nextQty = Math.max(dishMinQty, selectedDishId === dish.id ? dishQty : dishMinQty);
+                      setDishQty(nextQty);
+                      setDishQtyInput(String(nextQty));
                     }}
                     className={`relative flex flex-col items-center gap-[5px] p-[8px] rounded-[18px] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_22px_rgba(43,27,20,0.09)] active:scale-[0.97] text-center ${
                       dish.isVip
@@ -1424,7 +1487,7 @@ export function CreatorPage() {
                         dish.isVip ? 'text-[#b57909]' : active ? 'text-[#c8312b]' : 'text-[#7a675b]'
                       }`}
                     >
-                      {dishPrice} ₾
+                      {dishMinQty > 1 ? `${dishMinQty}× · ${dishPrice * dishMinQty} ₾` : `${dishPrice} ₾`}
                     </span>
                   </button>
                 );
@@ -1457,13 +1520,14 @@ export function CreatorPage() {
                     <p className="m-0 font-bold text-[#2b1b14] text-[13px] truncate">
                       {selectedDish.name}
                     </p>
-                    <p className="m-0 text-[12px] text-[#7a675b]">
-                      {selectedDish.defaultKhinkali * creator.khinkaliPrice} ₾ / ცალი
+                    <p className="m-0 text-[12px] text-[#7a675b] tabular-nums">
+                      {selectedDishUnitGel} ₾ / ცალი
+                      {selectedDishMinQty > 1 ? ` · მინ. ${selectedDishMinQty}×` : ''}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-[5px] shrink-0">
-                  {[1, 2, 3].map((q) => (
+                  {dishQtyPresets.map((q) => (
                     <button
                       key={q}
                       type="button"
@@ -1471,7 +1535,7 @@ export function CreatorPage() {
                         setDishQty(q);
                         setDishQtyInput(String(q));
                       }}
-                      className={`size-[30px] rounded-full font-bold text-[12px] transition-colors ${
+                      className={`size-[30px] rounded-full font-bold text-[12px] transition-colors tabular-nums ${
                         dishQty === q
                           ? 'bg-[#c8312b] text-white'
                           : 'bg-white border border-[#e6d3b8] text-[#2b1b14]'
@@ -1482,7 +1546,7 @@ export function CreatorPage() {
                   ))}
                   <input
                     type="number"
-                    min={1}
+                    min={selectedDishMinQty}
                     max={999}
                     inputMode="numeric"
                     aria-label="სუფრის კერძის რაოდენობა"
@@ -1491,20 +1555,22 @@ export function CreatorPage() {
                       const raw = e.target.value;
                       setDishQtyInput(raw);
                       const parsed = parseInt(raw, 10);
-                      if (!Number.isNaN(parsed) && parsed >= 1) {
+                      if (!Number.isNaN(parsed) && parsed >= selectedDishMinQty) {
                         setDishQty(Math.min(999, parsed));
                       }
                     }}
                     onBlur={() => {
                       const parsed = parseInt(dishQtyInput, 10);
                       const clamped =
-                        Number.isNaN(parsed) || parsed < 1 ? 1 : Math.min(999, parsed);
+                        Number.isNaN(parsed) || parsed < selectedDishMinQty
+                          ? selectedDishMinQty
+                          : Math.min(999, parsed);
                       setDishQty(clamped);
                       setDishQtyInput(String(clamped));
                     }}
                     placeholder="სხვა"
-                    className={`w-[54px] h-[30px] rounded-full bg-white text-center font-bold text-[12px] text-[#2b1b14] outline-none transition-colors px-[6px] ${
-                      ![1, 2, 3].includes(dishQty)
+                    className={`w-[54px] h-[30px] rounded-full bg-white text-center font-bold text-[12px] text-[#2b1b14] outline-none transition-colors px-[6px] tabular-nums ${
+                      !dishQtyPresets.includes(dishQty)
                         ? 'border-2 border-[#c8312b] text-[#c8312b]'
                         : 'border border-[#e6d3b8] focus:border-[#c8312b]'
                     }`}

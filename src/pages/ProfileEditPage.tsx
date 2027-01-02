@@ -8,6 +8,7 @@ import { QrCode, downloadQrSvg } from '../components/QrCode';
 import { QrPosterBuilder } from '../components/QrPosterBuilder';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
+import { computeMinKhinkaliCount, computePresetCounts } from '../utils/donationLimits';
 
 export function ProfileEditPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
@@ -18,6 +19,7 @@ export function ProfileEditPage() {
   const [tagline, setTagline] = useState('');
   const [about, setAbout] = useState('');
   const [price, setPrice] = useState('1');
+  const [minDonation, setMinDonation] = useState('1');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -38,6 +40,7 @@ export function ProfileEditPage() {
     setTagline(dashboard.creator.tagline);
     setAbout(dashboard.creator.about);
     setPrice(String(dashboard.creator.khinkaliPrice));
+    setMinDonation(String(Math.max(1, dashboard.creator.minDonationGel ?? 1)));
     setAvatarUrl(dashboard.creator.avatarUrl);
   }, [dashboard]);
 
@@ -52,6 +55,7 @@ export function ProfileEditPage() {
         tagline: tagline.trim(),
         about: about.trim(),
         khinkaliPrice: Math.max(1, parseInt(price, 10) || 1),
+        minDonationGel: Math.max(1, Math.min(1000, parseInt(minDonation, 10) || 1)),
       });
       await refreshDashboard();
       setSaved(true);
@@ -176,18 +180,74 @@ export function ProfileEditPage() {
             />
           </div>
 
-          <div className="flex flex-col gap-[8px]">
-            <label htmlFor="edit-price" className="font-bold text-[#2b1b14] text-[14px]">
-              ხინკლის ფასი (₾)
-            </label>
-            <input
-              id="edit-price"
-              type="number"
-              min={1}
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] w-full">
+            <div className="flex flex-col gap-[8px]">
+              <label htmlFor="edit-price" className="font-bold text-[#2b1b14] text-[14px]">
+                ხინკლის ფასი (₾)
+              </label>
+              <input
+                id="edit-price"
+                type="number"
+                min={1}
+                max={500}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b] tabular-nums"
+              />
+            </div>
+
+            <div className="flex flex-col gap-[8px]">
+              <label htmlFor="edit-min-donation" className="font-bold text-[#2b1b14] text-[14px]">
+                მინიმალური დონაცია (₾)
+              </label>
+              <input
+                id="edit-min-donation"
+                type="number"
+                min={1}
+                max={1000}
+                value={minDonation}
+                onChange={(e) => setMinDonation(e.target.value)}
+                className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b] tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-[8px] -mt-[6px]">
+            <div className="flex flex-wrap items-center gap-[6px]">
+              <span className="text-[12px] font-bold text-[#7a675b]">სწრაფი არჩევა:</span>
+              {[1, 3, 5, 10, 20].map((val) => {
+                const active = (parseInt(minDonation, 10) || 1) === val;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setMinDonation(String(val))}
+                    className={`rounded-[999px] px-[10px] py-[3px] text-[12px] font-bold border cursor-pointer transition-colors tabular-nums ${
+                      active
+                        ? 'bg-[#c8312b] border-[#c8312b] text-white'
+                        : 'bg-[#fff6e9] border-[#e6d3b8] text-[#2b1b14] hover:border-[#c8312b]/60'
+                    }`}
+                  >
+                    {val} ₾
+                  </button>
+                );
+              })}
+            </div>
+            {(() => {
+              const p = Math.max(1, parseInt(price, 10) || 1);
+              const m = Math.max(1, parseInt(minDonation, 10) || 1);
+              const minCnt = computeMinKhinkaliCount(m, p);
+              const presets = computePresetCounts(m, p);
+              return (
+                <p className="m-0 text-[12.5px] text-[#7a675b] tabular-nums">
+                  პირველი ოფცია შენს გვერდზე:{' '}
+                  <strong className="text-[#2b1b14]">
+                    {minCnt} ხინკალი ({minCnt * p} ₾)
+                  </strong>{' '}
+                  · სწრაფი ღილაკები: {presets.join(' / ')}
+                </p>
+              );
+            })()}
           </div>
         </div>
 

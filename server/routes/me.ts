@@ -174,8 +174,9 @@ meRoutes.patch('/profile', async (c) => {
          short_tagline = $3,
          about = $4,
          khinkali_price = $5,
+         min_donation_gel = COALESCE($6, min_donation_gel),
          updated_at = NOW()
-     WHERE user_id = $6
+     WHERE user_id = $7
      RETURNING *`,
     [
       parsed.data.name,
@@ -183,6 +184,7 @@ meRoutes.patch('/profile', async (c) => {
       shortTagline,
       parsed.data.about,
       parsed.data.khinkaliPrice,
+      parsed.data.minDonationGel ?? null,
       user.id,
     ]
   );

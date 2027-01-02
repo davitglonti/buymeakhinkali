@@ -130,6 +130,7 @@ export interface ApiCreator {
   about: string;
   avatarUrl: string | null;
   khinkaliPrice: number;
+  minDonationGel?: number;
   weeklyGoal: number;
   weeklyCurrent: number;
   goalTitle: string;
@@ -562,7 +563,13 @@ export const api = {
 
   // Creator dashboard, profile, settings
   getDashboard: () => request<ApiDashboardResponse>('/api/me/dashboard'),
-  updateProfile: (payload: { name: string; tagline: string; about: string; khinkaliPrice: number }) =>
+  updateProfile: (payload: {
+    name: string;
+    tagline: string;
+    about: string;
+    khinkaliPrice: number;
+    minDonationGel?: number;
+  }) =>
     request<{ creator: ApiCreator }>('/api/me/profile', {
       method: 'PATCH',
       body: JSON.stringify(payload),
