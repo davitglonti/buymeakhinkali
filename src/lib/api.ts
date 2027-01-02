@@ -447,6 +447,7 @@ export const api = {
       goals?: ApiGoal[];
       supporters: ApiSupporter[];
       topDonors: ApiTopDonor[];
+      weeklyTopDonors?: ApiTopDonor[];
       members?: ApiPublicMember[];
       activeTamada?: {
         id: string;

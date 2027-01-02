@@ -8,6 +8,7 @@ import { Button, LinkButton } from '../components/Button';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { TopDonorsCard } from '../components/TopDonorsCard';
+import { SharedSupraTable } from '../components/SharedSupraTable';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { GoalWidgetCard } from '../components/GoalWidgetCard';
@@ -106,6 +107,7 @@ export function CreatorPage() {
   const [creatorGoals, setCreatorGoals] = useState<ApiGoal[]>([]);
   const [supporters, setSupporters] = useState<ApiSupporter[]>([]);
   const [topDonors, setTopDonors] = useState<ApiTopDonor[]>([]);
+  const [weeklyTopDonors, setWeeklyTopDonors] = useState<ApiTopDonor[]>([]);
   const [members, setMembers] = useState<ApiPublicMember[]>([]);
   const [myClubTier, setMyClubTier] = useState<{
     membershipId?: string;
@@ -212,6 +214,7 @@ export function CreatorPage() {
         setCreatorGoals(res.goals ?? []);
         setSupporters(res.supporters);
         setTopDonors(res.topDonors ?? []);
+        setWeeklyTopDonors(res.weeklyTopDonors ?? []);
         setMembers(res.members ?? []);
         setMyClubTier(res.myClubTier ?? null);
         setActiveTamada(res.activeTamada ?? null);
@@ -711,8 +714,11 @@ export function CreatorPage() {
             </div>
           )}
 
-          {/* Top Donors Leaderboard */}
-          <TopDonorsCard donors={topDonors} limit={5} />
+          {/* Shared Supra Table */}
+          <SharedSupraTable supporters={supporters} tableSize={10} />
+
+          {/* Top Donors / Weekly Tamada Throne Leaderboard */}
+          <TopDonorsCard donors={topDonors} weeklyDonors={weeklyTopDonors} limit={5} />
 
           {/* Khinkali Club Active Members */}
           {members.length > 0 && (

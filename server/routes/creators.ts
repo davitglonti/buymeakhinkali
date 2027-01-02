@@ -4,6 +4,7 @@ import {
   autoConfirmExpiredGreetings,
   computeCreatorStats,
   computeTopDonors,
+  getTbilisiWeekStartIso,
   serializeCreator,
   type CreatorRow,
 } from '../ledger';
@@ -153,8 +154,13 @@ creatorRoutes.get('/:slug', async (c) => {
     }
   }
 
-  const [topDonors, activeGoals] = await Promise.all([
+  const [topDonors, weeklyTopDonors, activeGoals] = await Promise.all([
     computeTopDonors(creator.id, { includeHidden: false, limit: 5 }),
+    computeTopDonors(creator.id, {
+      includeHidden: false,
+      limit: 5,
+      sinceIso: getTbilisiWeekStartIso(),
+    }),
     listCreatorGoals(creator.id, { includeInactive: false }),
   ]);
 
@@ -219,6 +225,7 @@ creatorRoutes.get('/:slug', async (c) => {
       createdAt: m.created_at,
     })),
     topDonors,
+    weeklyTopDonors,
     activeTamada,
     myClubTier,
   });

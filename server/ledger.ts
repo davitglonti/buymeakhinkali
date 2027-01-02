@@ -536,12 +536,32 @@ function resolveClubLevel(tierId: string, tierTitle: string, monthlyGel: number)
   return 'bronze';
 }
 
+export function getTbilisiWeekStartIso(now: Date = new Date()): string {
+  // Asia/Tbilisi is fixed UTC+4 (no DST). Compute Monday 00:00 Tbilisi time.
+  const offsetMs = 4 * 60 * 60 * 1000;
+  const localMs = now.getTime() + offsetMs;
+  const local = new Date(localMs);
+  const day = local.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const diffToMonday = day === 0 ? 6 : day - 1;
+  local.setUTCDate(local.getUTCDate() - diffToMonday);
+  local.setUTCHours(0, 0, 0, 0);
+  return new Date(local.getTime() - offsetMs).toISOString();
+}
+
 export async function computeTopDonors(
   creatorId: string,
-  options?: { includeHidden?: boolean; limit?: number }
+  options?: { includeHidden?: boolean; limit?: number; sinceIso?: string }
 ): Promise<TopDonorSummary[]> {
   const includeHidden = Boolean(options?.includeHidden);
   const limit = options?.limit ?? 5;
+  const sinceIso = options?.sinceIso?.trim() || null;
+
+  const supportsParams: unknown[] = [creatorId];
+  let sinceClause = '';
+  if (sinceIso) {
+    supportsParams.push(sinceIso);
+    sinceClause = `AND COALESCE(paid_at, created_at) >= $${supportsParams.length}`;
+  }
 
   const [res, memRes] = await Promise.all([
     query<RawSupportForTopDonors>(
@@ -552,9 +572,9 @@ export async function computeTopDonors(
               COALESCE(tier_label, '') AS tier_label,
               COALESCE(paid_at, created_at) AS created_at
        FROM supports
-       WHERE creator_id = $1 AND payment_status = 'paid' ${includeHidden ? '' : 'AND hidden = FALSE'}
+       WHERE creator_id = $1 AND payment_status = 'paid' ${includeHidden ? '' : 'AND hidden = FALSE'} ${sinceClause}
        ORDER BY COALESCE(paid_at, created_at) DESC`,
-      [creatorId]
+      supportsParams
     ),
     query<{
       user_id: string | null;

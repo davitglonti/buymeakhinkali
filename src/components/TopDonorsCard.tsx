@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ApiTopDonor } from '../lib/api';
 import { SupraIllustration } from './SupraIllustration';
 import { findSupraDish, isTamadaVip } from '../data/supraCatalog';
@@ -5,6 +6,7 @@ import { CLUB_TIER_META } from '../utils/clubTier';
 
 interface TopDonorsCardProps {
   donors: ApiTopDonor[];
+  weeklyDonors?: ApiTopDonor[];
   limit?: number;
 }
 
@@ -27,12 +29,27 @@ function formatCompactItemLabel(label: string, count: number, isDish: boolean): 
   };
 }
 
-export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
-  const list = donors.slice(0, limit);
-  if (list.length === 0) return null;
+export function TopDonorsCard({ donors, weeklyDonors, limit = 5 }: TopDonorsCardProps) {
+  const hasWeeklySupport = weeklyDonors !== undefined;
+  const [period, setPeriod] = useState<'week' | 'all'>(
+    hasWeeklySupport && weeklyDonors.length > 0 ? 'week' : 'all'
+  );
 
-  const badgeStyle = (index: number, isVip: boolean, isGoldClub: boolean) => {
-    if (isVip || isGoldClub) {
+  const activePeriod = hasWeeklySupport ? period : 'all';
+  const sourceList = activePeriod === 'week' ? weeklyDonors ?? [] : donors;
+  const list = sourceList.slice(0, limit);
+
+  if (donors.length === 0 && (!weeklyDonors || weeklyDonors.length === 0)) {
+    return null;
+  }
+
+  const weeklyLeader = weeklyDonors && weeklyDonors.length > 0 ? weeklyDonors[0] : null;
+  const weeklyRunnerUp = weeklyDonors && weeklyDonors.length > 1 ? weeklyDonors[1] : null;
+  const gapToThrone =
+    weeklyLeader && weeklyRunnerUp ? Math.max(1, weeklyLeader.totalGel - weeklyRunnerUp.totalGel + 1) : null;
+
+  const badgeStyle = (index: number, isVip: boolean, isGoldClub: boolean, isWeeklyThrone: boolean) => {
+    if (isWeeklyThrone || isVip || isGoldClub) {
       return 'bg-gradient-to-br from-[#e2a92c] to-[#b57909] text-white ring-2 ring-[#ffd166]';
     }
     if (index === 0) return 'bg-[#f2a93b] text-white';
@@ -43,21 +60,70 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
 
   return (
     <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[18px] sm:p-[20px] md:px-[32px] md:py-[28px] flex flex-col gap-[16px] items-start w-full">
-      <div className="flex flex-wrap items-baseline justify-between w-full gap-x-[12px] gap-y-[2px]">
-        <h2 className="m-0 font-bold text-[#2b1b14] text-[18px] md:text-[20px] leading-normal whitespace-nowrap">
-          ტოპ დონატორები
-        </h2>
-        <span className="text-[12px] sm:text-[13px] font-bold text-[#7a675b] whitespace-nowrap">
-          ჯამური მხარდაჭერით
-        </span>
+      <div className="flex flex-wrap items-center justify-between w-full gap-[10px]">
+        <div className="flex flex-col gap-[2px] min-w-0">
+          <h2 className="m-0 font-bold text-[#2b1b14] text-[18px] md:text-[20px] leading-normal whitespace-nowrap">
+            {activePeriod === 'week' ? '👑 კვირის თამადის ტახტი' : 'ტოპ დონატორები'}
+          </h2>
+          <span className="text-[12px] sm:text-[13px] font-bold text-[#7a675b]">
+            {activePeriod === 'week'
+              ? weeklyLeader
+                ? gapToThrone
+                  ? `ტახტზე ასასვლელად საჭიროა ${weeklyLeader.totalGel + 1} ₾ (+${gapToThrone} ₾ მე-2 ადგილიდან)`
+                  : 'ამ კვირის ლიდერი — განახლდება ორშაბათს 00:00'
+                : 'ახალი კვირა დაიწყო — გახდი პირველი თამადა!'
+              : 'ჯამური მხარდაჭერით'}
+          </span>
+        </div>
+
+        {hasWeeklySupport && (
+          <div className="inline-flex items-center bg-[#fff6e9] border border-[#e6d3b8] rounded-[999px] p-[3px] shrink-0">
+            <button
+              type="button"
+              onClick={() => setPeriod('week')}
+              className={`rounded-[999px] px-[11px] py-[4px] text-[12px] font-bold border-0 cursor-pointer transition-colors whitespace-nowrap ${
+                activePeriod === 'week'
+                  ? 'bg-[#2b1b14] text-[#ffd166]'
+                  : 'bg-transparent text-[#7a675b] hover:text-[#2b1b14]'
+              }`}
+            >
+              ამ კვირას
+            </button>
+            <button
+              type="button"
+              onClick={() => setPeriod('all')}
+              className={`rounded-[999px] px-[11px] py-[4px] text-[12px] font-bold border-0 cursor-pointer transition-colors whitespace-nowrap ${
+                activePeriod === 'all'
+                  ? 'bg-[#c8312b] text-white'
+                  : 'bg-transparent text-[#7a675b] hover:text-[#2b1b14]'
+              }`}
+            >
+              სულ
+            </button>
+          </div>
+        )}
       </div>
 
+      {list.length === 0 ? (
+        <div className="w-full rounded-[18px] bg-[#fffaf0] border border-dashed border-[#d49617]/55 px-[16px] py-[18px] text-center flex flex-col items-center gap-[4px]">
+          <span className="text-[22px] leading-none" aria-hidden="true">
+            👑
+          </span>
+          <p className="m-0 font-bold text-[#2b1b14] text-[14px]">
+            ამ კვირის თამადის ტახტი თავისუფალია
+          </p>
+          <p className="m-0 text-[12px] text-[#7a675b]">
+            გაუგზავნე პირველი ხინკალი და დაიკავე კვირის პირველი ადგილი.
+          </p>
+        </div>
+      ) : (
       <div className="flex flex-col gap-[12px] w-full">
         {list.map((donor, idx) => {
           const items = donor.items && donor.items.length > 0 ? donor.items : null;
           const isVip = Boolean(
             donor.isTamada ?? items?.some((it) => isTamadaVip(it.label))
           );
+          const isWeeklyThrone = activePeriod === 'week' && idx === 0;
           const clubTier = donor.clubTier ?? null;
           const clubMeta = clubTier ? CLUB_TIER_META[clubTier] : null;
           const isGoldClub = clubTier === 'gold';
@@ -68,7 +134,7 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
             <div
               key={`${donor.name}-${idx}`}
               className={`flex items-start sm:items-center justify-between gap-[10px] rounded-[18px] px-[14px] sm:px-[16px] py-[12px] w-full ${
-                isVip || isGoldClub
+                isWeeklyThrone || isVip || isGoldClub
                   ? 'bg-gradient-to-r from-[#fffaf0] to-[#fdeec8] border-2 border-[#d49617]/75 shadow-[0_6px_18px_rgba(212,150,23,0.12)]'
                   : 'bg-[#fffdf9] border border-[#e6d3b8]/70'
               }`}
@@ -78,16 +144,22 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
                   className={`size-[32px] sm:size-[34px] rounded-full flex items-center justify-center shrink-0 font-black text-[13px] sm:text-[14px] mt-[2px] sm:mt-0 ${badgeStyle(
                     idx,
                     isVip,
-                    isGoldClub
+                    isGoldClub,
+                    isWeeklyThrone
                   )}`}
                 >
-                  {isVip || isGoldClub ? '👑' : idx + 1}
+                  {isWeeklyThrone || isVip || isGoldClub ? '👑' : idx + 1}
                 </div>
                 <div className="flex flex-col gap-[5px] min-w-0 flex-1">
                   <div className="flex items-center gap-[6px] flex-wrap">
                     <span className="font-bold text-[#2b1b14] text-[15px] md:text-[16px] truncate max-w-full">
                       {donor.name}
                     </span>
+                    {isWeeklyThrone && (
+                      <span className="inline-flex items-center rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[8px] py-[2px] text-[10px] font-black tracking-wide whitespace-nowrap">
+                        კვირის თამადა
+                      </span>
+                    )}
                     {clubMeta && (
                       <span
                         className={`inline-flex items-center rounded-[999px] px-[7px] py-[1px] text-[10px] font-black whitespace-nowrap ${clubMeta.badgeClass}`}
@@ -95,7 +167,7 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
                         {clubMeta.badge}
                       </span>
                     )}
-                    {isVip && (
+                    {isVip && !isWeeklyThrone && (
                       <span className="inline-flex items-center rounded-[999px] bg-[#2b1b14] text-[#ffd166] px-[8px] py-[2px] text-[10px] font-black tracking-wide whitespace-nowrap">
                         თამადა
                       </span>
@@ -163,6 +235,7 @@ export function TopDonorsCard({ donors, limit = 5 }: TopDonorsCardProps) {
           );
         })}
       </div>
+      )}
     </div>
   );
 }
