@@ -52,12 +52,20 @@ export async function createSession(c: Context, userId: string): Promise<string>
   return token;
 }
 
+export function hashResetToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 export async function destroySession(c: Context): Promise<void> {
   const token = getCookie(c, SESSION_COOKIE);
   if (token) {
     await query('DELETE FROM sessions WHERE token = $1', [token]);
   }
   deleteCookie(c, SESSION_COOKIE, { path: '/' });
+}
+
+export async function destroyUserSessions(userId: string): Promise<void> {
+  await query('DELETE FROM sessions WHERE user_id = $1', [userId]);
 }
 
 export async function getSessionUser(c: Context): Promise<AuthUser | null> {

@@ -208,7 +208,8 @@ export function AuthPage() {
                 id="auth-password"
                 type={showPassword ? 'text' : 'password'}
                 required
-                minLength={mode === 'signup' ? 6 : undefined}
+                minLength={mode === 'signup' ? 10 : undefined}
+                maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -236,7 +237,7 @@ export function AuthPage() {
             </div>
             {mode === 'signup' && (
               <span className="text-[12px] text-[#7a675b]">
-                პაროლის წესი: მინიმუმ 6 სიმბოლო (რეკომენდებულია ასოები და ციფრები).
+                პაროლის წესი: მინიმუმ 10 სიმბოლო (რეკომენდებულია ასოები, ციფრები და სიმბოლოები).
               </span>
             )}
           </div>

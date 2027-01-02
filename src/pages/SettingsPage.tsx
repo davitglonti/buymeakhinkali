@@ -230,10 +230,11 @@ export function SettingsPage() {
               id="new-pass"
               type="password"
               required
-              minLength={6}
+              minLength={10}
+              maxLength={128}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="მინიმუმ 6 სიმბოლო"
+              placeholder="მინიმუმ 10 სიმბოლო"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
           </div>

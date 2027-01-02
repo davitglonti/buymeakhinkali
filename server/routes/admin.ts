@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { query } from '../db';
-import { hashPassword, requireAdmin, verifyPassword } from '../auth';
+import { query, withTransaction } from '../db';
+import { createSession, hashPassword, requireAdmin, verifyPassword } from '../auth';
 import {
   autoConfirmExpiredGreetings,
   computeCreatorStats,
@@ -8,10 +8,12 @@ import {
   getPlatformSettings,
   type CreatorRow,
 } from '../ledger';
+import { rateLimit } from '../rateLimit';
 import { passwordChangeSchema, platformSettingsSchema } from '../validation';
 import type { AppEnv } from '../types';
 
 export const adminRoutes = new Hono<AppEnv>();
+const adminPasswordLimiter = rateLimit({ key: 'admin-password', max: 8, windowMs: 15 * 60 * 1000 });
 
 adminRoutes.use('*', requireAdmin);
 
@@ -275,7 +277,7 @@ adminRoutes.delete('/creators/:id', async (c) => {
   return c.json({ ok: true });
 });
 
-adminRoutes.post('/password', async (c) => {
+adminRoutes.post('/password', adminPasswordLimiter, async (c) => {
   const user = c.get('user');
   const body = await c.req.json().catch(() => null);
   const parsed = passwordChangeSchema.safeParse(body);
@@ -293,7 +295,11 @@ adminRoutes.post('/password', async (c) => {
   }
 
   const nextHash = await hashPassword(parsed.data.newPassword);
-  await query('UPDATE users SET password_hash = $1 WHERE id = $2', [nextHash, user.id]);
+  await withTransaction(async (tx) => {
+    await tx.query('UPDATE users SET password_hash = $1 WHERE id = $2', [nextHash, user.id]);
+    await tx.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+  });
+  await createSession(c, user.id);
   return c.json({ ok: true });
 });
 

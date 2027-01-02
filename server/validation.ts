@@ -46,16 +46,22 @@ export function normalizeSlug(raw: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+export const MIN_PASSWORD_LENGTH = 10;
+export const MAX_PASSWORD_LENGTH = 128;
+
 export const signupSchema = z.object({
   email: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
-  password: z.string().min(6, 'პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+  password: z
+    .string()
+    .min(MIN_PASSWORD_LENGTH, `პაროლი უნდა შედგებოდეს მინიმუმ ${MIN_PASSWORD_LENGTH} სიმბოლოსგან`)
+    .max(MAX_PASSWORD_LENGTH, 'პაროლი ძალიან გრძელია'),
   slug: z.string().trim().min(2, 'მიუთითეთ პირადი ბმული').max(60),
   name: z.string().trim().min(2).max(80).optional(),
 });
 
 export const loginSchema = z.object({
   email: z.string().trim().email('მიუთითეთ სწორი ელფოსტა'),
-  password: z.string().min(1, 'მიუთითეთ პაროლი'),
+  password: z.string().min(1, 'მიუთითეთ პაროლი').max(MAX_PASSWORD_LENGTH, 'პაროლი ძალიან გრძელია'),
 });
 
 export const profileUpdateSchema = z.object({
@@ -81,8 +87,11 @@ export const settingsUpdateSchema = z.object({
 });
 
 export const passwordChangeSchema = z.object({
-  currentPassword: z.string().min(1, 'მიუთითეთ მიმდინარე პაროლი'),
-  newPassword: z.string().min(6, 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+  currentPassword: z.string().min(1, 'მიუთითეთ მიმდინარე პაროლი').max(MAX_PASSWORD_LENGTH),
+  newPassword: z
+    .string()
+    .min(MIN_PASSWORD_LENGTH, `ახალი პაროლი უნდა შედგებოდეს მინიმუმ ${MIN_PASSWORD_LENGTH} სიმბოლოსგან`)
+    .max(MAX_PASSWORD_LENGTH, 'პაროლი ძალიან გრძელია'),
 });
 
 export const bankDetailsSchema = z.object({
@@ -255,8 +264,11 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  token: z.string().trim().min(16, 'არასწორი ბმული'),
-  newPassword: z.string().min(6, 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან'),
+  token: z.string().trim().min(16, 'არასწორი ბმული').max(256, 'არასწორი ბმული'),
+  newPassword: z
+    .string()
+    .min(MIN_PASSWORD_LENGTH, `ახალი პაროლი უნდა შედგებოდეს მინიმუმ ${MIN_PASSWORD_LENGTH} სიმბოლოსგან`)
+    .max(MAX_PASSWORD_LENGTH, 'პაროლი ძალიან გრძელია'),
 });
 
 export const webhookSchema = z.object({

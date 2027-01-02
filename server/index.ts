@@ -19,13 +19,50 @@ import type { AppEnv } from './types';
 const app = new Hono<AppEnv>();
 const isProd = process.env.NODE_ENV === 'production';
 
-// Basic security headers (skip X-Frame-Options on /overlay/* so OBS / previews can embed freely)
+const BASE_CSP_DIRECTIVES = [
+  "default-src 'self'",
+  isProd ? "script-src 'self'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  isProd
+    ? "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com"
+    : "connect-src 'self' ws: wss: http://localhost:* https://fonts.googleapis.com https://fonts.gstatic.com",
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+];
+
+// Security headers (skip X-Frame-Options / frame-ancestors on /overlay/* so OBS Studio can embed freely)
 app.use('*', async (c, next) => {
   await next();
+  const reqPath = c.req.path;
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (!c.req.path.startsWith('/overlay/')) {
-    c.header('X-Frame-Options', 'SAMEORIGIN');
+  c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+  if (reqPath.startsWith('/uploads/')) {
+    c.header('Content-Security-Policy', "default-src 'none'; sandbox");
+    c.header('Content-Disposition', 'inline');
+    c.header('Cache-Control', 'public, max-age=86400');
+  } else {
+    const directives = [...BASE_CSP_DIRECTIVES];
+    if (!reqPath.startsWith('/overlay/')) {
+      c.header('X-Frame-Options', 'SAMEORIGIN');
+      directives.push("frame-ancestors 'self'");
+    }
+    c.header('Content-Security-Policy', directives.join('; '));
+  }
+
+  // Send HSTS only over HTTPS so plain HTTP IP environments are never locked out
+  const isHttps =
+    c.req.header('x-forwarded-proto') === 'https' ||
+    Boolean(process.env.PUBLIC_APP_URL?.startsWith('https://')) ||
+    process.env.FORCE_HSTS === 'true';
+  if (isHttps) {
+    c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
 });
 

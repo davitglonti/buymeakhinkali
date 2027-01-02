@@ -6,6 +6,7 @@ import {
   destroySession,
   getSessionUser,
   hashPassword,
+  hashResetToken,
   verifyPassword,
 } from '../auth';
 import {
@@ -214,11 +215,12 @@ authRoutes.post('/forgot-password', resetLimiter, async (c) => {
   }
 
   const token = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashResetToken(token);
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
 
   await query('DELETE FROM password_resets WHERE user_id = $1 AND used_at IS NULL', [user.id]);
   await query('INSERT INTO password_resets (token, user_id, expires_at) VALUES ($1, $2, $3)', [
-    token,
+    tokenHash,
     user.id,
     expiresAt.toISOString(),
   ]);
@@ -261,11 +263,12 @@ authRoutes.post('/reset-password', resetLimiter, async (c) => {
     return c.json({ error: parsed.error.issues[0]?.message || 'არასწორი მონაცემები' }, 400);
   }
 
+  const tokenHash = hashResetToken(parsed.data.token);
   const res = await query<{ token: string; user_id: string }>(
     `SELECT token, user_id
      FROM password_resets
      WHERE token = $1 AND used_at IS NULL AND expires_at > NOW()`,
-    [parsed.data.token]
+    [tokenHash]
   );
 
   const row = res.rows[0];

@@ -382,4 +382,5 @@ export async function cleanupExpiredTokens(): Promise<void> {
   await query(
     `DELETE FROM password_resets WHERE expires_at < NOW() OR used_at IS NOT NULL`
   );
+  await query(`DELETE FROM rate_limits WHERE reset_at < NOW()`);
 }

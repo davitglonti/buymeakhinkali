@@ -146,10 +146,11 @@ export function AdminSettingsTab({
             <input
               type="password"
               required
-              minLength={6}
+              minLength={10}
+              maxLength={128}
               value={newPass}
               onChange={(e) => onNewPassChange(e.target.value)}
-              placeholder="მინიმუმ 6 სიმბოლო"
+              placeholder="მინიმუმ 10 სიმბოლო"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
             />
           </div>

@@ -16,8 +16,8 @@ export function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      setError('პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან');
+    if (password.length < 10) {
+      setError('პაროლი უნდა შედგებოდეს მინიმუმ 10 სიმბოლოსგან');
       return;
     }
     if (password !== confirm) {
@@ -73,10 +73,11 @@ export function ResetPasswordPage() {
                 id="reset-pass"
                 type="password"
                 required
-                minLength={6}
+                minLength={10}
+                maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="მინიმუმ 6 სიმბოლო"
+                placeholder="მინიმუმ 10 სიმბოლო"
                 className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
               />
             </div>
@@ -89,7 +90,8 @@ export function ResetPasswordPage() {
                 id="reset-confirm"
                 type="password"
                 required
-                minLength={6}
+                minLength={10}
+                maxLength={128}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="••••••••"

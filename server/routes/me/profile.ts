@@ -1,9 +1,12 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
-import { query } from '../../db';
-import { hashPassword, verifyPassword } from '../../auth';
+import { query, withTransaction } from '../../db';
+import { createSession, hashPassword, verifyPassword } from '../../auth';
 import { computeCreatorStats, serializeCreator, type CreatorRow } from '../../ledger';
+import { rateLimit } from '../../rateLimit';
+import { MAX_AVATAR_BYTES, sanitizeAvatarImage } from '../../uploadSecurity';
 import {
   bankDetailsSchema,
   normalizeSlug,
@@ -16,6 +19,9 @@ import type { AppEnv } from '../../types';
 import { getCreatorForUser } from './helpers';
 
 export const profileRoutes = new Hono<AppEnv>();
+
+const passwordChangeLimiter = rateLimit({ key: 'me-password', max: 8, windowMs: 15 * 60 * 1000 });
+const avatarUploadLimiter = rateLimit({ key: 'me-avatar', max: 15, windowMs: 15 * 60 * 1000 });
 
 profileRoutes.patch('/profile', async (c) => {
   const user = c.get('user');
@@ -60,7 +66,7 @@ profileRoutes.patch('/profile', async (c) => {
   return c.json({ creator: serializeCreator(updated, stats) });
 });
 
-profileRoutes.post('/avatar', async (c) => {
+profileRoutes.post('/avatar', avatarUploadLimiter, async (c) => {
   const user = c.get('user');
   const creator = await getCreatorForUser(user.id);
   if (!creator) {
@@ -72,33 +78,48 @@ profileRoutes.post('/avatar', async (c) => {
   if (!(file instanceof File)) {
     return c.json({ error: 'ფაილი არ არის არჩეული' }, 400);
   }
-
-  const allowedTypes: Record<string, string> = {
-    'image/png': 'png',
-    'image/jpeg': 'jpg',
-    'image/webp': 'webp',
-    'image/gif': 'gif',
-  };
-  const ext = allowedTypes[file.type];
-  if (!ext) {
-    return c.json({ error: 'დაშვებულია მხოლოდ PNG, JPG, WEBP ან GIF' }, 400);
+  if (file.size === 0) {
+    return c.json({ error: 'ფაილი ცარიელია' }, 400);
   }
-  if (file.size > 5 * 1024 * 1024) {
+  if (file.size > MAX_AVATAR_BYTES) {
     return c.json({ error: 'ფაილის ზომა არ უნდა აღემატებოდეს 5 MB-ს' }, 400);
+  }
+
+  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  let sanitized;
+  try {
+    sanitized = await sanitizeAvatarImage(rawBuffer);
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'FILE_TOO_LARGE') {
+      return c.json({ error: 'ფაილის ზომა არ უნდა აღემატებოდეს 5 MB-ს' }, 400);
+    }
+    return c.json(
+      { error: 'ფაილი არასწორი ან დაზიანებულია — დაშვებულია მხოლოდ PNG, JPG, WEBP ან GIF სურათი' },
+      400
+    );
   }
 
   const uploadsDir = path.resolve(process.cwd(), 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
-  const filename = `${creator.slug}-${Date.now()}.${ext}`;
+  const filename = `${crypto.randomUUID()}.${sanitized.ext}`;
   const fullPath = path.join(uploadsDir, filename);
-  const buffer = Buffer.from(await file.arrayBuffer());
-  fs.writeFileSync(fullPath, buffer);
+  fs.writeFileSync(fullPath, sanitized.buffer);
 
   const avatarUrl = `/uploads/${filename}`;
   await query('UPDATE creators SET avatar_url = $1, updated_at = NOW() WHERE id = $2', [
     avatarUrl,
     creator.id,
   ]);
+
+  // Best-effort cleanup of the previous local avatar file
+  if (creator.avatar_url && creator.avatar_url.startsWith('/uploads/')) {
+    const prevName = path.basename(creator.avatar_url);
+    const prevPath = path.join(uploadsDir, prevName);
+    if (prevPath !== fullPath && prevPath.startsWith(uploadsDir + path.sep)) {
+      fs.unlink(prevPath, () => {});
+    }
+  }
 
   return c.json({ avatarUrl });
 });
@@ -184,7 +205,7 @@ profileRoutes.patch('/settings', async (c) => {
   return c.json({ creator: serializeCreator(updated, stats) });
 });
 
-profileRoutes.post('/password', async (c) => {
+profileRoutes.post('/password', passwordChangeLimiter, async (c) => {
   const user = c.get('user');
   const body = await c.req.json().catch(() => null);
   const parsed = passwordChangeSchema.safeParse(body);
@@ -202,6 +223,11 @@ profileRoutes.post('/password', async (c) => {
   }
 
   const nextHash = await hashPassword(parsed.data.newPassword);
-  await query('UPDATE users SET password_hash = $1 WHERE id = $2', [nextHash, user.id]);
+  await withTransaction(async (tx) => {
+    await tx.query('UPDATE users SET password_hash = $1 WHERE id = $2', [nextHash, user.id]);
+    await tx.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+  });
+  await createSession(c, user.id);
+
   return c.json({ ok: true });
 });
