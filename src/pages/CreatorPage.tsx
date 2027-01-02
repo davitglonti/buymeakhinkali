@@ -536,6 +536,7 @@ export function CreatorPage() {
   const socialLinks = [
     { label: 'Instagram', url: creator.socialInstagram },
     { label: 'YouTube', url: creator.socialYoutube },
+    { label: 'Twitch', url: creator.socialTwitch || '' },
     { label: 'TikTok', url: creator.socialTiktok },
   ].filter((s) => s.url.trim().length > 0);
 

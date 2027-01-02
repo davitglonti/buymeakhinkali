@@ -58,6 +58,15 @@ export interface CreatorRow {
   social_instagram?: string;
   social_youtube?: string;
   social_tiktok?: string;
+  social_twitch?: string;
+  youtube_channel_id?: string;
+  is_live?: boolean;
+  live_platform?: string;
+  live_url?: string;
+  live_title?: string;
+  live_viewer_count?: number;
+  live_started_at?: string | null;
+  live_checked_at?: string | null;
   verified?: boolean;
   suspended?: boolean;
   goal_title?: string;
@@ -374,6 +383,13 @@ export function serializeCreator(
     socialInstagram: creator.social_instagram || '',
     socialYoutube: creator.social_youtube || '',
     socialTiktok: creator.social_tiktok || '',
+    socialTwitch: creator.social_twitch || '',
+    isLive: Boolean(creator.is_live),
+    livePlatform: creator.live_platform || '',
+    liveUrl: creator.live_url || '',
+    liveTitle: creator.live_title || '',
+    liveViewerCount: Number(creator.live_viewer_count ?? 0),
+    liveStartedAt: creator.live_started_at || null,
     accountHolder: options?.includePrivate ? creator.account_holder : '',
     iban: options?.includePrivate ? creator.iban : '',
   };

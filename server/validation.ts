@@ -84,6 +84,7 @@ export const settingsUpdateSchema = z.object({
   socialInstagram: z.string().trim().max(200).optional().default(''),
   socialYoutube: z.string().trim().max(200).optional().default(''),
   socialTiktok: z.string().trim().max(200).optional().default(''),
+  socialTwitch: z.string().trim().max(200).optional().default(''),
 });
 
 export const passwordChangeSchema = z.object({

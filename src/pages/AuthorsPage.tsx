@@ -5,11 +5,12 @@ import { PublicFooter } from '../components/PublicFooter';
 import { SkeletonBlock } from '../components/Skeleton';
 import { SupraIllustration } from '../components/SupraIllustration';
 import { VerifiedBadge } from '../components/VerifiedBadge';
+import { LiveBadge } from '../components/LiveBadge';
 import { BrandEmoji } from '../utils/brandEmojis';
 import { SUPRA_DISHES } from '../data/supraCatalog';
 import { api, type ApiDirectoryCreator } from '../lib/api';
 
-type AuthorTab = 'top' | 'newest';
+type AuthorTab = 'top' | 'newest' | 'live';
 
 const NEW_CREATOR_DAYS = 14;
 function isRecentlyJoined(createdAt?: string): boolean {
@@ -59,7 +60,10 @@ export function AuthorsPage() {
     );
   };
 
-  const activeList = (tab === 'top' ? topCreators : newestCreators).filter(matches);
+  const liveCreators = topCreators.filter((c) => c.isLive);
+  const activeList = (
+    tab === 'live' ? liveCreators : tab === 'top' ? topCreators : newestCreators
+  ).filter(matches);
 
   const rankBadgeClass = (index: number) => {
     if (index === 0) return 'bg-[#c8312b] text-white';
@@ -126,7 +130,11 @@ export function AuthorsPage() {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[12px] w-full lg:w-auto">
               {/* Only 2 clean tabs: Top Authors & Newly Added */}
-              <div className="grid grid-cols-2 sm:inline-flex bg-white border border-[#e6d3b8] rounded-[999px] p-[4px] sm:p-[5px] gap-[4px] w-full sm:w-auto">
+              <div
+                className={`grid ${
+                  liveCreators.length > 0 ? 'grid-cols-3' : 'grid-cols-2'
+                } sm:inline-flex bg-white border border-[#e6d3b8] rounded-[999px] p-[4px] sm:p-[5px] gap-[4px] w-full sm:w-auto`}
+              >
                 <button
                   type="button"
                   onClick={() => setTab('top')}
@@ -147,8 +155,26 @@ export function AuthorsPage() {
                       : 'bg-transparent text-[#2b1b14] hover:bg-[#fbe9cf]'
                   }`}
                 >
-                  ახალდამატებულები
+                  ახალი
                 </button>
+                {liveCreators.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('live')}
+                    className={`rounded-[999px] px-[10px] sm:px-[18px] py-[9px] sm:py-[10px] text-[13px] sm:text-[15px] font-bold text-center whitespace-nowrap transition-colors inline-flex items-center justify-center gap-[6px] ${
+                      tab === 'live'
+                        ? 'bg-[#c8312b] text-white'
+                        : 'bg-transparent text-[#c8312b] hover:bg-[#fdecea]'
+                    }`}
+                  >
+                    <span
+                      className={`size-[7px] rounded-full shrink-0 animate-pulse ${
+                        tab === 'live' ? 'bg-white' : 'bg-[#c8312b]'
+                      }`}
+                    />
+                    ლაივში ({liveCreators.length})
+                  </button>
+                )}
               </div>
 
               <input
@@ -205,27 +231,35 @@ export function AuthorsPage() {
                 <Link
                   key={c.id}
                   to={selectedDish ? `/${c.slug}?dish=${selectedDish.id}` : `/${c.slug}`}
-                  className="group bg-white border border-[#e6d3b8] rounded-[24px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:border-[#c8312b]/50 hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)]"
+                  className={`group bg-white rounded-[24px] p-[26px] flex flex-col gap-[18px] no-underline transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_32px_rgba(43,27,20,0.07)] border ${
+                    c.isLive
+                      ? 'border-[#c8312b]/60 ring-1 ring-[#c8312b]/20'
+                      : 'border-[#e6d3b8] hover:border-[#c8312b]/50'
+                  }`}
                 >
-                  {/* Top row: Rank / New pill + Khinkali counter */}
+                  {/* Top row: Rank / New / Live pill + Khinkali counter */}
                   <div className="flex items-center justify-between gap-[10px]">
-                    {tab === 'top' ? (
-                      <span
-                        className={`inline-flex items-center justify-center rounded-[999px] px-[12px] py-[4px] text-[13px] font-black ${rankBadgeClass(
-                          idx
-                        )}`}
-                      >
-                        #{idx + 1}
-                      </span>
-                    ) : isRecentlyJoined(c.createdAt) ? (
-                      <span className="inline-flex items-center rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[12px] py-[4px] text-[13px] font-bold">
-                        ახალი
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] text-[#7a675b] px-[12px] py-[4px] text-[12px] font-bold">
-                        ავტორი
-                      </span>
-                    )}
+                    <div className="flex items-center gap-[6px] min-w-0">
+                      {c.isLive ? (
+                        <LiveBadge platform={c.livePlatform} viewerCount={c.liveViewerCount} compact />
+                      ) : tab === 'top' ? (
+                        <span
+                          className={`inline-flex items-center justify-center rounded-[999px] px-[12px] py-[4px] text-[13px] font-black ${rankBadgeClass(
+                            idx
+                          )}`}
+                        >
+                          #{idx + 1}
+                        </span>
+                      ) : isRecentlyJoined(c.createdAt) ? (
+                        <span className="inline-flex items-center rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[12px] py-[4px] text-[13px] font-bold">
+                          ახალი
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8] text-[#7a675b] px-[12px] py-[4px] text-[12px] font-bold">
+                          ავტორი
+                        </span>
+                      )}
+                    </div>
 
                     <span className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#fff6e9] border border-[#e6d3b8]/80 px-[12px] py-[4px] text-[13px] font-bold text-[#2b1b14] tabular-nums">
                       <img src="/assets/khinkali-mobile-24.svg" alt="" className="size-[16px]" />

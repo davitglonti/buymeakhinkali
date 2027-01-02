@@ -162,6 +162,13 @@ export interface ApiCreator {
   socialInstagram: string;
   socialYoutube: string;
   socialTiktok: string;
+  socialTwitch?: string;
+  isLive?: boolean;
+  livePlatform?: 'twitch' | 'youtube' | '';
+  liveUrl?: string;
+  liveTitle?: string;
+  liveViewerCount?: number;
+  liveStartedAt?: string | null;
   overlayKey?: string;
   ttsEnabled?: boolean;
   rewardUrl?: string;
@@ -581,6 +588,7 @@ export const api = {
     socialInstagram: string;
     socialYoutube: string;
     socialTiktok: string;
+    socialTwitch?: string;
   }) =>
     request<{ creator: ApiCreator }>('/api/me/settings', {
       method: 'PATCH',

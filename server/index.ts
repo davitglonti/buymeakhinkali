@@ -14,6 +14,8 @@ import { meRoutes } from './routes/me';
 import { adminRoutes } from './routes/admin';
 import { overlayRoutes } from './routes/overlay';
 import { greetingRoutes } from './routes/greetings';
+import { liveRoutes } from './routes/live';
+import { startLiveStatusPoller } from './liveStatus';
 import type { AppEnv } from './types';
 
 const app = new Hono<AppEnv>();
@@ -103,6 +105,7 @@ app.route('/api', checkoutRoutes);
 app.route('/api/me', meRoutes);
 app.route('/api/admin', adminRoutes);
 app.route('/api/overlay', overlayRoutes);
+app.route('/api/live', liveRoutes);
 app.route('/api', greetingRoutes);
 
 // Serve uploaded avatars
@@ -209,6 +212,9 @@ async function bootstrap() {
       console.error('[db] Token cleanup failed:', err);
     });
   }, SIX_HOURS_MS).unref();
+
+  // Start automatic Twitch & YouTube live status checker
+  startLiveStatusPoller();
 
   serve({ fetch: app.fetch, port }, (info) => {
     console.log(

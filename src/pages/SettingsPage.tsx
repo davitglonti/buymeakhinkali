@@ -16,6 +16,7 @@ export function SettingsPage() {
   const [instagram, setInstagram] = useState('');
   const [youtube, setYoutube] = useState('');
   const [tiktok, setTiktok] = useState('');
+  const [twitch, setTwitch] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -40,6 +41,7 @@ export function SettingsPage() {
     setInstagram(dashboard.creator.socialInstagram || '');
     setYoutube(dashboard.creator.socialYoutube || '');
     setTiktok(dashboard.creator.socialTiktok || '');
+    setTwitch(dashboard.creator.socialTwitch || '');
   }, [dashboard]);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -54,6 +56,7 @@ export function SettingsPage() {
         socialInstagram: instagram.trim(),
         socialYoutube: youtube.trim(),
         socialTiktok: tiktok.trim(),
+        socialTwitch: twitch.trim(),
       });
       await Promise.all([refreshDashboard(), refreshAuth()]);
       setToast('პარამეტრები შენახულია.');
@@ -177,6 +180,23 @@ export function SettingsPage() {
               placeholder="https://youtube.com/@nika"
               className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
             />
+          </div>
+
+          <div className="flex flex-col gap-[8px]">
+            <label htmlFor="settings-tw" className="font-bold text-[#2b1b14] text-[14px]">
+              Twitch (არასავალდებულო)
+            </label>
+            <input
+              id="settings-tw"
+              type="text"
+              value={twitch}
+              onChange={(e) => setTwitch(e.target.value)}
+              placeholder="https://twitch.tv/nika"
+              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[14px] text-[16px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
+            />
+            <span className="text-[12px] text-[#7a675b]">
+              YouTube-ისა და Twitch-ის არხების მითითებისას ლაივ-სტატუსი ავტომატურად განახლდება პროფილსა და ავტორების სიაში.
+            </span>
           </div>
 
           <div className="flex flex-col gap-[8px]">

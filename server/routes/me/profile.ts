@@ -7,6 +7,7 @@ import { createSession, hashPassword, verifyPassword } from '../../auth';
 import { computeCreatorStats, serializeCreator, type CreatorRow } from '../../ledger';
 import { rateLimit } from '../../rateLimit';
 import { MAX_AVATAR_BYTES, sanitizeAvatarImage } from '../../uploadSecurity';
+import { checkCreatorLiveNow } from '../../liveStatus';
 import {
   bankDetailsSchema,
   normalizeSlug,
@@ -174,6 +175,17 @@ profileRoutes.patch('/settings', async (c) => {
     return c.json({ error: 'ეს პირადი ბმული უკვე დაკავებულია' }, 409);
   }
 
+  const existingRes = await query<{ social_youtube: string; social_twitch: string }>(
+    'SELECT social_youtube, social_twitch FROM creators WHERE user_id = $1 LIMIT 1',
+    [user.id]
+  );
+  const prevYt = (existingRes.rows[0]?.social_youtube || '').trim();
+  const prevTw = (existingRes.rows[0]?.social_twitch || '').trim();
+  const nextYt = parsed.data.socialYoutube.trim();
+  const nextTw = parsed.data.socialTwitch.trim();
+  const ytChanged = prevYt !== nextYt;
+  const twChanged = prevTw !== nextTw;
+
   const res = await query<CreatorRow>(
     `UPDATE creators
      SET slug = $1,
@@ -182,23 +194,31 @@ profileRoutes.patch('/settings', async (c) => {
          social_instagram = $4,
          social_youtube = $5,
          social_tiktok = $6,
+         social_twitch = $7,
+         youtube_channel_id = CASE WHEN $9 THEN '' ELSE youtube_channel_id END,
          updated_at = NOW()
-     WHERE user_id = $7
+     WHERE user_id = $8
      RETURNING *`,
     [
       slug,
       parsed.data.weeklyGoal,
       parsed.data.goalUnit || 'ხინკალი',
       parsed.data.socialInstagram,
-      parsed.data.socialYoutube,
+      nextYt,
       parsed.data.socialTiktok,
+      nextTw,
       user.id,
+      ytChanged,
     ]
   );
 
   const updated = res.rows[0];
   if (!updated) {
     return c.json({ error: 'პროფილი ვერ მოიძებნა' }, 404);
+  }
+
+  if (ytChanged || twChanged) {
+    void checkCreatorLiveNow(updated.id).catch(() => {});
   }
 
   const stats = await computeCreatorStats(updated);

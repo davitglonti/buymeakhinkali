@@ -50,11 +50,13 @@ creatorRoutes.get('/', async (c) => {
   const topCreators = [...enriched].sort(
     (a, b) => b.monthlyKhinkali - a.monthlyKhinkali || b.totalReceivedGel - a.totalReceivedGel
   );
+  const liveCount = enriched.filter((c) => c.isLive).length;
 
   return c.json({
     creators: topCreators,
     topCreators,
     newestCreators,
+    liveCount,
   });
 });
 
