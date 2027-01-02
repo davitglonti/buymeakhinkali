@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { ModerationCard } from '../components/widgets/ModerationCard';
 import { AlertTiersCard } from '../components/widgets/AlertTiersCard';
-import { renderMessageWithEmojis } from '../utils/brandEmojis';
+import { OverlaysTab } from '../components/widgets/OverlaysTab';
+import { MediaQueueTab } from '../components/widgets/MediaQueueTab';
+import { ClubSettingsTab } from '../components/widgets/ClubSettingsTab';
+import { ExtrasSettingsTab } from '../components/widgets/ExtrasSettingsTab';
 import { useApp } from '../context/AppContext';
 import {
   api,
@@ -15,7 +18,6 @@ import {
   type ApiMembershipTier,
   type ApiPendingAlert,
 } from '../lib/api';
-import { getYouTubeThumb } from '../utils/youtube';
 
 type WidgetTab = 'alerts' | 'media' | 'club' | 'safety';
 
@@ -316,600 +318,100 @@ export function WidgetsPage() {
 
       {/* TAB 1: OBS Live Overlays */}
       {activeTab === 'alerts' && (
-      <>
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[20px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              OBS / YouTube / Twitch Live ვიჯეტები
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              ჩასვი Browser Source-ში OBS Studio-ში — რეალურ დროში აჩვენებს ხინკლის ალერტს და მიზანს.
-            </p>
-          </div>
-          <Button onClick={handleTestAlert} disabled={testingAlert} variant="secondary">
-            {testingAlert ? 'იგზავნება...' : 'სატესტო ალერტის გაშვება'}
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
-          {/* Alert Overlay Box */}
-          <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px]">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#2b1b14] text-[15px]">1. Live Alert Overlay</span>
-              <a
-                href={`${alertUrl}&preview=1`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-              >
-                პრევიუ ↗
-              </a>
-            </div>
-            <input
-              readOnly
-              value={alertUrl}
-              className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[10px] text-[13px] text-[#7a675b] w-full outline-none"
-            />
-            <div className="flex items-center justify-between gap-[10px] pt-[2px]">
-              <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={ttsEnabled}
-                  onChange={(e) => setTtsEnabled(e.target.checked)}
-                  className="size-[16px] accent-[#c8312b]"
-                />
-                ხმით წაკითხვა (TTS)
-              </label>
-              <button
-                type="button"
-                onClick={() => copyText('alert', alertUrl)}
-                className="rounded-[999px] bg-[#fbe9cf] px-[14px] py-[6px] text-[13px] font-bold text-[#c8312b]"
-              >
-                {copiedKey === 'alert' ? 'დაკოპირდა' : 'ბმულის კოპირება'}
-              </button>
-            </div>
-          </div>
-
-          {/* Goal Bar Box */}
-          {(() => {
-            const hasSavedGoal = (dashboard?.creator.weeklyGoal ?? 0) > 0;
-            const unit = dashboard?.creator.goalUnit || 'ხინკალი';
-            const unitPrice = Math.max(1, dashboard?.creator.khinkaliPrice || 1);
-            return (
-              <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px]">
-                <div className="flex items-center justify-between gap-[8px]">
-                  <span className="font-bold text-[#2b1b14] text-[15px]">2. Live Goal Bar (მიზანი)</span>
-                  {hasSavedGoal && (
-                    <a
-                      href={goalUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-                    >
-                      გახსნა ↗
-                    </a>
-                  )}
-                </div>
-
-                {hasSavedGoal ? (
-                  <>
-                    <p className="m-0 text-[13px] text-[#7a675b]">
-                      <strong className="text-[#2b1b14]">
-                        {dashboard?.creator.goalTitle || 'ამ კვირის მიზანი'}
-                      </strong>{' '}
-                      ·{' '}
-                      {unit === '₾'
-                        ? `${(dashboard?.creator.weeklyCurrent ?? 0) * unitPrice} / ${(dashboard?.creator.weeklyGoal ?? 0) * unitPrice} ₾`
-                        : `${dashboard?.creator.weeklyCurrent ?? 0} / ${dashboard?.creator.weeklyGoal ?? 0} ${unit}`}
-                    </p>
-                    <div className="flex items-center gap-[8px]">
-                      <input
-                        readOnly
-                        value={goalUrl}
-                        className="flex-1 bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[9px] text-[13px] text-[#7a675b] outline-none min-w-0"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => copyText('goal', goalUrl)}
-                        className="rounded-[999px] bg-[#fbe9cf] px-[14px] py-[8px] text-[13px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer shrink-0"
-                      >
-                        {copiedKey === 'goal' ? 'დაკოპირდა' : 'კოპირება'}
-                      </button>
-                    </div>
-                    <Link
-                      to="/dashboard/goal"
-                      className="self-start text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-                    >
-                      მიზნის რედაქტირება →
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <p className="m-0 text-[13px] text-[#7a675b]">
-                      OBS Goal ბმული გაიხსნება მას შემდეგ, რაც მიზანს შექმნი „მიზნების“ გვერდზე.
-                    </p>
-                    <Link
-                      to="/dashboard/goal?create=1"
-                      className="self-start rounded-[999px] bg-[#fbe9cf] px-[16px] py-[8px] text-[13px] font-bold text-[#c8312b] no-underline hover:bg-[#f6ddb7] transition-colors"
-                    >
-                      + მიზნის შექმნა →
-                    </Link>
-                  </>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Credits Roll Overlay Box */}
-          <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px] lg:col-span-2">
-            <div className="flex items-center justify-between gap-[8px]">
-              <span className="font-bold text-[#2b1b14] text-[15px]">
-                3. სტრიმის ტიტრები (ხინკლის კლუბის წევრები)
-              </span>
-              <a
-                href={creditsUrl ? `${creditsUrl}&preview=1` : '#'}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-              >
-                პრევიუ ↗
-              </a>
-            </div>
-            <p className="m-0 text-[13px] text-[#7a675b]">
-              სტრიმის დასასრულისთვის: ავტომატურად ატრიალებს ყველა აქტიური VIP, ფანი და მეგობარი წევრის სახელს.
-            </p>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-[8px]">
-              <input
-                readOnly
-                value={creditsUrl}
-                className="flex-1 bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[10px] text-[13px] text-[#7a675b] min-w-0 outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => creditsUrl && copyText('credits', creditsUrl)}
-                className="rounded-[999px] bg-[#fbe9cf] px-[14px] py-[8px] text-[13px] font-bold text-[#c8312b] whitespace-nowrap cursor-pointer shrink-0"
-              >
-                {copiedKey === 'credits' ? 'დაკოპირდა' : 'ბმულის კოპირება'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Alert Design Tiers (inside OBS Alerts tab) */}
-      <AlertTiersCard
-        alertTiers={alertTiers}
-        setAlertTiers={setAlertTiers}
-        onToast={(msg) => {
-          setToast(msg);
-          setTimeout(() => setToast(null), 3000);
-        }}
-      />
-      </>
+        <>
+          <OverlaysTab
+            dashboard={dashboard}
+            alertUrl={alertUrl}
+            goalUrl={goalUrl}
+            creditsUrl={creditsUrl}
+            ttsEnabled={ttsEnabled}
+            onTtsChange={setTtsEnabled}
+            copiedKey={copiedKey}
+            onCopy={copyText}
+            testingAlert={testingAlert}
+            onTestAlert={handleTestAlert}
+          />
+          <AlertTiersCard
+            alertTiers={alertTiers}
+            setAlertTiers={setAlertTiers}
+            onToast={(msg) => {
+              setToast(msg);
+              setTimeout(() => setToast(null), 3000);
+            }}
+          />
+        </>
       )}
 
       {/* TAB 2: Media Share — YouTube Videos on Stream */}
       {activeTab === 'media' && (
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[20px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
-          <div>
-            <div className="flex items-center gap-[8px] flex-wrap">
-              <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-                🎉 ქეიფი · Media Share (ვიდეო / რეკლამა სტრიმზე)
-              </h2>
-              <span className="rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[10px] py-[3px] text-[12px] font-bold">
-                Play / Skip კონტროლი
-              </span>
-            </div>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              დონატორი „🎉 ქეიფი“ ტაბიდან იხდის მაღალ თანხას და აგზავნის YouTube ვიდეოს ან რეკლამას OBS-ზე გასაშვებად.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-[8px]">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={mediaBusyId === 'test-media'}
-              onClick={handleTestMedia}
-              className="px-[18px] py-[10px] text-[14px]"
-            >
-              ▶ სატესტო ვიდეო
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              disabled={mediaBusyId === 'skip-current'}
-              onClick={handleSkipCurrent}
-              className="px-[18px] py-[10px] text-[14px]"
-            >
-              ⏭ Skip (გაჩერება)
-            </Button>
-          </div>
-        </div>
-
-        {/* Media Overlay URL + Settings */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
-          <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] flex flex-col gap-[10px]">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#2b1b14] text-[15px]">
-                OBS Media Share Browser Source
-              </span>
-              <a
-                href={`${mediaUrl}&preview=1`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[13px] font-bold text-[#c8312b] no-underline hover:underline"
-              >
-                პრევიუ ↗
-              </a>
-            </div>
-            <input
-              readOnly
-              value={mediaUrl}
-              className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[10px] text-[13px] text-[#7a675b] w-full outline-none"
-            />
-            <div className="flex items-center justify-between gap-[10px]">
-              <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={mediaEnabled}
-                  onChange={(e) => setMediaEnabled(e.target.checked)}
-                  className="size-[16px] accent-[#c8312b]"
-                />
-                Media Share ჩართულია
-              </label>
-              <button
-                type="button"
-                onClick={() => copyText('media', mediaUrl)}
-                className="rounded-[999px] bg-[#fbe9cf] px-[14px] py-[6px] text-[13px] font-bold text-[#c8312b]"
-              >
-                {copiedKey === 'media' ? 'დაკოპირდა' : 'კოპირება'}
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[18px] grid grid-cols-2 gap-[12px]">
-            <div className="flex flex-col gap-[6px]">
-              <label className="font-bold text-[#2b1b14] text-[13px]">საბაზისო ფასი (₾)</label>
-              <input
-                type="number"
-                min={1}
-                max={5000}
-                value={mediaMinGel}
-                onChange={(e) => setMediaMinGel(e.target.value)}
-                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[9px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-            </div>
-            <div className="flex flex-col gap-[6px]">
-              <label className="font-bold text-[#2b1b14] text-[13px]">საბაზისო დრო (წმ)</label>
-              <input
-                type="number"
-                min={5}
-                max={300}
-                value={mediaMaxSeconds}
-                onChange={(e) => setMediaMaxSeconds(e.target.value)}
-                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[9px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-            </div>
-            <p className="col-span-2 m-0 text-[12px] text-[#7a675b]">
-              პაკეტები „🎉 ქეიფი“ ტაბში: <strong>{Number(mediaMinGel) || 25} ₾</strong> ({Number(mediaMaxSeconds) || 30} წმ) ·{' '}
-              <strong>{(Number(mediaMinGel) || 25) * 2} ₾</strong> ({Math.min(300, (Number(mediaMaxSeconds) || 30) * 2)} წმ) ·{' '}
-              <strong>{(Number(mediaMinGel) || 25) * 4} ₾</strong> ({Math.min(300, (Number(mediaMaxSeconds) || 30) * 4)} წმ)
-            </p>
-            <label className="col-span-2 inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={mediaAutoApprove}
-                onChange={(e) => setMediaAutoApprove(e.target.checked)}
-                className="size-[16px] accent-[#c8312b]"
-              />
-              ავტომატური გაშვება მოდერაციის გარეშე
-            </label>
-          </div>
-        </div>
-
-        {/* Live Media Queue */}
-        <div className="flex flex-col gap-[10px]">
-          <div className="flex items-center justify-between">
-            <h3 className="m-0 font-bold text-[#2b1b14] text-[16px]">
-              ვიდეოების რიგი ({mediaQueue.filter((m) => m.status === 'pending' || m.status === 'playing').length})
-            </h3>
-            <button
-              type="button"
-              onClick={loadMediaQueue}
-              className="text-[13px] font-bold text-[#7a675b] hover:text-[#2b1b14] bg-transparent border-0"
-            >
-              განახლება ↻
-            </button>
-          </div>
-
-          {mediaQueue.length === 0 ? (
-            <div className="rounded-[18px] bg-[#fffdf9] border border-[#e6d3b8] px-[20px] py-[22px] text-center text-[14px] text-[#7a675b]">
-              ვიდეოების რიგი ჯერ ცარიელია — როცა დონატორი YouTube ბმულს გამოგზავნის, აქ გამოჩნდება.
-            </div>
-          ) : (
-            <div className="flex flex-col gap-[10px]">
-              {mediaQueue.map((item) => (
-                <div
-                  key={item.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] rounded-[18px] border p-[12px] ${
-                    item.status === 'playing'
-                      ? 'bg-[#fdecea]/60 border-[#c8312b]'
-                      : 'bg-[#fffdf9] border-[#e6d3b8]'
-                  }`}
-                >
-                  <div className="flex items-center gap-[12px] min-w-0">
-                    <img
-                      src={getYouTubeThumb(item.youtubeVideoId)}
-                      alt=""
-                      className="w-[96px] h-[54px] rounded-[12px] object-cover shrink-0 bg-black"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-[8px] flex-wrap">
-                        <span className="font-bold text-[#2b1b14] text-[15px]">
-                          {item.supporterName} · {item.amountGel} ₾
-                        </span>
-                        <span className="text-[12px] font-bold text-[#7a675b]">
-                          {item.durationSeconds} წმ
-                        </span>
-                        {item.status === 'playing' && (
-                          <span className="rounded-[999px] bg-[#c8312b] text-white px-[8px] py-[2px] text-[11px] font-bold">
-                            LIVE
-                          </span>
-                        )}
-                        {item.status === 'played' && (
-                          <span className="rounded-[999px] bg-[#e3f2e7] text-[#3f7d4e] px-[8px] py-[2px] text-[11px] font-bold">
-                            გაშვებულია
-                          </span>
-                        )}
-                        {item.status === 'skipped' && (
-                          <span className="rounded-[999px] bg-[#fbe9cf] text-[#7a675b] px-[8px] py-[2px] text-[11px] font-bold">
-                            გამოტოვებულია
-                          </span>
-                        )}
-                      </div>
-                      {item.message && (
-                        <p className="m-0 text-[13px] text-[#7a675b] truncate mt-[2px]">
-                          „{renderMessageWithEmojis(item.message, 18)}“
-                        </p>
-                      )}
-                      <a
-                        href={item.youtubeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[12px] text-[#c8312b] no-underline hover:underline"
-                      >
-                        YouTube-ზე ნახვა ↗
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-[8px] shrink-0">
-                    <Button
-                      type="button"
-                      disabled={mediaBusyId === item.id}
-                      onClick={() => handlePlayMedia(item.id)}
-                      className="px-[16px] py-[8px] text-[13px]"
-                    >
-                      ▶ გაშვება
-                    </Button>
-                    {item.status !== 'skipped' && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={mediaBusyId === item.id}
-                        onClick={() => handleSkipMedia(item.id)}
-                        className="px-[14px] py-[8px] text-[13px]"
-                      >
-                        ⏭ Skip
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-      )}
-
-      {/* TAB 4: Moderation, Anti-Troll & Copyright Protection */}
-      {activeTab === 'safety' && (
-      <ModerationCard
-        profanityFilterEnabled={profanityFilterEnabled}
-        setProfanityFilterEnabled={setProfanityFilterEnabled}
-        blockedWords={blockedWords}
-        setBlockedWords={setBlockedWords}
-        alertModerationEnabled={alertModerationEnabled}
-        setAlertModerationEnabled={setAlertModerationEnabled}
-        allowExternalGifs={allowExternalGifs}
-        setAllowExternalGifs={setAllowExternalGifs}
-        blockLinksInMessages={blockLinksInMessages}
-        setBlockLinksInMessages={setBlockLinksInMessages}
-        pendingAlerts={pendingAlerts}
-        alertBusyId={alertBusyId}
-        setAlertBusyId={setAlertBusyId}
-        onRefreshModeration={loadModeration}
-        onToast={(msg) => {
-          setToast(msg);
-          setTimeout(() => setToast(null), 2500);
-        }}
-      />
+        <MediaQueueTab
+          mediaUrl={mediaUrl}
+          mediaEnabled={mediaEnabled}
+          onMediaEnabledChange={setMediaEnabled}
+          mediaMinGel={mediaMinGel}
+          onMediaMinGelChange={setMediaMinGel}
+          mediaMaxSeconds={mediaMaxSeconds}
+          onMediaMaxSecondsChange={setMediaMaxSeconds}
+          mediaAutoApprove={mediaAutoApprove}
+          onMediaAutoApproveChange={setMediaAutoApprove}
+          mediaQueue={mediaQueue}
+          mediaBusyId={mediaBusyId}
+          copiedKey={copiedKey}
+          onCopy={copyText}
+          onLoadMediaQueue={loadMediaQueue}
+          onTestMedia={handleTestMedia}
+          onSkipCurrent={handleSkipCurrent}
+          onPlayMedia={handlePlayMedia}
+          onSkipMedia={handleSkipMedia}
+        />
       )}
 
       {/* TAB 3: Khinkali Club (Monthly Memberships) */}
       {activeTab === 'club' && (
-      <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[22px] sm:p-[28px] flex flex-col gap-[18px]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              👑 ხინკლის კლუბი (ყოველთვიური გამოწერა)
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              სტაბილური ყოველთვიური მხარდაჭერა (
-              {membershipTiers
-                .map((t) => `${membershipPriceInputs[t.id] || t.monthlyGel} ₾`)
-                .join(' / ') || '5 ₾ / 15 ₾ / 30 ₾'}{' '}
-              თვეში) „კლუბის წევრის“ ბეჯით.
-            </p>
-          </div>
-          <label className="inline-flex items-center gap-[8px] text-[14px] font-bold text-[#2b1b14] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={membershipEnabled}
-              onChange={(e) => setMembershipEnabled(e.target.checked)}
-              className="size-[16px] accent-[#c8312b]"
-            />
-            კლუბი ჩართულია
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
-          {membershipTiers.map((tier, idx) => (
-            <div
-              key={tier.id}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[18px] p-[16px] flex flex-col gap-[10px]"
-            >
-              <input
-                type="text"
-                value={tier.title}
-                onChange={(e) =>
-                  setMembershipTiers((prev) =>
-                    prev.map((t, i) => (i === idx ? { ...t, title: e.target.value } : t))
-                  )
-                }
-                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] font-bold text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-              />
-              <div className="flex items-center gap-[8px]">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  aria-label={`${tier.title} ფასი ლარში`}
-                  value={membershipPriceInputs[tier.id] ?? String(tier.monthlyGel)}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
-                    setMembershipPriceInputs((prev) => ({ ...prev, [tier.id]: digits }));
-                    const num = parseInt(digits, 10);
-                    if (num >= 1 && num <= 1000) {
-                      setMembershipTiers((prev) =>
-                        prev.map((t, i) => (i === idx ? { ...t, monthlyGel: num } : t))
-                      );
-                    }
-                  }}
-                  onBlur={() => {
-                    const raw = membershipPriceInputs[tier.id] ?? '';
-                    const num = parseInt(raw, 10);
-                    const safe =
-                      Number.isFinite(num) && num >= 1 ? Math.min(1000, num) : tier.monthlyGel;
-                    setMembershipPriceInputs((prev) => ({ ...prev, [tier.id]: String(safe) }));
-                    setMembershipTiers((prev) =>
-                      prev.map((t, i) => (i === idx ? { ...t, monthlyGel: safe } : t))
-                    );
-                  }}
-                  placeholder="მაგ. 15"
-                  className="w-[100px] bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] font-bold text-[15px] text-[#c8312b] outline-none focus:border-[#c8312b]"
-                />
-                <span className="text-[13px] font-bold text-[#7a675b]">₾ / თვეში</span>
-              </div>
-              <textarea
-                value={tier.perk}
-                onChange={(e) =>
-                  setMembershipTiers((prev) =>
-                    prev.map((t, i) => (i === idx ? { ...t, perk: e.target.value } : t))
-                  )
-                }
-                rows={2}
-                className="bg-white border border-[#e6d3b8] rounded-[12px] px-[12px] py-[8px] text-[13px] text-[#7a675b] outline-none resize-none focus:border-[#c8312b]"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+        <ClubSettingsTab
+          membershipEnabled={membershipEnabled}
+          onMembershipEnabledChange={setMembershipEnabled}
+          membershipTiers={membershipTiers}
+          setMembershipTiers={setMembershipTiers}
+          membershipPriceInputs={membershipPriceInputs}
+          setMembershipPriceInputs={setMembershipPriceInputs}
+        />
       )}
 
-      {/* TAB 4 (continued): Digital Reward + Telegram Bot */}
+      {/* TAB 4: Moderation + Digital Reward + Telegram Bot */}
       {activeTab === 'safety' && (
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-[24px]">
-        {/* Digital Reward */}
-        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[14px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              ციფრული ბონუსი (Digital Reward)
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              დონაციის შემდეგ ავტომატურად გაეხსნება მადლობის გვერდზე.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-[6px]">
-            <label className="font-bold text-[#2b1b14] text-[14px]">ბონუსის სათაური</label>
-            <input
-              type="text"
-              value={rewardTitle}
-              onChange={(e) => setRewardTitle(e.target.value)}
-              placeholder="მაგ. დახურული პოდკასტის ეპიზოდი / Preset pack"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-[6px]">
-            <label className="font-bold text-[#2b1b14] text-[14px]">ფაილის / ჯგუფის ბმული</label>
-            <input
-              type="url"
-              value={rewardUrl}
-              onChange={(e) => setRewardUrl(e.target.value)}
-              placeholder="https://drive.google.com/... ან https://t.me/..."
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-[6px]">
-            <label className="font-bold text-[#2b1b14] text-[14px]">
-              მინიმალური ხინკლების რაოდენობა გასახსნელად
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={rewardMinKhinkali}
-              onChange={(e) => setRewardMinKhinkali(e.target.value)}
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] outline-none focus:border-[#c8312b]"
-            />
-          </div>
-        </div>
-
-        {/* Telegram Notifications */}
-        <div className="bg-white border border-[#e6d3b8] rounded-[24px] p-[28px] flex flex-col gap-[14px]">
-          <div>
-            <h2 className="m-0 font-bold text-[#2b1b14] text-[20px]">
-              Telegram მომენტალური შეტყობინებები
-            </h2>
-            <p className="m-0 text-[#7a675b] text-[14px] mt-[4px]">
-              ყოველ ახალ ხინკალზე მაშინვე მიიღებ შეტყობინებას Telegram-ში.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-[6px]">
-            <label className="font-bold text-[#2b1b14] text-[14px]">შენი Telegram Chat ID</label>
-            <input
-              type="text"
-              value={telegramChatId}
-              onChange={(e) => setTelegramChatId(e.target.value)}
-              placeholder="მაგ. 123456789"
-              className="bg-[#fffdf9] border border-[#e6d3b8] rounded-[12px] px-[16px] py-[12px] text-[15px] text-[#2b1b14] placeholder:text-[#8e7a6c] outline-none focus:border-[#c8312b]"
-            />
-          </div>
-
-          <div className="bg-[#fff6e9] border border-[#e6d3b8] rounded-[18px] p-[16px] text-[14px] text-[#7a675b] leading-[22px]">
-            <strong className="text-[#2b1b14]">როგორ ჩართო:</strong>
-            <br />
-            1. მიწერე <code>@userinfobot</code>-ს Telegram-ში შენი <code>Chat ID</code>-ის გასაგებად.
-            <br />
-            2. ჩასვი Chat ID აქ და შეინახე. სერვერზე <code>TELEGRAM_BOT_TOKEN</code>-ის მითითებისთანავე
-            ბოტი ავტომატურად გამოგიგზავნის შეტყობინებებს.
-          </div>
-        </div>
-      </div>
+        <>
+          <ModerationCard
+            profanityFilterEnabled={profanityFilterEnabled}
+            setProfanityFilterEnabled={setProfanityFilterEnabled}
+            blockedWords={blockedWords}
+            setBlockedWords={setBlockedWords}
+            alertModerationEnabled={alertModerationEnabled}
+            setAlertModerationEnabled={setAlertModerationEnabled}
+            allowExternalGifs={allowExternalGifs}
+            setAllowExternalGifs={setAllowExternalGifs}
+            blockLinksInMessages={blockLinksInMessages}
+            setBlockLinksInMessages={setBlockLinksInMessages}
+            pendingAlerts={pendingAlerts}
+            alertBusyId={alertBusyId}
+            setAlertBusyId={setAlertBusyId}
+            onRefreshModeration={loadModeration}
+            onToast={(msg) => {
+              setToast(msg);
+              setTimeout(() => setToast(null), 2500);
+            }}
+          />
+          <ExtrasSettingsTab
+            rewardTitle={rewardTitle}
+            onRewardTitleChange={setRewardTitle}
+            rewardUrl={rewardUrl}
+            onRewardUrlChange={setRewardUrl}
+            rewardMinKhinkali={rewardMinKhinkali}
+            onRewardMinKhinkaliChange={setRewardMinKhinkali}
+            telegramChatId={telegramChatId}
+            onTelegramChatIdChange={setTelegramChatId}
+          />
+        </>
       )}
 
       <div className="flex justify-end w-full pt-[4px]">

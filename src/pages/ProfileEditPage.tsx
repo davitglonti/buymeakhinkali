@@ -1,14 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SidebarShell } from '../components/SidebarShell';
 import { ACCOUNT_SETTINGS_SUB_TABS, SubNavTabs } from '../components/SubNavTabs';
 import { getDashboardNav } from '../constants/dashboardNav';
 import { Button } from '../components/Button';
 import { QrCode, downloadQrSvg } from '../components/QrCode';
-import { QrPosterBuilder } from '../components/QrPosterBuilder';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import { computeMinKhinkaliCount, computePresetCounts } from '../utils/donationLimits';
+
+const QrPosterBuilder = lazy(() =>
+  import('../components/QrPosterBuilder').then((m) => ({ default: m.QrPosterBuilder }))
+);
 
 export function ProfileEditPage() {
   const { user, authLoading, dashboard, refreshDashboard } = useApp();
@@ -265,13 +268,19 @@ export function ProfileEditPage() {
       </div>
 
       {/* Printable Offline Counter Stand / Poster Builder */}
-      <QrPosterBuilder
-        creatorName={name || dashboard?.creator.name || 'ავტორი'}
-        tagline={tagline || dashboard?.creator.tagline || ''}
-        slug={slug}
-        khinkaliPrice={Math.max(1, parseInt(price, 10) || dashboard?.creator.khinkaliPrice || 1)}
-        verified={dashboard?.creator.verified}
-      />
+      <Suspense
+        fallback={
+          <div className="w-full h-[180px] rounded-[24px] bg-white border border-[#e6d3b8] animate-pulse" />
+        }
+      >
+        <QrPosterBuilder
+          creatorName={name || dashboard?.creator.name || 'ავტორი'}
+          tagline={tagline || dashboard?.creator.tagline || ''}
+          slug={slug}
+          khinkaliPrice={Math.max(1, parseInt(price, 10) || dashboard?.creator.khinkaliPrice || 1)}
+          verified={dashboard?.creator.verified}
+        />
+      </Suspense>
     </SidebarShell>
   );
 }
