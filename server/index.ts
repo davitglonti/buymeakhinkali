@@ -4,7 +4,8 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { getDbMode } from './db';
+import { getDbMode, query } from './db';
+import { toDativeName } from '../src/utils/georgianGrammar';
 import { cleanupExpiredTokens, runMigrationsAndSeed } from './migrate';
 import { authRoutes } from './routes/auth';
 import { creatorRoutes } from './routes/creators';
@@ -75,6 +76,15 @@ app.use(
   })
 );
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Serve built frontend in production when dist/ exists (cache index.html in memory)
 const distDir = path.resolve(process.cwd(), 'dist');
 if (isProd && fs.existsSync(distDir)) {
@@ -83,6 +93,67 @@ if (isProd && fs.existsSync(distDir)) {
     ? fs.readFileSync(indexHtmlPath, 'utf8')
     : '';
   app.use('/*', serveStatic({ root: './dist' }));
+
+  app.get('/thank-you/:code', async (c) => {
+    const baseHtml = cachedIndexHtml || fs.readFileSync(indexHtmlPath, 'utf8');
+    const code = (c.req.param('code') || '').trim();
+    if (!code || !/^[A-Za-z0-9_-]{6,32}$/.test(code)) {
+      return c.html(baseHtml);
+    }
+    try {
+      const res = await query<{
+        supporter_name: string;
+        khinkali_count: number;
+        amount_gel: number;
+        tier_label: string;
+        creator_name: string;
+      }>(
+        `SELECT s.supporter_name,
+                s.khinkali_count,
+                s.amount_gel,
+                s.tier_label,
+                cr.name AS creator_name
+         FROM supports s
+         JOIN creators cr ON cr.id = s.creator_id
+         WHERE s.receipt_code = $1 AND s.payment_status = 'paid'
+         LIMIT 1`,
+        [code]
+      );
+      const row = res.rows[0];
+      if (!row) return c.html(baseHtml);
+
+      const itemLabel = row.tier_label?.trim() || `${row.khinkali_count} ხინკალი`;
+      const ogTitle = escapeHtml(
+        `${row.supporter_name} → ${toDativeName(row.creator_name)}: ${itemLabel}`
+      );
+      const ogDesc = escapeHtml(
+        `მადლობის ბარათი BuyMeAKhinkali-ზე · ${itemLabel} (${row.amount_gel} ₾)`
+      );
+
+      const html = baseHtml
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${ogTitle} · BuyMeAKhinkali</title>`)
+        .replace(
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+          () => `<meta property="og:title" content="${ogTitle}" />`
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+          () => `<meta property="og:description" content="${ogDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+          () => `<meta name="twitter:title" content="${ogTitle}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+          () => `<meta name="twitter:description" content="${ogDesc}" />`
+        );
+      return c.html(html);
+    } catch {
+      return c.html(baseHtml);
+    }
+  });
+
   app.get('*', (c) => {
     const html = cachedIndexHtml || fs.readFileSync(indexHtmlPath, 'utf8');
     return c.html(html);

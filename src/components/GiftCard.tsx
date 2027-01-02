@@ -1,19 +1,22 @@
 import { BRAND_EMOJI_BY_ID, renderMessageWithEmojis, type BrandEmojiDef } from '../utils/brandEmojis';
 
 interface GiftCardProps {
+  eyebrow?: string;
   title?: string;
   badgeText: string;
   message?: string;
   supporterName: string;
   creatorSlug: string;
   stickerId?: BrandEmojiDef['id'];
+  isVip?: boolean;
+  receiptCode?: string;
 }
 
 function HappyKhinkaliSvg() {
   return (
     <svg
       viewBox="0 0 180 140"
-      className="w-[150px] sm:w-[175px] h-auto select-none"
+      className="w-[120px] sm:w-[175px] h-auto select-none"
       aria-hidden="true"
     >
       {/* Left floating heart */}
@@ -96,48 +99,94 @@ function HappyKhinkaliSvg() {
 }
 
 export function GiftCard({
-  title = 'ვუყიდე ხინკალი...',
+  eyebrow = 'მადლობის ბარათი',
+  title = 'ვუყიდე ხინკალი!',
   badgeText,
   message,
   supporterName,
   creatorSlug,
   stickerId,
+  isVip = false,
+  receiptCode,
 }: GiftCardProps) {
   const sticker = stickerId ? BRAND_EMOJI_BY_ID[stickerId] : null;
-  return (
-    <div className="w-full bg-white border border-[#e6d3b8] rounded-[24px] overflow-hidden flex flex-col sm:flex-row shadow-[0_8px_28px_rgba(43,27,20,0.06)]">
-      {/* Left white info panel */}
-      <div className="flex-1 p-[24px] sm:p-[32px] flex flex-col gap-[12px] items-start justify-center min-w-0">
-        <span className="text-[#c8312b] text-[13px] font-bold">საჩუქარი შენთვის</span>
+  const shortCode = receiptCode ? receiptCode.slice(0, 8).toUpperCase() : null;
 
-        <h2 className="m-0 font-black text-[#2b1b14] text-[26px] sm:text-[32px] leading-tight">
+  return (
+    <div
+      className={`w-full rounded-[24px] overflow-hidden flex flex-col sm:flex-row shadow-[0_8px_28px_rgba(43,27,20,0.07)] ${
+        isVip
+          ? 'bg-gradient-to-br from-[#fffdf7] to-[#fff5dc] border-2 border-[#d49617]'
+          : 'bg-white border border-[#e6d3b8]'
+      }`}
+    >
+      {/* Left info panel */}
+      <div className="flex-1 p-[20px] sm:p-[32px] flex flex-col gap-[10px] sm:gap-[12px] items-start justify-center min-w-0">
+        <div className="flex flex-wrap items-center gap-[8px] w-full">
+          <span
+            className={`text-[12.5px] sm:text-[13px] font-bold ${
+              isVip ? 'text-[#9e6605]' : 'text-[#c8312b]'
+            }`}
+          >
+            {isVip ? '👑 VIP თამადის ბარათი' : eyebrow}
+          </span>
+          {shortCode && (
+            <span className="inline-flex items-center gap-[4px] rounded-[999px] bg-[#e3f2e7] text-[#2b5b36] px-[8px] py-[2px] text-[11px] font-bold tabular-nums ml-auto">
+              <svg
+                className="size-[11px] shrink-0"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 8.5l3 3 6-6.5" />
+              </svg>
+              <span>გადახდილია · #{shortCode}</span>
+            </span>
+          )}
+        </div>
+
+        <h2 className="m-0 font-black text-[#2b1b14] text-[24px] sm:text-[32px] leading-tight break-words">
           {title}
         </h2>
 
-        <span className="inline-flex items-center rounded-[999px] bg-[#fbe9cf] text-[#c8312b] px-[14px] py-[5px] text-[13px] font-bold">
+        <span
+          className={`inline-flex items-center rounded-[999px] px-[13px] py-[4px] text-[13px] font-bold tabular-nums ${
+            isVip ? 'bg-[#2b1b14] text-[#ffd166]' : 'bg-[#fbe9cf] text-[#c8312b]'
+          }`}
+        >
           {badgeText}
         </span>
 
         {message && message.trim().length > 0 && (
-          <p className="m-0 text-[#2b1b14] text-[15px] leading-relaxed pt-[4px]">
+          <p className="m-0 text-[#2b1b14] text-[15px] leading-relaxed pt-[2px] break-words">
             „{renderMessageWithEmojis(message.trim(), 22)}“
           </p>
         )}
 
         <p className="m-0 font-bold text-[#2b1b14] text-[15px]">— {supporterName}</p>
 
-        <span className="text-[#8e7a6c] text-[13px] pt-[4px]">
+        <span className="text-[#6b5a4e] text-[12.5px] sm:text-[13px] pt-[2px] break-all">
           {typeof window !== 'undefined' ? window.location.host : 'buymeakhinkali.ge'}/{creatorSlug}
         </span>
       </div>
 
-      {/* Right red illustration panel */}
-      <div className="sm:w-[36%] min-h-[180px] sm:min-h-[240px] bg-[#c8312b] flex items-center justify-center p-[20px] shrink-0">
+      {/* Right illustration panel */}
+      <div
+        className={`sm:w-[36%] min-h-[136px] sm:min-h-[240px] flex items-center justify-center p-[16px] sm:p-[20px] shrink-0 ${
+          isVip
+            ? 'bg-gradient-to-br from-[#e2a92c] via-[#c88a14] to-[#9e6605]'
+            : 'bg-[#c8312b]'
+        }`}
+      >
         {sticker ? (
           <img
             src={sticker.png512}
             alt={sticker.label}
-            className="w-[155px] sm:w-[180px] h-auto object-contain select-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.22)]"
+            className="w-[116px] sm:w-[175px] h-auto object-contain select-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.22)]"
           />
         ) : (
           <HappyKhinkaliSvg />
